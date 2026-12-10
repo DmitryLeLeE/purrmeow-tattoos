@@ -12,7 +12,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "postbuild": "node scripts/check-domain.mjs",
+    "preview": "vite preview",
+    "check:domain": "node scripts/check-domain.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.2"

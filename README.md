@@ -31,10 +31,15 @@ Vite откроет `http://localhost:5173/`.
 ### Команды
 
 ```bash
-npm run dev       # dev-сервер с HMR
-npm run build     # production-сборка в dist/
-npm run preview   # локальный просмотр собранного dist/
+npm run dev          # dev-сервер с HMR
+npm run build        # production-сборка + автопроверка домена
+npm run preview      # локальный просмотр собранного dist/
+npm run check:domain # проверить CNAME, sitemap, robots, canonical и OG
 ```
+
+`npm run build` запускает `scripts/check-domain.mjs` через `postbuild` и падает,
+если CNAME, sitemap.xml, robots.txt, canonical, Open Graph или JSON-LD указывают
+не на `purrpurrmew.space` либо если в сборке остался старый домен.
 
 ## Структура
 
