@@ -25,6 +25,10 @@ yarn-error.log*
 Thumbs.db
 desktop.ini
 
+# internal materials: originals, audit data and previews live outside the public repo
+source/
+docs/
+
 # temporary files
 *.tmp
 *.temp
