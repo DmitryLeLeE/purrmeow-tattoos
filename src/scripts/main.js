@@ -1,27 +1,26 @@
 /* ==========================================================================
-   purrmeow tattoos — интерактив: галерея и пасхалки.
-   Без библиотек и без сервера: всё работает локально в браузере.
+   purrmeow tattoos — галерея с лайтбоксом и одна маленькая пасхалка.
+   Без библиотек: всё работает локально в браузере.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- маленький тост ---------- */
+  /* ---------- тост ---------- */
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
-  function toast(message, ms) {
+
+  function toast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;
     toastEl.classList.add("is-on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove("is-on");
-    }, ms || 3200);
+    }, 2600);
   }
 
-  /* ---------- галерея + лайтбокс ---------- */
-  var figures = Array.prototype.slice.call(document.querySelectorAll(".work[data-caption]"));
+  /* ---------- лайтбокс ---------- */
+  var figures = Array.prototype.slice.call(document.querySelectorAll(".shot[data-caption]"));
   var dialog = document.getElementById("lightbox");
   var lbImg = document.getElementById("lightbox-img");
   var lbCaption = document.getElementById("lightbox-caption");
@@ -44,14 +43,6 @@
     };
   }
 
-  function preload(index) {
-    var data = figureData(index);
-    if (data && data.src) {
-      var im = new Image();
-      im.src = data.src;
-    }
-  }
-
   function show(index) {
     if (!dialog || !figures.length) return;
     current = (index + figures.length) % figures.length;
@@ -61,14 +52,11 @@
     lbCaption.textContent = data.caption;
     lbCount.textContent = (current + 1) + " / " + figures.length;
     lbLink.href = data.link;
-    preload((current + 1) % figures.length);
-    preload((current - 1 + figures.length) % figures.length);
   }
 
   function openLightbox(index) {
     if (!dialog || typeof dialog.showModal !== "function") {
-      var data = figureData(index);
-      window.open(data.link, "_blank", "noopener");
+      window.open(figureData(index).link, "_blank", "noopener");
       return;
     }
     lastFocused = document.activeElement;
@@ -89,17 +77,10 @@
       if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
       lastFocused = null;
     });
-    dialog.addEventListener("click", function (event) {
-      if (event.target === dialog) {
-        var rect = dialog.getBoundingClientRect();
-        var outside = event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom;
-        if (outside) closeLightbox();
-      }
-    });
     if (btnClose) btnClose.addEventListener("click", closeLightbox);
     if (btnPrev) btnPrev.addEventListener("click", function () { show(current - 1); });
     if (btnNext) btnNext.addEventListener("click", function () { show(current + 1); });
+
     document.addEventListener("keydown", function (event) {
       if (!dialog.open) return;
       if (event.key === "ArrowLeft") { event.preventDefault(); show(current - 1); }
@@ -120,75 +101,12 @@
   }
 
   figures.forEach(function (fig, index) {
-    var btn = fig.querySelector(".work__btn");
+    var btn = fig.querySelector(".shot__btn");
     if (!btn) return;
     btn.addEventListener("click", function () { openLightbox(index); });
   });
 
-  /* ---------- пасхалки ---------- */
-  var egg = document.getElementById("egg");
-  var eggTimer = null;
-  var eggCooling = false;
-
-  function showEgg(word) {
-    if (!egg || eggCooling) return;
-    eggCooling = true;
-    egg.querySelector("span").textContent = word;
-    egg.classList.add("is-on");
-    clearTimeout(eggTimer);
-    eggTimer = setTimeout(function () {
-      egg.classList.remove("is-on");
-      setTimeout(function () { eggCooling = false; }, 400);
-    }, 2200);
-  }
-
-  function spawnBats(count) {
-    if (reduceMotion) return;
-    var NS = "http://www.w3.org/2000/svg";
-    for (var i = 0; i < count; i += 1) {
-      var svg = document.createElementNS(NS, "svg");
-      var use = document.createElementNS(NS, "use");
-      use.setAttribute("href", "#i-bat");
-      svg.setAttribute("viewBox", "0 0 64 40");
-      svg.setAttribute("class", "fly-bat");
-      svg.setAttribute("aria-hidden", "true");
-      svg.appendChild(use);
-      var startY = 10 + Math.random() * 70;
-      var startX = -10;
-      svg.style.left = startX + "vw";
-      svg.style.top = startY + "vh";
-      svg.style.width = (34 + Math.random() * 40) + "px";
-      document.body.appendChild(svg);
-      var endX = 110 + Math.random() * 10;
-      var endY = startY + (Math.random() * 50 - 25);
-      var duration = 2600 + Math.random() * 2200;
-      var anim = svg.animate([
-        { transform: "translate(0, 0) rotate(-8deg)", offset: 0 },
-        { transform: "translate(45vw, -6vh) rotate(6deg)", offset: 0.45 },
-        { transform: "translate(" + (endX - startX) + "vw, " + (endY - startY) + "vh) rotate(-12deg)", offset: 1 }
-      ], { duration: duration, easing: "ease-in-out", delay: i * 180, fill: "forwards" });
-      anim.onfinish = function (node) {
-        return function () { node.remove(); };
-      }(svg);
-    }
-  }
-
-  var logo = document.querySelector(".logo-card");
-  if (logo) {
-    var logoClicks = 0;
-    var logoTimer = null;
-    logo.addEventListener("click", function () {
-      logoClicks += 1;
-      clearTimeout(logoTimer);
-      logoTimer = setTimeout(function () { logoClicks = 0; }, 4000);
-      if (logoClicks >= 7) {
-        logoClicks = 0;
-        showEgg("мур.");
-        toast("секретная кошка найдена. мяу ♡");
-      }
-    });
-  }
-
+  /* ---------- пасхалка: наберите purr ---------- */
   var typed = "";
   document.addEventListener("keydown", function (event) {
     if (dialog && dialog.open) return;
@@ -196,13 +114,8 @@
       typed = (typed + event.key.toLowerCase()).slice(-8);
       if (typed.indexOf("purr") !== -1) {
         typed = "";
-        showEgg("мяу!");
-        toast("вы нашли секрет. вот вам летучие мыши.");
-        spawnBats(6);
+        toast("мяу. вы нашли секрет");
       }
     }
   });
-
-  /* ---------- мелкие удобства ---------- */
 })();
-

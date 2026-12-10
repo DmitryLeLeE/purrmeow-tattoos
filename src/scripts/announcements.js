@@ -1,17 +1,15 @@
 /* ==========================================================================
-   Доска объявлений purrmeow tattoos.
+   Объявления purrmeow tattoos.
    --------------------------------------------------------------------------
    Как добавить объявление: допишите объект в массив ANNOUNCEMENTS.
      date   — дата публикации, YYYY-MM-DD (обязательно)
      until  — до какой даты объявление действует, YYYY-MM-DD (необязательно:
               без until объявление считается актуальным, пока archive !== true)
      archive— true, если объявление заведомо устарело
-     type   — короткая метка: «скидка», «окошка», «розыгрыш», «поиск модели»…
-     tone   — цвет бумажки: 'pink' | 'yellow' | 'paper'
-     title, text — заголовок и текст
-     link, linkLabel — куда ведёт объявление
-   Просроченные (until в прошлом) автоматически уезжают в «архив» и не
-   показываются как действующие.
+     title  — короткий заголовок
+     text   — текст объявления
+     link, linkLabel — куда ведёт ссылка
+   Просроченные (until в прошлом) автоматически уезжают в «архив».
    ========================================================================== */
 (function () {
   "use strict";
@@ -20,9 +18,6 @@
     {
       date: "2026-11-29",
       until: "2026-12-31",
-      type: "скидка",
-      tone: "pink",
-      order: 1,
       title: "скидка −10% в декабре",
       text: "Каждую субботу и воскресенье декабря — скидка 10% на татуировки любого размера.",
       link: "https://t.me/purrpurrmew/60",
@@ -32,8 +27,6 @@
     {
       date: "2026-12-01",
       until: "2027-01-15",
-      type: "свежак",
-      tone: "paper",
       title: "зубки — свежие и зажившие",
       text: "Как выглядит сразу после сеанса и как зажило. Оба кадра в посте.",
       link: "https://t.me/purrpurrmew/63",
@@ -43,9 +36,7 @@
     {
       date: "2026-07-08",
       archive: true,
-      type: "поиск модели",
-      tone: "paper",
-      title: "Искала модель на мрачную нежнятину",
+      title: "искала модель на мрачную нежнятину",
       text: "Крылья и звёзды, расположение любое, фиксированная цена 4500 ₽.",
       link: "https://t.me/purrpurrmew/42",
       linkLabel: "тот самый пост",
@@ -54,9 +45,7 @@
     {
       date: "2026-07-10",
       archive: true,
-      type: "розыгрыш",
-      tone: "pink",
-      title: "Розыгрыш татуировок завершён",
+      title: "розыгрыш татуировок завершён",
       text: "Три призовых места среди 13 участников — итоги в посте.",
       link: "https://t.me/purrpurrmew/39",
       linkLabel: "итоги розыгрыша",
@@ -64,9 +53,9 @@
     }
   ];
 
-  var board = document.getElementById("board-notes");
+  var list = document.getElementById("board-notes");
   var archiveBox = document.getElementById("board-archive");
-  if (!board || !archiveBox) return;
+  if (!list || !archiveBox) return;
 
   function parseDate(value) {
     var parts = String(value).split("-");
@@ -79,47 +68,32 @@
     return parseDate(item.until) >= today;
   }
 
-  function makeNote(item, archived) {
+  function makeItem(item) {
     var el = document.createElement("article");
-    el.className = "note";
-    var tone = item.tone || "paper";
-    if (tone !== "paper") el.classList.add("note--" + tone);
-    if (archived) el.classList.add("note--archive");
-    el.style.setProperty("--r", (item.rotate != null ? item.rotate : (archived ? 0.9 : -1.4)) + "deg");
+    el.className = "news__item";
 
-    var badge = document.createElement("span");
-    badge.className = "note__badge";
-    badge.textContent = archived ? "архив" : "актуально";
-    el.appendChild(badge);
-
-    var type = document.createElement("span");
-    type.className = "note__type";
-    type.textContent = item.type || "новость";
-    el.appendChild(type);
-
-    var title = document.createElement("h3");
-    title.className = "note__title";
+    var title = document.createElement("span");
+    title.className = "news__title";
     title.textContent = item.title;
     el.appendChild(title);
 
     var text = document.createElement("p");
-    text.className = "note__text";
+    text.className = "news__text";
     text.textContent = item.text;
     el.appendChild(text);
 
+    var meta = document.createElement("p");
+    meta.className = "news__meta";
+    meta.textContent = item.source + " · ";
+
     var link = document.createElement("a");
-    link.className = "note__link";
     link.href = item.link;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = (item.linkLabel || "открыть в Telegram") + " →";
-    el.appendChild(link);
+    meta.appendChild(link);
 
-    var date = document.createElement("p");
-    date.className = "note__date";
-    date.textContent = item.source;
-    el.appendChild(date);
-
+    el.appendChild(meta);
     return el;
   }
 
@@ -133,30 +107,19 @@
     else archived.push(item);
   });
 
-  actual.sort(function (a, b) {
-    var order = (a.order || 10) - (b.order || 10);
-    return order !== 0 ? order : parseDate(b.date) - parseDate(a.date);
-  });
+  actual.sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
   archived.sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
 
-  board.textContent = "";
+  list.textContent = "";
   if (actual.length === 0) {
     var empty = document.createElement("p");
-    empty.className = "note__text";
-    empty.style.gridColumn = "1 / -1";
-    empty.style.textAlign = "center";
-    empty.textContent = "Сейчас новых объявлений нет. Свежее — в Telegram-канале.";
-    board.appendChild(empty);
+    empty.className = "news__text";
+    empty.textContent = "сейчас новых объявлений нет.";
+    list.appendChild(empty);
   } else {
-    actual.forEach(function (item, index) {
-      if (item.rotate == null) item.rotate = [-1.6, 1.2, -0.6, 1.8][index % 4];
-      board.appendChild(makeNote(item, false));
-    });
+    actual.forEach(function (item) { list.appendChild(makeItem(item)); });
   }
 
   archiveBox.textContent = "";
-  archived.forEach(function (item, index) {
-    if (item.rotate == null) item.rotate = [1, -1.2, 0.7][index % 3];
-    archiveBox.appendChild(makeNote(item, true));
-  });
+  archived.forEach(function (item) { archiveBox.appendChild(makeItem(item)); });
 })();
