@@ -1,9 +1,12 @@
 /* ==========================================================================
-   purrmeow tattoos — галерея с лайтбоксом и одна маленькая пасхалка.
-   Без библиотек: всё работает локально в браузере.
+   purrmeow tattoos — поведение страницы.
+   Лайтбокс, живая этикетка кадра в корешке, полоса прокрутки и одна пасхалка.
+   Без библиотек.
    ========================================================================== */
 (function () {
   "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- тост ---------- */
   var toastEl = document.getElementById("toast");
@@ -14,9 +17,54 @@
     toastEl.textContent = message;
     toastEl.classList.add("is-on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("is-on");
-    }, 2600);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2600);
+  }
+
+  /* ---------- живая этикетка: какой кадр сейчас на экране ---------- */
+  var shots = Array.prototype.slice.call(document.querySelectorAll(".shot"));
+  var metkaPost = document.getElementById("metka-post");
+  var metkaDate = document.getElementById("metka-date");
+  var metkaState = document.getElementById("metka-state");
+  var bar = document.getElementById("bar");
+  var shown = null;
+
+  function setMetka(shot) {
+    if (!shot || shot === shown) return;
+    shown = shot;
+    if (metkaPost) metkaPost.textContent = "пост " + shot.getAttribute("data-post");
+    if (metkaDate) metkaDate.textContent = shot.getAttribute("data-date") || "";
+    if (metkaState) metkaState.textContent = shot.getAttribute("data-state") || "";
+  }
+
+  function tick() {
+    var mid = window.innerHeight * 0.42;
+    var best = null;
+    var bestDist = Infinity;
+    for (var i = 0; i < shots.length; i++) {
+      var r = shots[i].getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) continue;
+      var d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestDist) { bestDist = d; best = shots[i]; }
+    }
+    setMetka(best);
+
+    if (bar) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var value = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      bar.style.transform = "scaleX(" + value.toFixed(4) + ")";
+    }
+  }
+
+  if (shots.length) {
+    var pending = false;
+    var onScroll = function () {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(function () { pending = false; tick(); });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    tick();
   }
 
   /* ---------- лайтбокс ---------- */
@@ -24,21 +72,14 @@
   var dialog = document.getElementById("lightbox");
   var lbImg = document.getElementById("lightbox-img");
   var lbCaption = document.getElementById("lightbox-caption");
+  var lbMeta = document.getElementById("lightbox-meta");
   var lbCount = document.getElementById("lightbox-count");
   var lbLink = document.getElementById("lightbox-link");
-  var lbMeta = document.getElementById("lightbox-meta");
   var btnClose = document.getElementById("lightbox-close");
   var btnPrev = document.getElementById("lightbox-prev");
   var btnNext = document.getElementById("lightbox-next");
   var current = 0;
   var lastFocused = null;
-
-  var KIND_LABEL = {
-    work: "работа",
-    sketch: "эскиз",
-    mockup: "примерка",
-    process: "процесс"
-  };
 
   function figureData(index) {
     var fig = figures[index];
@@ -50,7 +91,7 @@
       link: fig.getAttribute("data-link") || "https://t.me/purrpurrmew",
       post: fig.getAttribute("data-post") || "",
       date: fig.getAttribute("data-date") || "",
-      kind: fig.getAttribute("data-kind") || ""
+      state: fig.getAttribute("data-state") || ""
     };
   }
 
@@ -64,11 +105,7 @@
     lbCount.textContent = (current + 1) + " / " + figures.length;
     lbLink.href = data.link;
     if (lbMeta) {
-      var bits = [];
-      if (KIND_LABEL[data.kind]) bits.push(KIND_LABEL[data.kind]);
-      if (data.date) bits.push(data.date);
-      if (data.post) bits.push("пост " + data.post);
-      lbMeta.textContent = bits.join(" · ");
+      lbMeta.textContent = [data.state, data.date, "пост " + data.post].filter(Boolean).join(" · ");
     }
   }
 
@@ -132,7 +169,7 @@
       typed = (typed + event.key.toLowerCase()).slice(-8);
       if (typed.indexOf("purr") !== -1) {
         typed = "";
-        toast("мяу. вы нашли секрет");
+        toast(reduceMotion ? "мяу" : "мяу. вы нашли секрет");
       }
     }
   });

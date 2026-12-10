@@ -53,8 +53,8 @@
     }
   ];
 
-  var list = document.getElementById("board-notes");
-  var archiveBox = document.getElementById("board-archive");
+  var list = document.getElementById("board-current");
+  var archiveBox = document.getElementById("board-past");
   if (!list || !archiveBox) return;
 
   function parseDate(value) {

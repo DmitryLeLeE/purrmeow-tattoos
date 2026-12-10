@@ -2,15 +2,11 @@
    Данные лежат в src/data/archive.js, разметка собирается один раз —
    в браузер уходит статический HTML, как и раньше. */
 
-import { renderZone, renderSheets, renderLabel, renderHero } from "./render-archive.mjs";
+import { renderRail, renderPage } from "./render-archive.mjs";
 
 const MARKERS = {
-  "ARCHIVE:hero": () => renderHero(),
-  "ARCHIVE:top": () => renderZone("top"),
-  "ARCHIVE:sheets": () => renderSheets(),
-  "ARCHIVE:bottom": () => renderZone("bottom"),
-  "ARCHIVE:old": () => renderZone("old"),
-  "ARCHIVE:label": () => renderLabel()
+  "ARCHIVE:rail": () => renderRail(),
+  "ARCHIVE:page": () => renderPage()
 };
 
 export function archivePlugin() {
