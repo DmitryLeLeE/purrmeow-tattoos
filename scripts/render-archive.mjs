@@ -43,7 +43,7 @@ function captionHTML(item) {
 
 /** Кадр: кнопка лайтбокса + подпись-этикетка */
 function figureHTML(item, opt = {}) {
-  const style = opt.w ? ` style="--w:${opt.w}%;--m:${opt.m || opt.w}%"` : "";
+  const style = opt.w ? ` style="--w:${opt.w}"` : "";
   const cls = ["shot", "plate", opt.side ? `plate--${opt.side}` : "", opt.cls || ""].join(" ").trim();
   const label = item.caption || item.alt;
   return `<figure class="${cls}"${style}` +
@@ -51,7 +51,7 @@ function figureHTML(item, opt = {}) {
     ` data-post="${item.post}" data-date="${dot(item.date)}"` +
     ` data-kind="${item.kind}" data-status="${item.status || ""}"` +
     ` data-state="${esc(stateOf(item))}" data-name="${esc(label)}">` +
-    `<button class="shot__btn" type="button" aria-label="открыть кадр: ${esc(label)}, пост ${item.post}">` +
+    `<button class="shot__btn" type="button" aria-label="открыть кадр: ${esc(label)}${item.note ? ", " + esc(item.note) : ""}, ${esc(stateOf(item))}, ${dot(item.date)}, пост ${item.post}">` +
     imgTag(item, opt.sizes || "(max-width: 860px) 90vw, 50vw") +
     `</button>` +
     captionHTML(item) +
@@ -83,7 +83,7 @@ function sheetsHTML(quote, right) {
   ${quote ? quoteHTML(quote, right) : ""}
   <h2 class="table__title" id="sheets-title">сет эскизов,<br>который ждёт кожу</h2>
   <div class="pack">${cards}</div>
-  <p class="table__foot">эскизы модельные: рисуются под вашу кожу. примерки — рисунок на фото, это не татуировки.</p>
+  <p class="table__foot">Эскизы и примеры расположения на теле. Мокапы не являются готовыми татуировками.</p>
 </section>`;
 }
 
@@ -92,7 +92,7 @@ function doorHTML(quote, right) {
   return `<section class="door" id="booking" aria-labelledby="door-title">
   ${quote ? quoteHTML(quote, right) : ""}
   <h2 class="door__title" id="door-title">пишите<br>в телеграм</h2>
-  <p class="door__lead">запись — в переписке. расскажу про эскизы, размеры и свободные окна.</p>
+  <p class="door__lead">Запись — в переписке. Работы и эскизы — в канале.</p>
   <p class="door__cta"><a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp →</a></p>
   <div class="door__board" id="board">
     <p class="door__board-title">объявления</p>
@@ -116,7 +116,7 @@ export function renderRail() {
     <p class="rail__place">саратов<br>2025—2026</p>
   </div>
 
-  <div class="rail__metka" id="metka" aria-live="polite">
+  <div class="rail__metka" id="metka">
     <span class="rail__metka-k">кадр</span>
     <b id="metka-post">—</b>
     <span id="metka-date">—</span>
@@ -151,7 +151,7 @@ export function renderPage() {
     </button>
   </figure>
   <p class="open__meta">свежее · ${dot(w.date)} · пост ${w.post}</p>
-  <p class="open__sub">татуировки в Саратове. <em>битые</em> по записи в телеграме, эскизы — под вашу кожу.</p>
+  <p class="open__sub">Татуировки в Саратове. Запись — через Telegram.</p>
   <p class="open__hint">листайте вдоль кожи ↓</p>
 </section>`);
     } else if (block.type === "pair") {
