@@ -1,4 +1,4 @@
-/* TEAM */
+﻿/* TEAM */
 Мастер: purrmeow
 Город: Саратов
 Telegram: @purrpurrmew (канал), @sappyvamp (запись)
@@ -7,4 +7,4 @@ Telegram: @purrpurrmew (канал), @sappyvamp (запись)
 /* SITE */
 Стандарт: HTML5 + CSS + чуть-чуть JavaScript
 Шрифты: Impact, Comic Sans MS, Caveat, Neucha
-Сделано: ночью, вручную, без единой стоковой фотографии
+

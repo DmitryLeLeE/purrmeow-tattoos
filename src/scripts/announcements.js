@@ -70,20 +70,20 @@
 
   function makeItem(item) {
     var el = document.createElement("article");
-    el.className = "news__item";
+    el.className = "ann";
 
     var title = document.createElement("span");
-    title.className = "news__title";
+    title.className = "ann__title";
     title.textContent = item.title;
     el.appendChild(title);
 
     var text = document.createElement("p");
-    text.className = "news__text";
+    text.className = "ann__text";
     text.textContent = item.text;
     el.appendChild(text);
 
     var meta = document.createElement("p");
-    meta.className = "news__meta";
+    meta.className = "ann__meta";
     meta.textContent = item.source + " · ";
 
     var link = document.createElement("a");
@@ -113,7 +113,7 @@
   list.textContent = "";
   if (actual.length === 0) {
     var empty = document.createElement("p");
-    empty.className = "news__text";
+    empty.className = "ann__text";
     empty.textContent = "сейчас новых объявлений нет.";
     list.appendChild(empty);
   } else {
