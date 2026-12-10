@@ -4,8 +4,8 @@
 
 Сделан как намеренно наивная личная страничка конца 2000-х, вдохновлённая SaveWalterWhite.com из «Во все тяжкие», но целиком на своих материалах. Никаких стоковых татуировок, выдуманных отзывов, цен и адресов.
 
-* Рабочая публикация: https://dmitrylelee.github.io/purrmeow-tattoos/
-* Домен: https://purrmeow.ink/ (заявлен, см. раздел «Домен»)
+* Сайт: https://purrpurrmew.space/ (подключён, HTTPS)
+* Зеркало GitHub Pages: https://dmitrylelee.github.io/purrmeow-tattoos/
 * Репозиторий: https://github.com/DmitryLeLeE/purrmeow-tattoos
 * Telegram-канал: https://t.me/purrpurrmew
 * Запись: https://t.me/sappyvamp
@@ -42,7 +42,7 @@ npm run preview   # локальный просмотр собранного dis
 .
 ├── .github/workflows/deploy.yml   # сборка и публикация на GitHub Pages
 ├── public/                        # копируется в dist как есть
-│   ├── CNAME                      # purrmeow.ink
+│   ├── CNAME                      # purrpurrmew.space
 │   ├── favicon.svg / favicon.ico
 │   ├── og-image.jpg
 │   ├── robots.txt
@@ -87,49 +87,36 @@ Workflow `.github/workflows/deploy.yml` запускается на каждый
 
 В настройках репозитория: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Vite собирает проект с `base: "./"`: один и тот же `dist` работает и в подкаталоге `/purrmeow-tattoos/` на github.io, и в корне `https://purrmeow.ink/`. Canonical, Open Graph и sitemap при этом остаются абсолютными на основном домене.
+Vite собирает проект с `base: "./"`: один и тот же `dist` работает и в подкаталоге `/purrmeow-tattoos/` на github.io, и в корне `https://purrpurrmew.space/`. Canonical, Open Graph и sitemap при этом остаются абсолютными на основном домене.
 
 Права workflow: `contents: read`, `pages: write`, `id-token: write`. Concurrency-группа `pages` не даёт параллельным запускам перезаписывать публикацию.
 
 ## Домен
 
-Заявленный основной домен — `purrmeow.ink`, дополнительный — `www.purrmeow.ink`. Файл `public/CNAME` содержит `purrmeow.ink` и попадает в `dist`.
+Основной домен — `purrpurrmew.space`, дополнительный — `www.purrpurrmew.space` (редиректит на apex). Домен подтверждён и подключён к GitHub Pages: DNS указывает на GitHub Pages, сертификат выпущен для apex и `www`, HTTPS работает. Файл `public/CNAME` содержит `purrpurrmew.space` и попадает в `dist`.
 
-**Важно:** на момент подготовки сайта домен `purrmeow.ink` не зарегистрирован и не делегирован: RDAP отдаёт 404, публичные DNS — NXDOMAIN. Поэтому Custom domain в GitHub Pages не включён: при включении без DNS сайт перестал бы открываться по рабочему адресу `dmitrylelee.github.io/purrmeow-tattoos/`. CNAME в сборке уже готов.
+Настроенные DNS-записи:
 
-После покупки домена:
+```text
+A     185.199.108.153
+A     185.199.109.153
+A     185.199.110.153
+A     185.199.111.153
+AAAA  2606:50c0:8000::153
+AAAA  2606:50c0:8001::153
+AAAA  2606:50c0:8002::153
+AAAA  2606:50c0:8003::153
 
-1. В DNS регистратора для apex `purrmeow.ink`:
+www   CNAME  dmitrylelee.github.io
+```
 
-   ```text
-   A     185.199.108.153
-   A     185.199.109.153
-   A     185.199.110.153
-   A     185.199.111.153
-   AAAA  2606:50c0:8000::153
-   AAAA  2606:50c0:8001::153
-   AAAA  2606:50c0:8002::153
-   AAAA  2606:50c0:8003::153
-   ```
+Custom domain в **Settings → Pages** — `purrpurrmew.space`, HTTPS enforced. Проверить:
 
-   Для `www`:
+- https://purrpurrmew.space/ — основной адрес;
+- https://www.purrpurrmew.space/ — редирект на apex;
+- canonical, Open Graph и sitemap указывают на `https://purrpurrmew.space/`.
 
-   ```text
-   CNAME  dmitrylelee.github.io
-   ```
-
-2. Дождаться проверки DNS и включить домен в **Settings → Pages → Custom domain** (или через API):
-
-   ```bash
-   gh api --method PUT repos/DmitryLeLeE/purrmeow-tattoos/pages \
-     -f cname=purrmeow.ink -F https_enforced=true
-   ```
-
-3. Дождаться выпуска сертификата и включить **Enforce HTTPS**, если он не включился сразу.
-
-4. После переезда на домен проверить canonical/OG/sitemap — они уже указывают на `https://purrmeow.ink/`.
-
-Регистратор и DNS-записи этим проектом не изменяются. Пока домен не готов, рабочая публикация доступна по адресу GitHub Pages.
+При смене домена нужно синхронно обновить `public/CNAME`, все URL в `index.html` (canonical, Open Graph, JSON-LD), `public/sitemap.xml`, `public/robots.txt` и проверку домена в `.github/workflows/deploy.yml`, затем задать домен в Pages.
 
 ## Обновление сайта
 
