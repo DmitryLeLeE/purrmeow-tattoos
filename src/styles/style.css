@@ -277,6 +277,30 @@ h1, h2 { margin: 0; font-weight: 400; }
 /* ---------- галерея ---------- */
 .works { padding: 28px 0 0; }
 .works--b { padding: 36px 0 0; }
+.works--old { padding: 58px 0 0; }
+
+.archive__head {
+  margin: 0 0 26px;
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+}
+.archive__title {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--wine);
+}
+.archive__lead {
+  margin: 6px 0 0;
+  font-family: var(--f-hand);
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--wine);
+  max-width: 44ch;
+}
 
 .zine-label {
   margin: 0 0 16px;
@@ -319,6 +343,20 @@ h1, h2 { margin: 0; font-weight: 400; }
 .collage--bottom .col--a { width: 41%; }
 .collage--bottom .col--b { width: 31%; margin: 110px 0 0 -10px; }
 .collage--bottom .col--c { width: 28%; margin: 250px 0 0 0; }
+
+/* архив: те же три колонки, но реже и тише */
+.collage--old .col--a { width: 37%; }
+.collage--old .col--b { width: 29%; margin: 80px 0 0 22px; }
+.collage--old .col--c { width: 30%; margin: 190px 0 0 14px; }
+
+.note-mock {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: .04em;
+  color: var(--wine);
+  max-width: 26ch;
+}
 
 /* — кадры — */
 .shot { margin: 0; position: relative; }
@@ -365,6 +403,30 @@ h1, h2 { margin: 0; font-weight: 400; }
   color: var(--wine);
 }
 
+/* метка «примерка» / «процесс»: чтобы мокап не читался как татуировка */
+.ph__tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 5px;
+  font-family: var(--f-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--yellow);
+}
+.shot[data-kind="mockup"] .ph__tag { background: var(--pink); }
+
+.ph__date {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--grey);
+}
+
 /* — повороты: не у всех — */
 .rot-a { transform: rotate(-1.8deg); }
 .rot-b { transform: rotate(-1.1deg); }
@@ -393,7 +455,10 @@ h1, h2 { margin: 0; font-weight: 400; }
 .w-56 { width: 56%; }
 .w-54 { width: 54%; }
 .w-44 { width: 44%; }
+.w-46 { width: 46%; }
+.w-48 { width: 48%; }
 .w-40 { width: 40%; }
+.w-78 { width: 78%; }
 
 .to-right { margin-left: auto; }
 .shift-r { margin-left: 12%; }
@@ -559,11 +624,12 @@ h1, h2 { margin: 0; font-weight: 400; }
   color: #ffb4cf;
 }
 
-.s1 { width: 210px; transform: rotate(-1.5deg); }
-.s2 { width: 172px; margin: 42px 0 0 22px; transform: rotate(1.4deg); }
-.s3 { width: 270px; margin: 8px 0 0 24px; transform: rotate(-.8deg); }
-.s4 { width: 158px; margin: 74px 0 0 24px; transform: rotate(2.2deg); }
-.s5 { width: 158px; margin: 28px 0 0 22px; transform: rotate(-2deg); }
+.s1 { width: 172px; transform: rotate(-1.5deg); }
+.s2 { width: 150px; margin: 42px 0 0 20px; transform: rotate(1.4deg); }
+.s3 { width: 230px; margin: 8px 0 0 22px; transform: rotate(-.8deg); }
+.s4 { width: 136px; margin: 74px 0 0 20px; transform: rotate(2.2deg); }
+.s5 { width: 136px; margin: 28px 0 0 18px; transform: rotate(-2deg); }
+.s6 { width: 148px; margin: 56px 0 0 18px; transform: rotate(1.8deg); }
 
 .spread__foot {
   margin: 32px 0 0;
@@ -762,6 +828,15 @@ h1, h2 { margin: 0; font-weight: 400; }
   font-size: 25px;
   text-align: center;
 }
+.lightbox__meta {
+  margin: 0;
+  padding: 2px 14px 0;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: #b9b9b9;
+}
 .lightbox__foot {
   margin: 0;
   padding: 2px 14px 12px;
@@ -797,6 +872,18 @@ h1, h2 { margin: 0; font-weight: 400; }
 
 .no-scroll { overflow: hidden; }
 
+/* движение только там, где оно что-то сообщает */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ==========================================================================
    адаптив
    ========================================================================== */
@@ -814,8 +901,14 @@ h1, h2 { margin: 0; font-weight: 400; }
   }
   .collage .shot.w-74, .collage .shot.w-76, .collage .shot.w-70, .collage .shot.w-64,
   .collage .shot.w-62, .collage .shot.w-58, .collage .shot.w-56, .collage .shot.w-54,
+  .collage .shot.w-78, .collage .shot.w-48, .collage .shot.w-46,
   .collage .shot.w-44 { grid-column: auto / span 4; }
   .collage .cutout { grid-column: auto / span 3; }
+
+  /* архив на планшете — мелкий: это тихая зона, а не второй парад работ */
+  .collage--old .shot { grid-column: auto / span 5; }
+  .collage--old .shot.w-full { grid-column: auto / span 8; }
+  .collage--old .note-mock { grid-column: auto / span 8; }
 
   .to-right, .shift-r { margin-left: 0; }
 
@@ -892,6 +985,7 @@ h1, h2 { margin: 0; font-weight: 400; }
   }
   .collage .shot.w-74, .collage .shot.w-76, .collage .shot.w-70, .collage .shot.w-64,
   .collage .shot.w-62, .collage .shot.w-58, .collage .shot.w-56, .collage .shot.w-54,
+  .collage .shot.w-78, .collage .shot.w-48, .collage .shot.w-46,
   .collage .shot.w-44 { grid-column: auto / span 6; }
 
   .cutout--opening { width: 92px; margin: 24px 0 0 20px; }
@@ -931,6 +1025,7 @@ h1, h2 { margin: 0; font-weight: 400; }
   .s3 { width: 88%; margin: 22px 0 0 0; }
   .s4 { width: 44%; margin: 26px 0 0 4%; }
   .s5 { width: 44%; margin: 22px 0 0 4%; }
+  .s6 { width: 44%; margin: 22px 0 0 0; }
   .spread__foot { margin-top: 20px; font-size: 20px; }
   .spread__foot .cutquote__src { display: block; margin: 4px 0 0; }
 

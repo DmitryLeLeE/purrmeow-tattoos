@@ -26,11 +26,19 @@
   var lbCaption = document.getElementById("lightbox-caption");
   var lbCount = document.getElementById("lightbox-count");
   var lbLink = document.getElementById("lightbox-link");
+  var lbMeta = document.getElementById("lightbox-meta");
   var btnClose = document.getElementById("lightbox-close");
   var btnPrev = document.getElementById("lightbox-prev");
   var btnNext = document.getElementById("lightbox-next");
   var current = 0;
   var lastFocused = null;
+
+  var KIND_LABEL = {
+    work: "работа",
+    sketch: "эскиз",
+    mockup: "примерка",
+    process: "процесс"
+  };
 
   function figureData(index) {
     var fig = figures[index];
@@ -39,7 +47,10 @@
       src: img.getAttribute("src"),
       alt: img.getAttribute("alt") || "",
       caption: fig.getAttribute("data-caption") || "",
-      link: fig.getAttribute("data-link") || "https://t.me/purrpurrmew"
+      link: fig.getAttribute("data-link") || "https://t.me/purrpurrmew",
+      post: fig.getAttribute("data-post") || "",
+      date: fig.getAttribute("data-date") || "",
+      kind: fig.getAttribute("data-kind") || ""
     };
   }
 
@@ -52,6 +63,13 @@
     lbCaption.textContent = data.caption;
     lbCount.textContent = (current + 1) + " / " + figures.length;
     lbLink.href = data.link;
+    if (lbMeta) {
+      var bits = [];
+      if (KIND_LABEL[data.kind]) bits.push(KIND_LABEL[data.kind]);
+      if (data.date) bits.push(data.date);
+      if (data.post) bits.push("пост " + data.post);
+      lbMeta.textContent = bits.join(" · ");
+    }
   }
 
   function openLightbox(index) {
