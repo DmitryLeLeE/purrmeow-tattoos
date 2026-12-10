@@ -55,6 +55,15 @@
       var d = Math.abs((r.top + r.bottom) / 2 - mid);
       if (d < bestDist) { bestDist = d; best = shots[i]; }
     }
+    /* этикетка не дёргается между соседями: пока прежний кадр на экране и новый
+       ближе к середине меньше чем на 40 px, оставляем прежний */
+    if (shown && best && best !== shown) {
+      var rs = shown.getBoundingClientRect();
+      if (rs.bottom > 0 && rs.top < window.innerHeight) {
+        var current = Math.abs((rs.top + rs.bottom) / 2 - mid);
+        if (bestDist + 40 > current) best = shown;
+      }
+    }
     setMetka(best);
     showBar();
 
@@ -97,6 +106,8 @@
     return {
       src: img.getAttribute("src"),
       alt: img.getAttribute("alt") || "",
+      w: Number(img.getAttribute("width")) || 0,
+      h: Number(img.getAttribute("height")) || 0,
       caption: fig.getAttribute("data-caption") || "",
       link: fig.getAttribute("data-link") || "https://t.me/purrpurrmew",
       post: fig.getAttribute("data-post") || "",
@@ -111,6 +122,9 @@
     var data = figureData(current);
     lbImg.src = data.src;
     lbImg.alt = data.alt;
+    /* размеры кадра задают пропорции до загрузки — окно не прыгает при смене
+       вертикального снимка на горизонтальный */
+    if (data.w && data.h) { lbImg.width = data.w; lbImg.height = data.h; }
     lbCaption.textContent = data.caption;
     lbCount.textContent = (current + 1) + " / " + figures.length;
     lbLink.href = data.link;

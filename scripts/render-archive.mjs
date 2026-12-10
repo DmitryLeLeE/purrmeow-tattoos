@@ -86,7 +86,7 @@ function heroHTML(work, quote) {
   ${shotHTML(work, { eager: true, m: 74 })}
   <div class="hero__say">
     <p class="hero__quote">«${soft(quote.text)}»</p>
-    <p class="hero__go"><a href="#zapis">записаться в телеграме →</a></p>
+    <p class="hero__go"><a href="#zapis">записаться в телеграме&nbsp;→</a></p>
   </div>
 </section>`;
 }
@@ -167,7 +167,7 @@ function doorHTML() {
   <div class="count">
     <p class="count__title">сейчас в канале</p>
     <ul class="count__row">
-      <li><span class="count__k">кадров</span>${digits(k.works)}</li>
+      <li><span class="count__k">кадров</span>${digits(k.frames)}</li>
       <li><span class="count__k">листов</span>${digits(k.sheets)}</li>
       <li><span class="count__k">постов</span>${digits(k.posts)}</li>
     </ul>
@@ -226,7 +226,7 @@ export function renderFoot() {
   <p class="foot__line">© 2026 purrmeow tattoos</p>
   <p class="foot__links"><a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">@purrpurrmew</a>
     <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></p>
-  <p class="foot__small">${countLabel(k.works, "кадр", "кадра", "кадров")} ·
+  <p class="foot__small">${countLabel(k.frames, "кадр", "кадра", "кадров")} ·
     ${countLabel(k.sheets, "лист", "листа", "листов")} · ${countLabel(k.posts, "пост", "поста", "постов")}</p>
   <p class="foot__meow">мяу <span class="star">★</span></p>
 </footer>

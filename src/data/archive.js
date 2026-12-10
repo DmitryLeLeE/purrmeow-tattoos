@@ -268,8 +268,6 @@ export const FLOW = [
     { id: "composition", c: 19, s: 6, r: 1, y: 0 }
   ] },
 
-  { type: "quote", id: "q-food", tone: "band" },
-
   { type: "group", cols: 24, pad: 4, items: [
     { id: "stars-cat", c: 1, s: 6, r: 1, y: 0 },
     { id: "butterfly", c: 8, s: 9, r: 1, y: 4 },
@@ -288,7 +286,7 @@ export const FLOW = [
     { id: "thorn-dima", c: 12, s: 4, r: 2, y: -5 }
   ] },
 
-  { type: "quote", id: "q-sheets", tone: "left" },
+  { type: "quote", id: "q-sheets", tone: "band" },
   { type: "sheets" },
 
   { type: "group", cols: 24, pad: 3, items: [
@@ -336,6 +334,8 @@ export const byId = (id) => WORKS.find((w) => w.id === id);
 export const quoteById = (id) => QUOTES.find((q) => q.id === id);
 
 export const counts = () => ({
+  /* кадров столько, сколько реально показано на странице и в лайтбоксе */
+  frames: WORKS.length,
   works: WORKS.filter((w) => w.kind === "work").length,
   fresh: WORKS.filter((w) => w.status === "fresh").length,
   sheets: SHEETS.length,
