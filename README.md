@@ -4,7 +4,8 @@
 
 Сделан как намеренно наивная личная страничка конца 2000-х, вдохновлённая SaveWalterWhite.com из «Во все тяжкие», но целиком на своих материалах. Никаких стоковых татуировок, выдуманных отзывов, цен и адресов.
 
-* Сайт: https://purrmeow.ink/ (домен заявлен, см. раздел «Домен»)
+* Рабочая публикация: https://dmitrylelee.github.io/purrmeow-tattoos/
+* Домен: https://purrmeow.ink/ (заявлен, см. раздел «Домен»)
 * Репозиторий: https://github.com/DmitryLeLeE/purrmeow-tattoos
 * Telegram-канал: https://t.me/purrpurrmew
 * Запись: https://t.me/sappyvamp
@@ -47,14 +48,15 @@ npm run preview   # локальный просмотр собранного dis
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   ├── humans.txt
-│   ├── fonts/                     # woff2 + OFL.txt
+│   ├── fonts/                     # OFL.txt (woff2 собираются из src/assets)
 │   └── images/
 │       ├── tattoos/               # работы (WebP, 2 размера)
 │       ├── sketches/              # эскизы и примеры
-│       └── decorative/            # логотип, фон, мем
+│       └── decorative/            # логотип, мем
 ├── src/
 │   ├── main.js                    # точка входа: CSS + скрипты
 │   ├── styles/style.css
+│   ├── assets/                    # woff2 и фон, Vite хеширует
 │   └── scripts/
 │       ├── main.js                # лайтбокс, счётчик, пасхалки
 │       └── announcements.js       # доска объявлений + автоархив
@@ -84,6 +86,8 @@ Workflow `.github/workflows/deploy.yml` запускается на каждый
 8. `actions/deploy-pages@v5` — публикация через официальный Pages deployment.
 
 В настройках репозитория: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Vite собирает проект с `base: "./"`: один и тот же `dist` работает и в подкаталоге `/purrmeow-tattoos/` на github.io, и в корне `https://purrmeow.ink/`. Canonical, Open Graph и sitemap при этом остаются абсолютными на основном домене.
 
 Права workflow: `contents: read`, `pages: write`, `id-token: write`. Concurrency-группа `pages` не даёт параллельным запускам перезаписывать публикацию.
 
