@@ -26,6 +26,7 @@
   var metkaDate = document.getElementById("metka-date");
   var metkaState = document.getElementById("metka-state");
   var bar = document.getElementById("bar");
+  var barWrap = document.getElementById("bar-wrap");
   var shown = null;
 
   function setMetka(shot) {
@@ -34,6 +35,14 @@
     if (metkaPost) metkaPost.textContent = "пост " + shot.getAttribute("data-post");
     if (metkaDate) metkaDate.textContent = shot.getAttribute("data-date") || "";
     if (metkaState) metkaState.textContent = shot.getAttribute("data-state") || "";
+  }
+
+  /* строка внизу выезжает, когда начинаются кадры: на первом экране она
+     закрывала бы текст и фотографию */
+  function showBar() {
+    if (!barWrap) return;
+    var visible = window.scrollY > window.innerHeight * 0.55;
+    barWrap.classList.toggle("is-shown", visible);
   }
 
   function tick() {
@@ -47,6 +56,7 @@
       if (d < bestDist) { bestDist = d; best = shots[i]; }
     }
     setMetka(best);
+    showBar();
 
     if (bar) {
       var max = document.documentElement.scrollHeight - window.innerHeight;

@@ -15,11 +15,11 @@
      img      — { base, w, h }: путь без суффикса, рядом лежит -sm версия
      alt      — описание кадра для незрячих, по факту
      w, m     — ширина кадра на большом экране и на телефоне, %
-     side     — left | right: к какому краю прижат кадр
 
-   Композиция страницы — в FLOW: открытие, пары, кадры, цитаты, листы, порог.
-   Чтобы добавить материал: положить картинку и её -sm в public/images/,
-   дописать запись и поставить её в FLOW. Разметку соберёт сборка.
+   Композиция страницы — в FLOW: первый экран, ряды кадров, фразы, листы,
+   запись, объявления. Чтобы добавить материал: положить картинку и её -sm
+   в public/images/, дописать запись и поставить её в FLOW. Разметку соберёт
+   сборка, отдельно руками ничего верстать не нужно.
    ========================================================================== */
 
 export const CHANNEL = "https://t.me/purrpurrmew";
@@ -237,75 +237,93 @@ export const QUOTES = [
 ];
 
 /* ------------------------------ композиция ------------------------------ */
-/* порядок страницы: открытие → пары → кадры → цитаты → листы → порог */
+/* Порядок страницы. Как на старых домашних страницах: имя, фотографии
+   вразнобой, крупные фразы между ними, в конце — запись и объявления.
+
+   Типы блоков:
+     hero   — первый экран: большая надпись, кадр и обращение
+     shots  — ряд кадров, ширины в % от колонки (w) и от телефона (m)
+     big    — один крупный кадр на всю колонку
+     quote  — дословная фраза автора; tone: "band" — на жёлтой полосе
+     sheets — листы эскизов и примерки
+     door   — запись и настоящие счётчики
+     board  — объявления
+*/
 export const FLOW = [
-  { type: "opening", work: "teeth-fresh" },
+  { type: "hero", work: "teeth-fresh" },
 
-  { type: "pair", title: "одна публикация, две съёмки", tie: "пост 14 · 18.01.2026",
-    items: [{ id: "band-guy", w: 36, m: 84 }, { id: "band-guy-2", w: 22, m: 56 }] },
+  { type: "shots", note: "одна публикация, две съёмки — и большая композиция", items: [
+    { id: "band-guy", w: 31, m: 46 },
+    { id: "band-guy-2", w: 22, m: 36 },
+    { id: "composition", w: 27, m: 44 }
+  ] },
 
-  { type: "quote", id: "q-food" },
-  { type: "plate", id: "composition", w: 46, m: 96, side: "right" },
+  { type: "quote", id: "q-food", tone: "band" },
+
+  { type: "shots", items: [
+    { id: "stars-cat", w: 20, m: 40 },
+    { id: "butterfly", w: 25, m: 44 },
+    { id: "thorn-branch", w: 18, m: 38 },
+    { id: "cyber-cat", w: 22, m: 42 }
+  ] },
 
   { type: "quote", id: "q-healed" },
-  { type: "plate", id: "thorn-heart", w: 32, m: 76, side: "left" },
 
-  { type: "row", items: [
-    { id: "stars-cat", w: 16, m: 42 },
-    { id: "butterfly", w: 23, m: 54 },
-    { id: "thorn-branch", w: 14, m: 36 },
-    { id: "cyber-cat", w: 19, m: 46 }
-  ] },
+  { type: "big", id: "teeth-healed", note: "те же зубки, что в самом начале — зажили" },
 
-  { type: "quote", id: "q-bony", big: true },
-  { type: "plate", id: "teeth-healed", w: 34, m: 80, side: "right", vertical: true, note: "те же зубки, что в самом начале" },
+  { type: "shots", items: [
+    { id: "heart-fresh", w: 25, m: 44 },
+    { id: "heart-closeup", w: 20, m: 40 },
+    { id: "thorn-heart", w: 22, m: 42 },
+    { id: "thorn-dima", w: 20, m: 40 }
+  ], note: "сердечки в шипах, четыре кадра" },
 
-  { type: "plate", id: "heart-fresh", w: 30, m: 72, side: "left" },
-  { type: "plate", id: "heart-closeup", w: 14, m: 36, side: "right", vertical: true },
-
-  { type: "quote", id: "q-sheets" },
+  { type: "quote", id: "q-sheets", tone: "band" },
   { type: "sheets" },
 
-  { type: "plate", id: "moth-roses", w: 38, m: 86, side: "right" },
-
-  { type: "row", items: [
-    { id: "sun-moon", w: 28, m: 62 },
-    { id: "bunny", w: 22, m: 52 },
-    { id: "stencil-bunny", w: 12, m: 30 }
+  { type: "shots", items: [
+    { id: "moth-roses", w: 31, m: 48 },
+    { id: "sun-moon", w: 24, m: 42 },
+    { id: "bunny", w: 21, m: 38 },
+    { id: "stencil-bunny", w: 13, m: 28 }
   ], note: "зайка и её трафарет — из одной публикации" },
 
-  { type: "plate", id: "samurai", w: 26, m: 66, side: "left" },
+  { type: "quote", id: "q-bony", tone: "band" },
 
-  { type: "row", items: [
-    { id: "lotus", w: 22, m: 52 },
-    { id: "horror", w: 17, m: 44 },
-    { id: "scissors", w: 15, m: 40 }
-  ], note: "самое старое, что осталось в канале: сентябрь 2025 — март 2026" },
-
-  { type: "row", items: [
-    { id: "mock-chest", w: 20, m: 46 },
-    { id: "mock-back", w: 20, m: 46 },
-    { id: "mock-belly", w: 20, m: 46 }
-  ], note: "примерки: рисунок наложен на фото. это не татуировки", tag: "примерка" },
-
-  { type: "row", items: [
-    { id: "thorn-dima", w: 26, m: 58 },
-    { id: "heart-vika", w: 30, m: 62 },
-    { id: "work-hands", w: 18, m: 44 }
+  { type: "shots", items: [
+    { id: "samurai", w: 24, m: 42 },
+    { id: "lotus", w: 20, m: 38 },
+    { id: "horror", w: 22, m: 40 },
+    { id: "scissors", w: 20, m: 38 }
   ] },
 
-  { type: "door" }
+  { type: "shots", items: [
+    { id: "mock-chest", w: 24, m: 42 },
+    { id: "mock-back", w: 23, m: 40 },
+    { id: "mock-belly", w: 24, m: 42 }
+  ], note: "примерки: рисунок наложен на фото. это не татуировки", tag: "примерка" },
+
+  { type: "shots", items: [
+    { id: "heart-vika", w: 30, m: 48 },
+    { id: "work-hands", w: 24, m: 42 }
+  ] },
+
+  { type: "quote", id: "q-calm" },
+
+  { type: "door" },
+  { type: "board" }
 ];
 
 /* ------------------------------- сводка --------------------------------- */
 const ALL = FLOW.flatMap((b) => {
-  if (b.type === "opening") return [b.work];
-  if (b.type === "plate") return [b.id];
-  if (b.type === "pair" || b.type === "row") return b.items.map((i) => i.id);
+  if (b.type === "hero") return [b.work];
+  if (b.type === "big") return [b.id];
+  if (b.type === "shots") return b.items.map((i) => i.id);
   return [];
 });
 
 export const byId = (id) => WORKS.find((w) => w.id === id);
+export const quoteById = (id) => QUOTES.find((q) => q.id === id);
 
 export const counts = () => ({
   works: WORKS.filter((w) => w.kind === "work").length,
@@ -320,4 +338,14 @@ export const counts = () => ({
 /* защита от опечаток: каждая запись FLOW должна существовать */
 for (const id of ALL) {
   if (!byId(id)) throw new Error(`archive: в FLOW неизвестный id «${id}»`);
+}
+for (const block of FLOW) {
+  if (block.type === "quote" && !quoteById(block.id)) {
+    throw new Error(`archive: в FLOW неизвестная цитата «${block.id}»`);
+  }
+}
+
+/* защита от потери материала: всё, что есть в WORKS, должно стоять в FLOW */
+for (const work of WORKS) {
+  if (!ALL.includes(work.id)) throw new Error(`archive: кадр «${work.id}» не попал в FLOW`);
 }

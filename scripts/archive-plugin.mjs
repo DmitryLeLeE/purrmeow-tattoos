@@ -2,25 +2,29 @@
    Данные лежат в src/data/archive.js, разметка собирается один раз —
    в браузер уходит статический HTML, как и раньше. */
 
-import { renderRail, renderPage } from "./render-archive.mjs";
+import { renderHead, renderPage, renderFoot } from "./render-archive.mjs";
 
 const MARKERS = {
-  "ARCHIVE:rail": () => renderRail(),
-  "ARCHIVE:page": () => renderPage()
+  "ARCHIVE:head": () => renderHead(),
+  "ARCHIVE:page": () => renderPage(),
+  "ARCHIVE:foot": () => renderFoot()
 };
 
 export function archivePlugin() {
   return {
     name: "purrmeow-archive",
     enforce: "pre",
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      // Собираем только настоящую страницу: прототипы и служебные html
+      // уже содержат готовую разметку и маркеров не несут.
+      if (ctx && ctx.filename && !/[\\/]index\.html$/.test(ctx.filename)) return html;
       let out = html;
       for (const [marker, build] of Object.entries(MARKERS)) {
         const token = `<!--${marker}-->`;
         if (!out.includes(token)) {
           this.error(`archive: в index.html нет маркера ${token}`);
         }
-        out = out.replace(token, build());
+        out = out.replace(token, () => build());
       }
       if (/<!--ARCHIVE:/.test(out)) {
         this.error("archive: остались незаполненные маркеры");

@@ -1,7 +1,19 @@
 /* Сборка страницы из src/data/archive.js на этапе vite build.
-   В браузер уходит обычный статический HTML: без рендера на клиенте. */
+   В браузер уходит обычный статический HTML: без рендера на клиенте.
 
-import { CHANNEL, BOOKING, WORKS, SHEETS, QUOTES, FLOW, byId, counts } from "../src/data/archive.js";
+   Разметка нарочно простая и плоская — как на домашней странице 2009 года:
+   заголовок, абзац, картинка в рамке, цветная полоса, подпись под кадром.
+   Никаких компонентов, никакой дизайн-системы. */
+
+import { existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  CHANNEL, BOOKING, WORKS, SHEETS, QUOTES, FLOW, byId, quoteById, counts
+} from "../src/data/archive.js";
+
+const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
 
 const esc = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -9,22 +21,31 @@ const esc = (s) => String(s)
 const dot = (iso) => { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
 
 const STATE = { fresh: "свежее", healed: "зажившее" };
-
-/** 21 кадр / 6 листов / 22 публикации */
-function plural(n, forms) {
-  const a = n % 10, b = n % 100;
-  if (a === 1 && b !== 11) return forms[0];
-  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return forms[1];
-  return forms[2];
-}
-const worksLabel = (n) => `${n} ${plural(n, ["кадр работ", "кадра работ", "кадров работ"])}`;
-const postsLabel = (n) => `${n} ${plural(n, ["публикация", "публикации", "публикаций"])}`;
 const KIND = { work: "работа", sketch: "эскиз", mockup: "примерка", process: "процесс" };
 
 function stateOf(item) {
   return STATE[item.status] || KIND[item.kind] || "";
 }
 
+function plural(n, forms) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return forms[0];
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return forms[1];
+  return forms[2];
+}
+const countLabel = (n, one, few, many) => `${n} ${plural(n, [one, few, many])}`;
+
+/* ---------- проверка картинок: всё, что подписано в данных, лежит на диске ---- */
+function checkFiles(base, where) {
+  for (const suffix of [".webp", "-sm.webp"]) {
+    if (!existsSync(join(PUBLIC, `${base}${suffix}`))) {
+      throw new Error(`archive: у «${where}» нет файла public/${base}${suffix}`);
+    }
+  }
+}
+for (const item of [...WORKS, ...SHEETS]) checkFiles(item.img.base, item.id);
+
+/* ------------------------------- кадр ---------------------------------- */
 function imgTag(item, sizes, lazy = true) {
   const { base, w, h } = item.img;
   const srcset = `${base}-sm.webp 420w, ${base}.webp ${w}w`;
@@ -32,173 +53,195 @@ function imgTag(item, sizes, lazy = true) {
     ` alt="${esc(item.alt)}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`;
 }
 
-function captionHTML(item) {
-  const meta = [`пост ${item.post}`, dot(item.date), stateOf(item)].filter(Boolean).join(" · ");
+function capHTML(item) {
+  const meta = [`пост ${item.post}`, dot(item.date)].join(" · ");
+  const state = stateOf(item);
+  const badge = state
+    ? ` · <span class="st${item.status === "fresh" ? " st--fresh" : ""}">${esc(state)}</span>`
+    : "";
   return `<figcaption class="cap">` +
     `<span class="cap__name">${esc(item.caption)}</span>` +
-    (item.note ? `<span class="cap__note">${esc(item.note)}</span>` : "") +
-    `<span class="cap__meta">${esc(meta)}</span>` +
+    (item.note ? ` <span class="cap__note">${esc(item.note)}</span>` : "") +
+    `<span class="cap__meta">${esc(meta)}${badge}</span>` +
     `</figcaption>`;
 }
 
-/** Кадр: кнопка лайтбокса + подпись-этикетка */
-function figureHTML(item, opt = {}) {
-  const style = opt.w ? ` style="--w:${opt.w}"` : "";
-  const cls = ["shot", "plate", opt.side ? `plate--${opt.side}` : "", opt.cls || ""].join(" ").trim();
+function shotHTML(item, opt = {}) {
+  const depth = opt.w || 100;
+  const cls = ["shot", opt.cls].filter(Boolean).join(" ");
   const label = item.caption || item.alt;
-  return `<figure class="${cls}"${style}` +
+  return `<figure class="${cls}" style="--w:${depth}"` +
     ` data-caption="${esc(item.caption)}" data-link="${CHANNEL}/${item.post}"` +
     ` data-post="${item.post}" data-date="${dot(item.date)}"` +
     ` data-kind="${item.kind}" data-status="${item.status || ""}"` +
-    ` data-state="${esc(stateOf(item))}" data-name="${esc(label)}">` +
-    `<button class="shot__btn" type="button" aria-label="открыть кадр: ${esc(label)}${item.note ? ", " + esc(item.note) : ""}, ${esc(stateOf(item))}, ${dot(item.date)}, пост ${item.post}">` +
-    imgTag(item, opt.sizes || "(max-width: 860px) 90vw, 50vw") +
+    ` data-state="${esc(stateOf(item))}">` +
+    `<button class="shot__btn" type="button" aria-label="открыть кадр крупно: ${esc(label)}` +
+    `${item.note ? ", " + esc(item.note) : ""}, ${esc(stateOf(item))}, ${dot(item.date)}, пост ${item.post}">` +
+    imgTag(item, opt.sizes || `(max-width: 760px) ${opt.m || 90}vw, ${Math.round(depth * 9.6 / 10)}vw`, !opt.eager) +
     `</button>` +
-    captionHTML(item) +
+    capHTML(item) +
     `</figure>`;
 }
 
-function quoteHTML(q, right, big) {
-  return `<section class="say${right ? " say--right" : ""}${big ? " say--big" : ""}" data-post="${q.post}">` +
-    `<p>«${esc(q.text)}»</p>` +
-    `<span class="say__meta">пост ${q.post} · ${dot(q.date)}</span>` +
+/* ------------------------------- блоки --------------------------------- */
+function heroHTML(item) {
+  return `<section class="hero">
+  <h2 class="hero__title">Помогите мне<br>заполнить вашу<br>кожу татуировками!</h2>
+  <div class="hero__row">
+    ${shotHTML(item, { w: 100, cls: "hero__pic", m: 88, sizes: "(max-width: 760px) 88vw, 296px", eager: true })}
+    <div class="hero__text">
+      <p class="hero__lead">Звёзды, крылья, сердечки в&nbsp;шипах, паутинки и&nbsp;летучие мыши.</p>
+      <p class="hero__plain">Татуировки в&nbsp;Саратове. Эскизы свои. Запись — в&nbsp;переписке.</p>
+      <p class="hero__go"><a class="jump" href="#zapis">записаться →</a></p>
+    </div>
+  </div>
+</section>`;
+}
+
+function quoteHTML(block) {
+  const q = quoteById(block.id);
+  const band = block.tone === "band";
+  return `<section class="say${band ? " say--band" : ""}">` +
+    `<p class="say__text">«${esc(q.text)}»</p>` +
+    `<p class="say__meta">пост ${q.post} · ${dot(q.date)}</p>` +
     `</section>`;
 }
 
-function sheetsHTML(quote, right) {
-  const cards = SHEETS.map((s, i) => {
+function shotsHTML(block) {
+  const figs = block.items.map((it) => {
+    const item = byId(it.id);
+    return shotHTML(item, {
+      w: it.w,
+      m: it.m,
+      sizes: `(max-width: 760px) ${it.m || 90}vw, ${Math.round(it.w * 9.6 / 10)}vw`
+    });
+  }).join("\n");
+  return `<section class="shots"${block.tag ? ` data-tag="${esc(block.tag)}"` : ""}>` +
+    figs +
+    (block.note ? `<p class="shots__note">${esc(block.note)}</p>` : "") +
+    `</section>`;
+}
+
+function bigHTML(block) {
+  const item = byId(block.id);
+  return `<section class="big">` +
+    shotHTML(item, { w: 100, m: 96, sizes: "(max-width: 760px) 96vw, 560px" }) +
+    (block.note ? `<p class="big__note">${esc(block.note)}</p>` : "") +
+    `</section>`;
+}
+
+function sheetsHTML() {
+  const cards = SHEETS.map((s) => {
     const { base, w, h } = s.img;
-    return `<a class="sheet s${i + 1}" href="${CHANNEL}/${s.post}" target="_blank" rel="noopener noreferrer"` +
+    return `<a class="sheet" href="${CHANNEL}/${s.post}" target="_blank" rel="noopener noreferrer"` +
       ` data-post="${s.post}">` +
       `<img src="${base}.webp" width="${w}" height="${h}"` +
       ` srcset="${base}-sm.webp 420w, ${base}.webp ${w}w"` +
-      ` sizes="(max-width: 860px) 46vw, 22vw" alt="${esc(s.alt)}" loading="lazy" decoding="async">` +
-      `<span class="sheet__top"><b>${esc(s.format)}</b><span>${dot(s.date)}</span></span>` +
+      ` sizes="(max-width: 760px) 44vw, 300px" alt="${esc(s.alt)}" loading="lazy" decoding="async">` +
       `<span class="sheet__name">${esc(s.name)}</span>` +
+      `<span class="sheet__meta">${esc(s.format)} · ${dot(s.date)} · пост ${s.post}</span>` +
       `</a>`;
   }).join("\n");
   const k = counts();
-  return `<section class="table" id="sheets" aria-labelledby="sheets-title">
-  <div class="table__head"><span>листы</span><span>${k.sketches} ${plural(k.sketches, ["эскиз", "эскиза", "эскизов"])} · ${k.mockups} ${plural(k.mockups, ["примерка", "примерки", "примерок"])} · 2026</span></div>
-  ${quote ? quoteHTML(quote, right) : ""}
-  <h2 class="table__title" id="sheets-title">сет эскизов,<br>который ждёт кожу</h2>
+  return `<section class="sheets" id="eskizy">
+  <p class="rule" aria-hidden="true"><span>✶</span><span>✶</span><span>✶</span></p>
+  <h2 class="sheets__title"><img class="cut cut--heart" src="images/cut/heart-spikes.webp" width="197" height="200" alt="" loading="lazy" decoding="async">эскизы</h2>
+  <p class="sheets__sub">${countLabel(k.sketches, "лист", "листа", "листов")} и ${countLabel(k.mockups, "примерка", "примерки", "примерок")}. Все из канала, номера постов подписаны.</p>
   <div class="pack">${cards}</div>
-  <p class="table__foot">Эскизы и примеры расположения на теле. Мокапы не являются готовыми татуировками.</p>
+  <p class="sheets__foot">Примерка — это не татуировка: эскиз наложен на фотографию.</p>
 </section>`;
 }
 
-function doorHTML(quote, right) {
+function digits(value, width = 4) {
+  const padded = String(value).padStart(width, "0");
+  return `<span class="count__digits" aria-hidden="true">` +
+    padded.split("").map((d) => `<span class="count__d">${d}</span>`).join("") +
+    `</span><span class="sr-only">${value}</span>`;
+}
+
+function doorHTML() {
   const k = counts();
-  return `<section class="door" id="booking" aria-labelledby="door-title">
-  ${quote ? quoteHTML(quote, right) : ""}
-  <h2 class="door__title" id="door-title">пишите<br>в телеграм</h2>
-  <p class="door__lead">Запись — в переписке. Работы и эскизы — в канале.</p>
-  <p class="door__cta"><a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp →</a></p>
-  <div class="door__board" id="board">
-    <p class="door__board-title">объявления</p>
-    <div class="door__list" id="board-current">
-      <noscript><p class="ann__text">объявления — в канале <a href="${CHANNEL}">@purrpurrmew</a>.</p></noscript>
+  return `<section class="door" id="zapis">
+  <img class="cut cut--dagger" src="images/cut/dagger.webp" width="150" height="350" alt="" loading="lazy" decoding="async">
+  <h2 class="door__title">запись</h2>
+  <p class="door__lead">Пишите в&nbsp;телеграм. Работы и&nbsp;эскизы — в&nbsp;канале
+    <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">@purrpurrmew</a>.</p>
+  <p class="door__cta"><a class="btn" href="${BOOKING}" target="_blank" rel="noopener noreferrer">Написать мне!</a></p>
+  <div class="count">
+    <p class="count__title">всё это уже в канале</p>
+    <ul class="count__row">
+      <li><span class="count__k">кадров работ</span>${digits(k.works)}</li>
+      <li><span class="count__k">листов эскизов</span>${digits(k.sheets)}</li>
+      <li><span class="count__k">публикаций</span>${digits(k.posts)}</li>
+    </ul>
+  </div>
+</section>`;
+}
+
+function boardHTML() {
+  return `<section class="board" id="obyavleniya">
+  <p class="rule" aria-hidden="true"><span>✶</span><span>✶</span><span>✶</span></p>
+  <h2 class="board__title">объявления</h2>
+  <div class="board__paper">
+    <div class="board__list" id="board-current">
+      <noscript><p class="ann__text">Объявления — в канале <a href="${CHANNEL}">@purrpurrmew</a>.</p></noscript>
     </div>
-    <details class="door__past"><summary>прошлые, уже не действуют</summary>
-      <div class="door__list" id="board-past"></div>
+    <details class="board__past">
+      <summary>прошлые, уже не действуют</summary>
+      <div class="board__list board__list--past" id="board-past"></div>
     </details>
   </div>
-  <p class="door__foot">${worksLabel(k.works)} · ${k.sheets} листов · ${postsLabel(k.posts)} · фото из канала @purrpurrmew</p>
 </section>`;
 }
 
-/* ------------------------------- рама ---------------------------------- */
-export function renderRail() {
-  const k = counts();
-  return `<aside class="rail">
-  <div class="rail__top">
-    <p class="rail__brand"><span>purrmeow</span> <span>tattoos</span></p>
-    <p class="rail__place">саратов<br>2025—2026</p>
-  </div>
-
-  <div class="rail__metka" id="metka">
-    <span class="rail__metka-k">кадр</span>
-    <b id="metka-post">—</b>
-    <span id="metka-date">—</span>
-    <span id="metka-state">—</span>
-  </div>
-
-  <nav class="rail__nav" aria-label="разделы страницы">
-    <a href="#sheets">листы</a>
-    <a href="#booking">запись</a>
-    <a href="#top">наверх</a>
+/* ------------------------------- каркас -------------------------------- */
+export function renderHead() {
+  return `<header class="head" id="top">
+  <p class="head__logo"><a href="${CHANNEL}" target="_blank" rel="noopener noreferrer" aria-label="телеграм-канал purrmeow tattoos"><img src="images/decorative/logo-square.png" width="317" height="317" alt=""></a></p>
+  <h1 class="head__name">purrmeow tattoos</h1>
+  <p class="head__sub">татуировки в Саратове</p>
+  <p class="head__mark">мрачная нежнятина <span class="heart">♡</span></p>
+  <nav class="head__nav" aria-label="разделы страницы">
+    <a href="#top">начало</a><span aria-hidden="true">|</span><a href="#eskizy">эскизы</a><span aria-hidden="true">|</span><a href="#zapis">запись</a><span aria-hidden="true">|</span><a href="#obyavleniya">объявления</a><span aria-hidden="true">|</span><a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">канал</a>
   </nav>
-  <span class="rail__bar" id="bar" aria-hidden="true"></span>
-  <p class="rail__meow">мяу</p>
-  <p class="rail__count">${worksLabel(k.works)}<br>${postsLabel(k.posts)}</p>
-</aside>`;
+</header>`;
 }
 
 export function renderPage() {
   const out = [];
-  let quoteShift = 0;
-
   for (const block of FLOW) {
-    if (block.type === "opening") {
-      const w = byId(block.work);
-      out.push(`<section class="open" id="top">
-  <h1 class="open__title"><span>мрачная</span><span class="open__l2">нежнятина</span></h1>
-  <figure class="open__pic shot" data-caption="${esc(w.caption)}" data-link="${CHANNEL}/${w.post}"
-     data-post="${w.post}" data-date="${dot(w.date)}" data-kind="${w.kind}" data-status="${w.status}"
-     data-state="${esc(stateOf(w))}" data-name="${esc(w.caption)}">
-    <button class="shot__btn" type="button" aria-label="открыть кадр: ${esc(w.caption)}, пост ${w.post}">
-      ${imgTag(w, "(max-width: 860px) 100vw, 44vw", false)}
-    </button>
-  </figure>
-  <p class="open__meta">свежее · ${dot(w.date)} · пост ${w.post}</p>
-  <p class="open__sub">Татуировки в Саратове. Запись — через Telegram.</p>
-  <p class="open__hint">листайте вдоль кожи ↓</p>
-</section>`);
-    } else if (block.type === "pair") {
-      const figs = block.items.map((it, i) => figureHTML(byId(it.id), {
-        w: it.w, m: it.m, side: i ? "right" : "left",
-        sizes: i ? "(max-width: 860px) 60vw, 26vw" : "(max-width: 860px) 86vw, 44vw"
-      })).join("\n");
-      out.push(`<section class="pair">
-  <div class="pair__head"><b>${esc(block.title)}</b><span>${esc(block.tie)}</span></div>
-  <div class="pair__row">${figs}</div>
-</section>`);
-    } else if (block.type === "plate") {
-      const it = byId(block.id);
-      const fig = figureHTML(it, { w: block.w, m: block.m, side: block.side,
-        cls: block.vertical ? "plate--vert" : "",
-        sizes: `(max-width: 860px) ${block.m}vw, ${block.w}vw` });
-      out.push(`<section class="plate-wrap">${fig}` +
-        (block.note ? `<p class="plate-wrap__note">${esc(block.note)}</p>` : "") + `</section>`);
-    } else if (block.type === "row") {
-      const figs = block.items.map((it) => figureHTML(byId(it.id), {
-        w: it.w, m: it.m, cls: "plate--row",
-        sizes: `(max-width: 860px) ${it.m}vw, ${it.w}vw`
-      })).join("\n");
-      out.push(`<section class="row">${figs}` +
-        (block.note ? `<p class="row__note">${esc(block.note)}</p>` : "") + `</section>`);
-    } else if (block.type === "quote") {
-      const q = QUOTES.find((x) => x.id === block.id);
-      out.push(quoteHTML(q, quoteShift++ % 2 === 1, block.big));
-    } else if (block.type === "sheets") {
-      const q = QUOTES.find((x) => x.id === "q-sheets");
-      out.push(sheetsHTML(q, quoteShift++ % 2 === 1));
-    } else if (block.type === "door") {
-      const q = QUOTES.find((x) => x.id === "q-calm");
-      out.push(doorHTML(q, quoteShift++ % 2 === 1));
-    }
+    if (block.type === "hero") out.push(heroHTML(byId(block.work)));
+    else if (block.type === "shots") out.push(shotsHTML(block));
+    else if (block.type === "big") out.push(bigHTML(block));
+    else if (block.type === "quote") out.push(quoteHTML(block));
+    else if (block.type === "sheets") out.push(sheetsHTML());
+    else if (block.type === "door") out.push(doorHTML());
+    else if (block.type === "board") out.push(boardHTML());
+    else throw new Error(`archive: неизвестный тип блока «${block.type}»`);
   }
-
-  out.push(`<footer class="foot">
-  <span>© 2026 purrmeow tattoos</span>
-  <span>фото из канала <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">@purrpurrmew</a></span>
-  <span class="foot__sign">мяу</span>
-</footer>`);
-
   return out.join("\n\n");
 }
 
-export function renderLabel() {
-  const k = counts();
-  return `${k.works} кадров · ${k.posts} публикаций`;
+export function renderFoot() {  const k = counts();
+  const updated = new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return `<footer class="foot">
+  <p class="foot__line">© 2026 purrmeow tattoos · Саратов</p>
+  <p class="foot__line">фотографии — из канала, запись — в переписке:</p>
+  <p class="foot__links"><a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">@purrpurrmew</a>
+    <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></p>
+  <p class="foot__small">${countLabel(k.works, "кадр работ", "кадра работ", "кадров работ")} ·
+    ${countLabel(k.sheets, "лист", "листа", "листов")} · ${countLabel(k.posts, "публикация", "публикации", "публикаций")} ·
+    обновлено ${updated}</p>
+  <p class="foot__meow">мяу <span class="star">★</span></p>
+</footer>
+
+<div class="bar" id="bar-wrap">
+  <span class="bar__k">кадр</span>
+  <b class="bar__post" id="metka-post">—</b>
+  <span class="bar__date" id="metka-date">—</span>
+  <span class="bar__state" id="metka-state">—</span>
+  <span class="bar__fills"></span>
+  <a class="bar__up" href="#top">наверх ↑</a>
+  <span class="bar__line" id="bar" aria-hidden="true"></span>
+</div>`;
 }
