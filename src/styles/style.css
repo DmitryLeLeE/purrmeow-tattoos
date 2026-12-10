@@ -161,6 +161,7 @@ h1, h2, h3, p { margin-top: 0; }
 
 /* ссылки в тексте: увеличиваем зону нажатия, не ломая строку */
 .letter a,
+.booking__text a,
 .gallery__note a,
 .ideas__foot a,
 .finale__channel a,
@@ -846,6 +847,22 @@ h1, h2, h3, p { margin-top: 0; }
   border: 1px solid #ddd;
   background: #eee;
 }
+.idea__tag {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  padding: 4px 9px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+  transform: rotate(-3deg);
+}
+.idea__tag--sketch { background: var(--yellow); color: var(--ink); }
+.idea__tag--mock { background: #ffd6e7; color: var(--ink); }
 .idea__title {
   margin: 11px 0 2px;
   font-size: clamp(19px, 2.1vw, 23px);

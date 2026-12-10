@@ -166,7 +166,7 @@
   } else if (counterBox) {
     counterBox.innerHTML = "<span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>";
     if (counterNote) {
-      counterNote.textContent = "браузер не разрешил посчитать заходы — но вы всё равно зашли, и это главное.";
+      counterNote.textContent = "счётчик не ведётся.";
     }
   }
 
@@ -176,12 +176,12 @@
         try {
           window.localStorage.setItem(KEY, "0");
           renderCounter(0);
-          toast("счётчик обнулён. в этот заход вы всё равно первый ♡");
+          toast("счётчик обнулён ♡");
         } catch (error) {
-          toast("не получилось обнулить — браузер запретил.");
+          toast("не получилось обнулить.");
         }
       } else {
-        toast("тут нечего обнулять: браузер не даёт считать.");
+        toast("тут нечего обнулять.");
       }
     });
   }
