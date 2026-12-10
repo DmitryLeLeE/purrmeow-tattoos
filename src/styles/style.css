@@ -544,7 +544,7 @@ p { margin: 0 0 10px; }
     width: min(100%, 420px);
     margin: 18px 0 0;
   }
-  .hero__title { font-size: clamp(28px, 6.4vw, 46px); }
+  .hero__title { font-size: clamp(30px, 6.6vw, 46px); }
 }
 
 @media (max-width: 760px) {
@@ -576,7 +576,7 @@ p { margin: 0 0 10px; }
   .head__logo { width: 60px; }
   .head__name { font-size: 24px; }
   .head__tag { font-size: 14px; }
-  .hero__title { font-size: 27px; }
+  .hero__title { font-size: 31px; }
   .lightbox__img { max-width: calc(100% - 96px); }
   .lightbox__nav { width: 36px; height: 56px; }
   .lightbox__caption { font-size: 21px; }
