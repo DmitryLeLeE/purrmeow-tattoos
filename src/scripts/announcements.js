@@ -66,25 +66,11 @@
 
   var board = document.getElementById("board-notes");
   var archiveBox = document.getElementById("board-archive");
-  var dateEl = document.getElementById("board-date");
   if (!board || !archiveBox) return;
-
-  var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля",
-    "августа", "сентября", "октября", "ноября", "декабря"];
 
   function parseDate(value) {
     var parts = String(value).split("-");
     return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  }
-
-  function fmt(value) {
-    var d = parseDate(value);
-    return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
-  }
-
-  function fmtLong(value) {
-    var d = parseDate(value);
-    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
   }
 
   function isActual(item, today) {
@@ -173,9 +159,4 @@
     if (item.rotate == null) item.rotate = [1, -1.2, 0.7][index % 3];
     archiveBox.appendChild(makeNote(item, true));
   });
-
-  var latest = ANNOUNCEMENTS.reduce(function (max, item) {
-    return item.date > max ? item.date : max;
-  }, "0000-00-00");
-  if (dateEl) dateEl.textContent = fmt(latest);
 })();

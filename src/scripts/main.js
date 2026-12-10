@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — интерактив: галерея, счётчик, пасхалки.
+   purrmeow tattoos — интерактив: галерея и пасхалки.
    Без библиотек и без сервера: всё работает локально в браузере.
    ========================================================================== */
 (function () {
@@ -125,67 +125,6 @@
     btn.addEventListener("click", function () { openLightbox(index); });
   });
 
-  /* ---------- честный счётчик заходов ---------- */
-  var counterBox = document.getElementById("counter-digits");
-  var counterNote = document.querySelector(".counter__note");
-  var resetBtn = document.getElementById("counter-reset");
-  var KEY = "purrmeow_visits";
-
-  function pad(value) {
-    var str = String(Math.max(0, Math.min(999999, value)));
-    while (str.length < 6) str = "0" + str;
-    return str;
-  }
-
-  function renderCounter(value) {
-    if (!counterBox) return;
-    var digits = pad(value).split("");
-    var spans = counterBox.querySelectorAll("span");
-    for (var i = 0; i < spans.length; i += 1) spans[i].textContent = digits[i];
-  }
-
-  var visits = 1;
-  var storageOk = true;
-  try {
-    var stored = parseInt(window.localStorage.getItem(KEY) || "0", 10);
-    if (isNaN(stored) || stored < 0) stored = 0;
-    var seen = window.sessionStorage.getItem(KEY + "_session") === "1";
-    if (!seen) {
-      stored += 1;
-      window.localStorage.setItem(KEY, String(stored));
-      window.sessionStorage.setItem(KEY + "_session", "1");
-    }
-    visits = stored || 1;
-  } catch (error) {
-    storageOk = false;
-    visits = 1;
-  }
-
-  if (storageOk) {
-    renderCounter(visits);
-  } else if (counterBox) {
-    counterBox.innerHTML = "<span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>";
-    if (counterNote) {
-      counterNote.textContent = "счётчик не ведётся.";
-    }
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener("click", function () {
-      if (storageOk) {
-        try {
-          window.localStorage.setItem(KEY, "0");
-          renderCounter(0);
-          toast("счётчик обнулён ♡");
-        } catch (error) {
-          toast("не получилось обнулить.");
-        }
-      } else {
-        toast("тут нечего обнулять.");
-      }
-    });
-  }
-
   /* ---------- пасхалки ---------- */
   var egg = document.getElementById("egg");
   var eggTimer = null;
@@ -250,14 +189,6 @@
     });
   }
 
-  var secret = document.getElementById("secret-btn");
-  if (secret) {
-    secret.addEventListener("click", function () {
-      toast("я же просила.");
-      spawnBats(5);
-    });
-  }
-
   var typed = "";
   document.addEventListener("keydown", function (event) {
     if (dialog && dialog.open) return;
@@ -273,13 +204,5 @@
   });
 
   /* ---------- мелкие удобства ---------- */
-  var yearTargets = document.querySelectorAll("[data-year]");
-  yearTargets.forEach(function (el) { el.textContent = new Date().getFullYear(); });
-
-  // Заголовок вкладки меняется, когда пользователь уходит на другую вкладку.
-  var originalTitle = document.title;
-  document.addEventListener("visibilitychange", function () {
-    document.title = document.hidden ? "не уходи, тут татуировки ♡" : originalTitle;
-  });
 })();
 

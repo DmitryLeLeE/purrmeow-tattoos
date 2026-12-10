@@ -58,7 +58,7 @@ npm run preview   # локальный просмотр собранного dis
 │   ├── styles/style.css
 │   ├── assets/                    # woff2 и фон, Vite хеширует
 │   └── scripts/
-│       ├── main.js                # лайтбокс, счётчик, пасхалки
+│       ├── main.js                # лайтбокс, пасхалки
 │       └── announcements.js       # доска объявлений + автоархив
 ├── index.html
 ├── vite.config.js
