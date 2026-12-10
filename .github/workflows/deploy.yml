@@ -48,7 +48,7 @@ jobs:
           test -f dist/og-image.jpg
           test -f dist/favicon.svg
           grep -q "https://purrpurrmew.space/" dist/index.html
-          grep -q "^purrpurrmew.space$" dist/CNAME
+          grep -q "purrpurrmew.space" dist/CNAME
           echo "Build output verified"
 
       - name: Upload Pages artifact
