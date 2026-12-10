@@ -237,14 +237,24 @@ export const QUOTES = [
 ];
 
 /* ------------------------------ композиция ------------------------------ */
-/* Порядок страницы. Как на старых домашних страницах: имя, фотографии
-   вразнобой, крупные фразы между ними, в конце — запись и объявления.
+/* Страница не имеет одной общей ширины и одной колонки: каждый блок занимает
+   своё место на экране. Кадр задаётся не «процентами от контейнера», а
+   координатами в собственной сетке группы:
+
+     c — колонка, с которой начинается кадр (1..cols)
+     s — сколько колонок занимает
+     r — строка группы
+     y — вертикальный сдвиг в vw: положительный опускает кадр, отрицательный
+         поднимает его к предыдущей строке
+
+   Разные группы используют разное число колонок (12, 16, 24) и разные поля,
+   поэтому их левые и правые края не совпадают.
 
    Типы блоков:
-     hero   — первый экран: большая надпись, кадр и обращение
-     shots  — ряд кадров, ширины в % от колонки (w) и от телефона (m)
-     big    — один крупный кадр на всю колонку
-     quote  — дословная фраза автора; tone: "band" — на жёлтой полосе
+     hero   — первый экран: надпись, кадр, фраза автора и ссылка
+     group  — самостоятельная композиционная группа кадров
+     single — один кадр вне групп
+     quote  — дословная фраза автора: band | wide | right | left
      sheets — листы эскизов и примерки
      door   — запись и настоящие счётчики
      board  — объявления
@@ -252,63 +262,63 @@ export const QUOTES = [
 export const FLOW = [
   { type: "hero", work: "teeth-fresh" },
 
-  { type: "shots", note: "одна публикация, две съёмки — и большая композиция", items: [
-    { id: "band-guy", w: 31, m: 46 },
-    { id: "band-guy-2", w: 22, m: 36 },
-    { id: "composition", w: 27, m: 44 }
+  { type: "group", cols: 24, pad: 0, items: [
+    { id: "band-guy", c: 1, s: 10, r: 1, y: 0 },
+    { id: "band-guy-2", c: 13, s: 5, r: 1, y: 5 },
+    { id: "composition", c: 19, s: 6, r: 1, y: 0 }
   ] },
 
   { type: "quote", id: "q-food", tone: "band" },
 
-  { type: "shots", items: [
-    { id: "stars-cat", w: 20, m: 40 },
-    { id: "butterfly", w: 25, m: 44 },
-    { id: "thorn-branch", w: 18, m: 38 },
-    { id: "cyber-cat", w: 22, m: 42 }
+  { type: "group", cols: 24, pad: 4, items: [
+    { id: "stars-cat", c: 1, s: 6, r: 1, y: 0 },
+    { id: "butterfly", c: 8, s: 9, r: 1, y: 4 },
+    { id: "thorn-branch", c: 18, s: 4, r: 1, y: 0 },
+    { id: "cyber-cat", c: 4, s: 5, r: 2, y: -7 }
   ] },
 
-  { type: "quote", id: "q-healed" },
+  { type: "quote", id: "q-healed", tone: "right" },
 
-  { type: "big", id: "teeth-healed", note: "те же зубки, что в самом начале — зажили" },
+  { type: "single", id: "teeth-healed", c: 6, span: 12, y: 0, micro: "та же татуировка, зажила" },
 
-  { type: "shots", items: [
-    { id: "heart-fresh", w: 25, m: 44 },
-    { id: "heart-closeup", w: 20, m: 40 },
-    { id: "thorn-heart", w: 22, m: 42 },
-    { id: "thorn-dima", w: 20, m: 40 }
-  ], note: "сердечки в шипах, четыре кадра" },
+  { type: "group", cols: 20, pad: 2, items: [
+    { id: "heart-fresh", c: 1, s: 6, r: 1, y: 0 },
+    { id: "heart-closeup", c: 8, s: 4, r: 1, y: 6 },
+    { id: "thorn-heart", c: 13, s: 5, r: 1, y: 0 },
+    { id: "thorn-dima", c: 12, s: 4, r: 2, y: -5 }
+  ] },
 
-  { type: "quote", id: "q-sheets", tone: "band" },
+  { type: "quote", id: "q-sheets", tone: "left" },
   { type: "sheets" },
 
-  { type: "shots", items: [
-    { id: "moth-roses", w: 31, m: 48 },
-    { id: "sun-moon", w: 24, m: 42 },
-    { id: "bunny", w: 21, m: 38 },
-    { id: "stencil-bunny", w: 13, m: 28 }
-  ], note: "зайка и её трафарет — из одной публикации" },
-
-  { type: "quote", id: "q-bony", tone: "band" },
-
-  { type: "shots", items: [
-    { id: "samurai", w: 24, m: 42 },
-    { id: "lotus", w: 20, m: 38 },
-    { id: "horror", w: 22, m: 40 },
-    { id: "scissors", w: 20, m: 38 }
+  { type: "group", cols: 24, pad: 3, items: [
+    { id: "moth-roses", c: 1, s: 8, r: 1, y: 0 },
+    { id: "sun-moon", c: 11, s: 6, r: 1, y: 7 },
+    { id: "bunny", c: 18, s: 6, r: 1, y: 0 },
+    { id: "stencil-bunny", c: 15, s: 3, r: 2, y: -5 }
   ] },
 
-  { type: "shots", items: [
-    { id: "mock-chest", w: 24, m: 42 },
-    { id: "mock-back", w: 23, m: 40 },
-    { id: "mock-belly", w: 24, m: 42 }
-  ], note: "примерки: рисунок наложен на фото. это не татуировки", tag: "примерка" },
+  { type: "quote", id: "q-bony", tone: "wide" },
 
-  { type: "shots", items: [
-    { id: "heart-vika", w: 30, m: 48 },
-    { id: "work-hands", w: 24, m: 42 }
+  { type: "group", cols: 16, pad: 5, items: [
+    { id: "samurai", c: 1, s: 5, r: 1, y: 0 },
+    { id: "lotus", c: 7, s: 3, r: 1, y: 8 },
+    { id: "horror", c: 11, s: 6, r: 1, y: 0 },
+    { id: "scissors", c: 6, s: 4, r: 2, y: -6 }
   ] },
 
-  { type: "quote", id: "q-calm" },
+  { type: "group", cols: 24, pad: 0, items: [
+    { id: "mock-chest", c: 1, s: 7, r: 1, y: 0 },
+    { id: "mock-back", c: 10, s: 6, r: 1, y: 6 },
+    { id: "mock-belly", c: 18, s: 6, r: 1, y: 0 }
+  ], micro: "это не татуировки, а примерка: рисунок наложен на фото" },
+
+  { type: "group", cols: 24, pad: 6, items: [
+    { id: "heart-vika", c: 1, s: 8, r: 1, y: 0 },
+    { id: "work-hands", c: 11, s: 5, r: 1, y: 9 }
+  ] },
+
+  { type: "quote", id: "q-calm", tone: "right" },
 
   { type: "door" },
   { type: "board" }
@@ -317,8 +327,8 @@ export const FLOW = [
 /* ------------------------------- сводка --------------------------------- */
 const ALL = FLOW.flatMap((b) => {
   if (b.type === "hero") return [b.work];
-  if (b.type === "big") return [b.id];
-  if (b.type === "shots") return b.items.map((i) => i.id);
+  if (b.type === "single") return [b.id];
+  if (b.type === "group") return b.items.map((i) => i.id);
   return [];
 });
 
