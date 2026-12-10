@@ -854,12 +854,22 @@ h1, h2 { margin: 0; font-weight: 400; }
     padding-top: 4px;
   }
 
-  .opening { padding-top: 16px; }
+  .opening {
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .opening__title { order: 1; }
+  .opening__lead { order: 2; }
+  .opening__cta { order: 3; }
+  .opening__hint { order: 4; }
   .opening__photo {
+    order: 5;
     float: none;
     width: 84%;
-    margin: 0 0 12px 10%;
+    margin: 20px 0 12px 10%;
   }
+  .cutout--opening { order: 6; }
   .opening__title { font-size: clamp(38px, 11.4vw, 62px); }
   .opening__l2 { font-size: .48em; }
   .opening__lead { margin-top: 14px; font-size: 17px; }
