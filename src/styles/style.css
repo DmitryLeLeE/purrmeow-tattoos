@@ -164,7 +164,6 @@ h1, h2, h3, p { margin-top: 0; }
 .gallery__note a,
 .ideas__foot a,
 .finale__channel a,
-.board__hint a,
 .footer__text a,
 .note__link {
   display: inline-block;
@@ -989,14 +988,6 @@ h1, h2, h3, p { margin-top: 0; }
   gap: 24px;
   margin-top: 24px;
 }
-.board__hint {
-  margin: 26px auto 0;
-  max-width: 720px;
-  text-align: center;
-  font-size: clamp(18px, 2vw, 22px);
-  color: #3a2104;
-}
-
 /* ---------- финал ---------- */
 .finale {
   text-align: center;

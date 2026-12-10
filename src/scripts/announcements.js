@@ -56,7 +56,7 @@
       archive: true,
       type: "розыгрыш",
       tone: "pink",
-      title: "Розыгрыш трёх татуировок завершён",
+      title: "Розыгрыш татуировок завершён",
       text: "Три призовых места среди 13 участников — итоги в посте.",
       link: "https://t.me/purrpurrmew/39",
       linkLabel: "итоги розыгрыша",
@@ -117,7 +117,7 @@
 
     var date = document.createElement("p");
     date.className = "note__date";
-    date.textContent = item.source + (archived ? " · уже не действует" : "");
+    date.textContent = item.source;
     el.appendChild(date);
 
     return el;

@@ -8,4 +8,3 @@ Telegram: @purrpurrmew (канал), @sappyvamp (запись)
 Стандарт: HTML5 + CSS + чуть-чуть JavaScript
 Шрифты: Impact, Comic Sans MS, Caveat, Neucha
 Сделано: ночью, вручную, без единой стоковой фотографии
-Счётчик: честный, только в вашем браузере
