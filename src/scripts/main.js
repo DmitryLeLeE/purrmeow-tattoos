@@ -2753,14 +2753,56 @@
       if (typeof screenY === "number" && screenY < 96) nekoBubble.classList.add("neko__bubble--below");
     }
 
+    /* пузырь котика не должен накрывать компактные кнопки, ссылки и поля под собой */
+    function bubbleHitsControls(box) {
+      var els = document.querySelectorAll("button, a[href], input, select, textarea, [role='button']");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el === nekoBtn || nekoBubble === el || nekoBtn.contains(el) || nekoBubble.contains(el)) continue;
+        var st = window.getComputedStyle(el);
+        if (st.visibility === "hidden" || st.display === "none" || Number(st.opacity) === 0) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        if (r.height > 120) continue;
+        if (r.bottom < 0 || r.top > window.innerHeight) continue;
+        if (r.right < 0 || r.left > window.innerWidth) continue;
+        if (r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top) return true;
+      }
+      return false;
+    }
+
+    function liftBubbleAboveControls() {
+      if (!nekoBubble || nekoBubble.hidden) return;
+      if (nekoBubble.classList.contains("neko__bubble--below")) { nekoBubble.style.bottom = ""; return; }
+      var lifts = [0, 36, 72, 108, 144, 180];
+      for (var i = 0; i < lifts.length; i++) {
+        nekoBubble.style.bottom = "calc(100% + " + (8 + lifts[i]) + "px)";
+        if (!bubbleHitsControls(nekoBubble.getBoundingClientRect())) return;
+      }
+      nekoBubble.style.bottom = "";
+    }
+
+    /* при прокрутке подпись может снова накрыть кнопку — поднимаем её заново */
+    var bubbleRaf = 0;
+    function scheduleBubbleLift() {
+      if (bubbleRaf || !nekoBubble || nekoBubble.hidden) return;
+      bubbleRaf = window.requestAnimationFrame(function () {
+        bubbleRaf = 0;
+        liftBubbleAboveControls();
+      });
+    }
+    window.addEventListener("scroll", scheduleBubbleLift, { passive: true });
+    window.addEventListener("resize", scheduleBubbleLift, { passive: true });
+
     function nekoSay(text, ms) {
       if (!nekoBubble) { toast(text); return; }
       var rect = nekoBtn.getBoundingClientRect();
       alignBubble(rect.left + rect.width / 2, rect.top);
       nekoBubble.textContent = text;
       nekoBubble.hidden = false;
+      liftBubbleAboveControls();
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(function () { nekoBubble.hidden = true; }, ms || 3200);
+      bubbleTimer = setTimeout(function () { nekoBubble.hidden = true; nekoBubble.style.bottom = ""; }, ms || 3200);
     }
 
     function syncNekoSprite() {
@@ -3411,7 +3453,8 @@
           if (rect.left < 140) nekoBubble.classList.add("neko__bubble--left");
           nekoBubble.textContent = visitGreeting;
           nekoBubble.hidden = false;
-          setTimeout(function () { nekoBubble.hidden = true; }, 4200);
+          liftBubbleAboveControls();
+          setTimeout(function () { nekoBubble.hidden = true; nekoBubble.style.bottom = ""; }, 4200);
         }
       }, 650);
     };
