@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v11).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v12).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -2633,6 +2633,53 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   .bmap__book { min-height: 44px; padding: 12px 10px; }
   .ticket-win__body { grid-template-columns: 1fr; }
   .ticket-win__stage { max-width: 260px; margin: 0 auto; }
+}
+
+/* ==========================================================================
+   v12 дополнения: пиксельные эскизы в рулетке и на билете 9:16
+   ========================================================================== */
+.roulette__stage {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin: 10px 0;
+}
+.roulette__stage .roulette__reels { margin: 0; }
+.roulette__art {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: #ffffff;
+  border: 3px solid var(--hi);
+  box-shadow: 3px 3px 0 var(--accent-deep);
+  overflow: hidden;
+}
+.roulette__img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  transition: transform 0.14s steps(2, end);
+}
+.roulette.is-spinning .roulette__art {
+  border-color: var(--accent);
+  background: #fff8fc;
+}
+.roulette.is-spinning .roulette__img {
+  transform: scale(0.92) rotate(-3deg);
+}
+.roulette__art.is-pop .roulette__img {
+  transform: scale(1.08);
+}
+
+@media (max-width: 760px) {
+  .roulette__stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .roulette__art { width: 124px; height: 124px; }
+  .roulette__img { width: 106px; height: 106px; }
+  .roulette__stage .roulette__reels { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

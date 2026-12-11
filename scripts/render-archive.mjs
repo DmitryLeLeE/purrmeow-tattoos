@@ -498,13 +498,18 @@ function doorHTML() {
           <span class="roulette__title">★ НЕ ЗНАЕШЬ, ЧТО НАБИТЬ? КРУТИ РУЛЕТКУ</span>
           <button class="roulette__spin" type="button" id="roulette-spin" data-hint="вытянуть случайный мотив и место">КРУТИТЬ ★</button>
         </div>
-        <div class="roulette__reels" aria-live="polite">
-          <div class="reel"><span class="reel__k">мотив</span><b class="reel__v" id="reel-motif">кибер-котик</b></div>
-          <div class="reel"><span class="reel__k">место</span><b class="reel__v" id="reel-place">предплечье</b></div>
-          <div class="reel"><span class="reel__k">размер</span><b class="reel__v" id="reel-size">8–15 см</b></div>
+        <div class="roulette__stage">
+          <div class="roulette__art" id="roulette-art">
+            <img class="pix-gif roulette__img" id="reel-img" src="images/roulette/cyber-cat.webp" width="144" height="144" alt="пиксельный эскиз: кибер-котик" loading="lazy" decoding="async">
+          </div>
+          <div class="roulette__reels" aria-live="polite">
+            <div class="reel"><span class="reel__k">мотив</span><b class="reel__v" id="reel-motif">кибер-котик</b></div>
+            <div class="reel"><span class="reel__k">место</span><b class="reel__v" id="reel-place">предплечье</b></div>
+            <div class="reel"><span class="reel__k">размер</span><b class="reel__v" id="reel-size">8–15 см</b></div>
+          </div>
         </div>
         <div class="roulette__foot">
-          <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет мотив из работ и листов</span>
+          <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет один из 20 пиксельных эскизов</span>
           <div class="roulette__acts">
             <button class="roulette__ticket" type="button" id="roulette-ticket" data-hint="собрать вертикальный билет-пророчество 9:16 для сторис">билет 9:16 ✦</button>
             <button class="roulette__apply" type="button" id="roulette-apply" hidden data-hint="перенести выпавшую идею в сообщение ниже">в сообщение ↓</button>

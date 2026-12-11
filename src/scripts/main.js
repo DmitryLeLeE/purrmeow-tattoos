@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v11).
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v12).
    • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
    • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики и машинка
    • Единый лайтбокс с панорамной лупой 1:1 (курсор + палец) и кнопкой «в запись»
@@ -1468,14 +1468,50 @@
   var reelMotifEl = document.getElementById("reel-motif");
   var reelPlaceEl = document.getElementById("reel-place");
   var reelSizeEl = document.getElementById("reel-size");
+  var reelImgEl = document.getElementById("reel-img");
+  var rouletteArtEl = document.getElementById("roulette-art");
   var rouletteNoteEl = document.getElementById("roulette-note");
 
   var R_MOTIFS = [
     "зубки", "терновое сердце", "кибер-котик", "мотылёк и цветы",
     "ножницы с бантом", "звёзды и котик", "зайка", "страшилка",
     "бабочка", "колючая ветка", "солнце и луна", "кинжал в шипах",
-    "череп с крыльями", "паутинка и звёзды", "лотос с сердечком"
+    "череп с крыльями", "паутинка и звёзды", "лотос с сердечком",
+    "летучая мышь", "готический глаз", "котик на луне", "паук и лилия", "вишенки в шипах"
   ];
+  var MOTIF_PIXELS = {
+    "зубки": "images/roulette/teeth.webp",
+    "терновое сердце": "images/roulette/thorn-heart.webp",
+    "кибер-котик": "images/roulette/cyber-cat.webp",
+    "мотылёк и цветы": "images/roulette/moth-roses.webp",
+    "ножницы с бантом": "images/roulette/scissors.webp",
+    "звёзды и котик": "images/roulette/stars-cat.webp",
+    "зайка": "images/roulette/bunny.webp",
+    "страшилка": "images/roulette/horror.webp",
+    "бабочка": "images/roulette/butterfly.webp",
+    "колючая ветка": "images/roulette/thorn-branch.webp",
+    "солнце и луна": "images/roulette/sun-moon.webp",
+    "кинжал в шипах": "images/roulette/dagger.webp",
+    "череп с крыльями": "images/roulette/skull-wings.webp",
+    "паутинка и звёзды": "images/roulette/spiderweb.webp",
+    "лотос с сердечком": "images/roulette/lotus.webp",
+    "летучая мышь": "images/roulette/bat.webp",
+    "готический глаз": "images/roulette/goth-eye.webp",
+    "котик на луне": "images/roulette/moon-cat.webp",
+    "паук и лилия": "images/roulette/spider-lily.webp",
+    "вишенки в шипах": "images/roulette/cherries.webp"
+  };
+
+  function syncReelArt(motif, pop) {
+    if (!reelImgEl) return;
+    var src = MOTIF_PIXELS[motif] || "images/roulette/cyber-cat.webp";
+    if (reelImgEl.getAttribute("src") !== src) reelImgEl.setAttribute("src", src);
+    reelImgEl.setAttribute("alt", "пиксельный эскиз: " + motif);
+    if (pop && rouletteArtEl) {
+      rouletteArtEl.classList.add("is-pop");
+      setTimeout(function () { rouletteArtEl.classList.remove("is-pop"); }, 220);
+    }
+  }
   var R_PLACES = [
     { label: "предплечье", pill: "рука" },
     { label: "рука", pill: "рука" },
@@ -1516,6 +1552,7 @@
         if (reelMotifEl) reelMotifEl.textContent = m;
         if (reelPlaceEl) reelPlaceEl.textContent = p.label;
         if (reelSizeEl) reelSizeEl.textContent = s.label;
+        syncReelArt(m, step === totalSteps - 1);
         playSfx("tick", step);
         step++;
         if (step < totalSteps) {
@@ -2961,6 +2998,7 @@
   var ticketRerollBtn = document.getElementById("ticket-reroll");
   var ticketBookBtn = document.getElementById("ticket-book");
   var ticketThemeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ticket-theme]"));
+  var ticketArtBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ticket-art]"));
 
   bindDialogBackdropClose(ticketWin);
 
@@ -2979,7 +3017,12 @@
     "кинжал в шипах": "images/sketches/sketch-pink.webp",
     "череп с крыльями": "images/sketches/sketch-pink.webp",
     "паутинка и звёзды": "images/sketches/sketch-stars.webp",
-    "лотос с сердечком": "images/tattoos/lotus.webp"
+    "лотос с сердечком": "images/tattoos/lotus.webp",
+    "летучая мышь": "images/sketches/sketch-more.webp",
+    "готический глаз": "images/sketches/sketch-stars.webp",
+    "котик на луне": "images/tattoos/stars-cat.webp",
+    "паук и лилия": "images/sketches/sketch-more.webp",
+    "вишенки в шипах": "images/tattoos/thorn-heart.webp"
   };
 
   var TICKET_PALETTES = {
@@ -2990,6 +3033,7 @@
   };
 
   var ticketTheme = "green";
+  var ticketArtMode = "pixel";
   var ticketImgCache = {};
 
   function currentTicketData() {
@@ -3027,7 +3071,8 @@
     if (!ticketCanvas || !ticketCtx) return;
     var data = currentTicketData();
     var pal = TICKET_PALETTES[ticketTheme] || TICKET_PALETTES.green;
-    var imgSrc = MOTIF_IMAGES[data.motif] || "images/tattoos/teeth-fresh.webp";
+    var isPixelArt = ticketArtMode !== "photo";
+    var imgSrc = isPixelArt ? (MOTIF_PIXELS[data.motif] || "images/roulette/cyber-cat.webp") : (MOTIF_IMAGES[data.motif] || MOTIF_PIXELS[data.motif]);
 
     var render = function (photo) {
       var ctx = ticketCtx;
@@ -3086,7 +3131,7 @@
       ctx.fillText("★ ОФИЦИАЛЬНОЕ ПРОРОЧЕСТВО PURRMEOW ★", W / 2, ty + 108);
 
       // 4. Framed real photo in center
-      var pw = 510, ph = 780;
+      var pw = 510, ph = 640;
       var px = Math.round((W - pw) / 2);
       var py = ty + 174;
       ctx.save();
@@ -3100,12 +3145,32 @@
       ctx.strokeStyle = "#000000";
       ctx.strokeRect(-pw / 2 - 14, -ph / 2 - 14, pw + 28, ph + 56);
       if (photo && photo.naturalWidth) {
-        var tr = pw / ph;
-        var sr = photo.naturalWidth / photo.naturalHeight;
-        var sx0 = 0, sy0 = 0, sw0 = photo.naturalWidth, sh0 = photo.naturalHeight;
-        if (sr > tr) { sw0 = sh0 * tr; sx0 = (photo.naturalWidth - sw0) / 2; }
-        else { sh0 = sw0 / tr; sy0 = (photo.naturalHeight - sh0) / 2; }
-        ctx.drawImage(photo, sx0, sy0, sw0, sh0, -pw / 2, -ph / 2, pw, ph);
+        if (isPixelArt) {
+          ctx.fillStyle = "#faf6ff";
+          ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+          ctx.strokeStyle = "rgba(75, 29, 150, 0.12)";
+          ctx.lineWidth = 2;
+          for (var gx = -pw / 2 + 28; gx < pw / 2; gx += 32) {
+            ctx.beginPath(); ctx.moveTo(gx, -ph / 2); ctx.lineTo(gx, ph / 2); ctx.stroke();
+          }
+          for (var gy = -ph / 2 + 28; gy < ph / 2; gy += 32) {
+            ctx.beginPath(); ctx.moveTo(-pw / 2, gy); ctx.lineTo(pw / 2, gy); ctx.stroke();
+          }
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+          var artSz = Math.min(pw - 36, ph - 52);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(photo, -artSz / 2, -artSz / 2, artSz, artSz);
+          ctx.imageSmoothingEnabled = true;
+        } else {
+          var tr = pw / ph;
+          var sr = photo.naturalWidth / photo.naturalHeight;
+          var sx0 = 0, sy0 = 0, sw0 = photo.naturalWidth, sh0 = photo.naturalHeight;
+          if (sr > tr) { sw0 = sh0 * tr; sx0 = (photo.naturalWidth - sw0) / 2; }
+          else { sh0 = sw0 / tr; sy0 = (photo.naturalHeight - sh0) / 2; }
+          ctx.drawImage(photo, sx0, sy0, sw0, sh0, -pw / 2, -ph / 2, pw, ph);
+        }
       }
       ctx.fillStyle = "#000000";
       ctx.font = '700 22px "PurrPixel", monospace';
@@ -3119,7 +3184,7 @@
       ctx.restore();
 
       // 5. Big Prophecy Title
-      var infoY = py + ph + 112;
+      var infoY = py + ph + 92;
       ctx.fillStyle = pal.ink;
       ctx.font = '700 26px "PurrPixel", monospace';
       ctx.textAlign = "center";
@@ -3132,7 +3197,7 @@
       ctx.fillText(motifUpper, W / 2, infoY + 94);
 
       // 6. Spec pills (Zone + Size)
-      var boxY = infoY + 170;
+      var boxY = infoY + 138;
       var boxW = (tw - 140) / 2;
       var boxes = [
         { k: "ЗОНА", v: data.place.label.toUpperCase(), bg: pal.hi, fg: pal.hiInk },
@@ -3256,6 +3321,17 @@
     });
   });
 
+  ticketArtBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      ticketArtMode = b.getAttribute("data-ticket-art") || "pixel";
+      ticketArtBtns.forEach(function (x) {
+        x.classList.toggle("is-active", x === b);
+      });
+      drawProphecyTicket();
+      playSfx("click");
+    });
+  });
+
   if (ticketRerollBtn) {
     ticketRerollBtn.addEventListener("click", function () {
       var m = pickRand(R_MOTIFS);
@@ -3265,6 +3341,7 @@
       if (reelMotifEl) reelMotifEl.textContent = m;
       if (reelPlaceEl) reelPlaceEl.textContent = p.label;
       if (reelSizeEl) reelSizeEl.textContent = s.label;
+      syncReelArt(m, true);
       if (rouletteNoteEl) rouletteNoteEl.textContent = "выпало: " + m + " · " + p.label + " · " + s.label + " ★";
       if (rouletteApplyBtn) rouletteApplyBtn.hidden = false;
       drawProphecyTicket();
