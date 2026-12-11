@@ -6,7 +6,7 @@
    • Фильтр архива + режим «контакт-лист» + лайтбокс с лупой 1:1
    • Перетаскиваемые стикеры на странице
    • Конструктор сообщения для записи в @sappyvamp
-   • Строка состояния в духе старого IE, локальный счётчик и пасхалка «purr»
+   • Строка состояния в духе старого IE и пасхалка «purr»
    Без внешних библиотек.
    ========================================================================== */
 (function () {
@@ -640,10 +640,11 @@
   var previewEl = document.getElementById("builder-preview");
   var sendEl = document.getElementById("builder-send");
   var copyEl = document.getElementById("builder-copy");
-  var bState = { place: "рука", size: "средний (8–15 см)", idea: "лист из канала" };
+  var bState = { place: "рука", size: "средний (8–15 см)", idea: "лист из канала", motif: "" };
 
   function buildBookingText() {
-    return "Привет! Хочу набить тату в Саратове: " + bState.place + ", " + bState.size + ", " + bState.idea + ".";
+    var motifPart = bState.motif ? (" (мотив из рулетки: " + bState.motif + ")") : "";
+    return "Привет! Хочу набить тату в Саратове: " + bState.place + ", " + bState.size + ", " + bState.idea + motifPart + ".";
   }
 
   function syncBuilder() {
@@ -662,6 +663,7 @@
         p.addEventListener("click", function () {
           pills.forEach(function (x) { x.classList.toggle("is-active", x === p); });
           bState[key] = p.getAttribute("data-val") || "";
+          if (key === "idea") bState.motif = "";
           syncBuilder();
         });
       });
@@ -693,7 +695,7 @@
     });
   }
 
-  /* ---------- интерактивные веб-кнопки 88×31 ---------- */
+  /* ---------- интерактивные значки в подвале ---------- */
   var gbadges = Array.prototype.slice.call(document.querySelectorAll("button.gbadge[data-badge]"));
   gbadges.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -705,23 +707,12 @@
       } else if (id === "nezh") {
         toast("мрачная нежнятина ♡ колючки, звёзды, котики");
       } else if (id === "html") {
-        toast("ручной HTML + кастомные шрифты PurrThorn & PurrPixel");
+        toast("сделано руками и без шаблонов ★");
       } else if (id === "vamp") {
         toast("vampiric tattoo club ☾ приходите за зубками");
       }
     });
   });
-
-  /* ---------- локальный счётчик визитов ---------- */
-  var visitEl = document.getElementById("visit-num");
-  if (visitEl) {
-    var count = 1;
-    try {
-      count = (parseInt(localStorage.getItem("purrmeow-visits") || "0", 10) || 0) + 1;
-      localStorage.setItem("purrmeow-visits", String(count));
-    } catch (e) {}
-    visitEl.textContent = String(count).padStart(4, "0");
-  }
 
   /* ---------- пасхалка: наберите purr ---------- */
   function sparkleBurst() {
@@ -763,4 +754,449 @@
       }
     }
   });
+
+  /* ---------- 1. «живая» вкладка браузера ---------- */
+  var baseTitle = document.title;
+  document.addEventListener("visibilitychange", function () {
+    document.title = document.hidden ? "мяу... вернись за тату ♡" : baseTitle;
+  });
+
+  /* ---------- 2. тату-рулетка («на что решиться?») ---------- */
+  var rouletteEl = document.getElementById("roulette");
+  var rouletteSpinBtn = document.getElementById("roulette-spin");
+  var rouletteApplyBtn = document.getElementById("roulette-apply");
+  var reelMotifEl = document.getElementById("reel-motif");
+  var reelPlaceEl = document.getElementById("reel-place");
+  var reelSizeEl = document.getElementById("reel-size");
+  var rouletteNoteEl = document.getElementById("roulette-note");
+
+  var R_MOTIFS = [
+    "зубки", "терновое сердце", "кибер-котик", "мотылёк и цветы",
+    "ножницы с бантом", "звёзды и котик", "зайка", "страшилка",
+    "бабочка", "колючая ветка", "солнце и луна", "кинжал в шипах",
+    "череп с крыльями", "паутинка и звёзды", "лотос с сердечком"
+  ];
+  var R_PLACES = [
+    { label: "предплечье", pill: "рука" },
+    { label: "рука", pill: "рука" },
+    { label: "плечо", pill: "плечо" },
+    { label: "голень", pill: "нога" },
+    { label: "бедро", pill: "нога" },
+    { label: "колено", pill: "нога" },
+    { label: "спина", pill: "спина" },
+    { label: "грудь", pill: "грудь" },
+    { label: "ключица", pill: "грудь" },
+    { label: "шея", pill: "шея" }
+  ];
+  var R_SIZES = [
+    { label: "до 7 см", full: "мини (до 7 см)" },
+    { label: "8–15 см", full: "средний (8–15 см)" },
+    { label: "15+ см", full: "крупный (15+ см)" }
+  ];
+
+  var lastRoll = null;
+  var rouletteBusy = false;
+
+  function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  if (rouletteEl && rouletteSpinBtn) {
+    rouletteSpinBtn.addEventListener("click", function () {
+      if (rouletteBusy) return;
+      rouletteBusy = true;
+      rouletteEl.classList.add("is-spinning");
+      rouletteSpinBtn.disabled = true;
+      if (rouletteApplyBtn) rouletteApplyBtn.hidden = true;
+
+      var totalSteps = reduceMotion ? 1 : 15;
+      var step = 0;
+
+      function nextSpin() {
+        var m = pickRand(R_MOTIFS);
+        var p = pickRand(R_PLACES);
+        var s = pickRand(R_SIZES);
+        if (reelMotifEl) reelMotifEl.textContent = m;
+        if (reelPlaceEl) reelPlaceEl.textContent = p.label;
+        if (reelSizeEl) reelSizeEl.textContent = s.label;
+        if (audioCtx && audioCtx.state === "running") {
+          playTone(260 + step * 28, 0.045, "square", 0.16);
+        }
+        step++;
+        if (step < totalSteps) {
+          setTimeout(nextSpin, 45 + step * 11);
+        } else {
+          lastRoll = { motif: m, place: p, size: s };
+          rouletteBusy = false;
+          rouletteEl.classList.remove("is-spinning");
+          rouletteSpinBtn.disabled = false;
+          if (rouletteNoteEl) {
+            rouletteNoteEl.textContent = "выпало: " + m + " · " + p.label + " · " + s.label + " ★";
+          }
+          if (rouletteApplyBtn) rouletteApplyBtn.hidden = false;
+          sparkleBurst();
+          toast("рулетка: " + m + " (" + p.label + ") ★");
+        }
+      }
+      nextSpin();
+    });
+
+    if (rouletteApplyBtn) {
+      rouletteApplyBtn.addEventListener("click", function () {
+        if (!lastRoll || !builder) return;
+        bState.place = lastRoll.place.label;
+        bState.size = lastRoll.size.full;
+        bState.idea = "придумаем вместе";
+        bState.motif = lastRoll.motif;
+
+        /* синхронизируем кнопки конструктора */
+        var pGrp = builder.querySelector('[data-bgroup="place"]');
+        if (pGrp) {
+          Array.prototype.slice.call(pGrp.querySelectorAll(".pill")).forEach(function (x) {
+            x.classList.toggle("is-active", x.getAttribute("data-val") === lastRoll.place.pill);
+          });
+        }
+        var sGrp = builder.querySelector('[data-bgroup="size"]');
+        if (sGrp) {
+          Array.prototype.slice.call(sGrp.querySelectorAll(".pill")).forEach(function (x) {
+            x.classList.toggle("is-active", x.getAttribute("data-val") === lastRoll.size.full);
+          });
+        }
+        var iGrp = builder.querySelector('[data-bgroup="idea"]');
+        if (iGrp) {
+          Array.prototype.slice.call(iGrp.querySelectorAll(".pill")).forEach(function (x) {
+            x.classList.toggle("is-active", x.getAttribute("data-val") === "придумаем вместе");
+          });
+        }
+        syncBuilder();
+        builder.classList.add("is-flash");
+        setTimeout(function () { builder.classList.remove("is-flash"); }, 700);
+        toast("подставлено в сообщение для @sappyvamp ★");
+      });
+    }
+  }
+
+  /* ---------- 3. карманная памятка «вкладыш от кассеты» ---------- */
+  var memoTabs = Array.prototype.slice.call(document.querySelectorAll("[data-memo-tab]"));
+  if (memoTabs.length) {
+    function activateMemoTab(tab) {
+      var targetId = tab.getAttribute("aria-controls");
+      memoTabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !active;
+      });
+      var activePanel = document.getElementById(targetId);
+      if (activePanel) activePanel.hidden = false;
+    }
+
+    memoTabs.forEach(function (tab, idx) {
+      tab.addEventListener("click", function () { activateMemoTab(tab); });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          var next = memoTabs[(idx + 1) % memoTabs.length];
+          activateMemoTab(next);
+          next.focus();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          var prev = memoTabs[(idx - 1 + memoTabs.length) % memoTabs.length];
+          activateMemoTab(prev);
+          prev.focus();
+        }
+      });
+    });
+  }
+
+  /* ---------- 4. мини-игрушка «Штампы на кальке» (#kalka) ---------- */
+  var stCanvas = document.getElementById("stencil-canvas");
+  var stCtx = stCanvas ? stCanvas.getContext("2d") : null;
+  var stHint = document.getElementById("stencil-hint");
+  var stStat = document.getElementById("stencil-stat");
+  var stUndo = document.getElementById("stencil-undo");
+  var stClear = document.getElementById("stencil-clear");
+  var stSave = document.getElementById("stencil-save");
+  var stTiltBtn = document.getElementById("stencil-tilt");
+
+  if (stCanvas && stCtx) {
+    var STAMP_SOURCES = {
+      eye: "images/cut/eye-ink.webp",
+      heart: "images/cut/heart-spikes-ink.webp",
+      dagger: "images/cut/dagger-ink.webp",
+      mooncat: "images/stickers/moon-cat.webp",
+      butterfly: "images/stickers/skull-butterfly.webp",
+      bunny: "images/stickers/bunny-sketches.webp"
+    };
+
+    var rawImages = {};
+    var tintCache = {};
+    Object.keys(STAMP_SOURCES).forEach(function (key) {
+      var img = new Image();
+      img.decoding = "async";
+      img.src = STAMP_SOURCES[key];
+      rawImages[key] = img;
+    });
+
+    var activeStamp = "eye";
+    var activeInk = "purple";
+    var activeScale = 1;
+    var randomTilt = true;
+    var placedStamps = [];
+
+    function getTintedCanvas(key, inkMode) {
+      var img = rawImages[key];
+      if (!img || !img.complete || !img.naturalWidth) return null;
+      if (inkMode === "color") return img;
+
+      var cacheKey = key + ":" + inkMode;
+      if (tintCache[cacheKey]) return tintCache[cacheKey];
+
+      var off = document.createElement("canvas");
+      off.width = img.naturalWidth;
+      off.height = img.naturalHeight;
+      var octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0);
+
+      try {
+        var idata = octx.getImageData(0, 0, off.width, off.height);
+        var d = idata.data;
+        var tr = inkMode === "purple" ? 75 : 14;
+        var tg = inkMode === "purple" ? 29 : 14;
+        var tb = inkMode === "purple" ? 150 : 18;
+        var isSticker = (key === "mooncat" || key === "butterfly" || key === "bunny");
+
+        for (var i = 0; i < d.length; i += 4) {
+          var a = d[i + 3];
+          if (a < 16) { d[i + 3] = 0; continue; }
+          if (isSticker) {
+            /* превращаем стикер в настоящий фиолетовый/чёрный трансферный оттиск */
+            var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            var darkness = Math.max(0, Math.min(1, (228 - lum) / 175));
+            d[i] = tr;
+            d[i + 1] = tg;
+            d[i + 2] = tb;
+            d[i + 3] = Math.round(a * Math.pow(darkness, 0.85));
+          } else {
+            d[i] = tr;
+            d[i + 1] = tg;
+            d[i + 2] = tb;
+          }
+        }
+        octx.putImageData(idata, 0, 0);
+        tintCache[cacheKey] = off;
+        return off;
+      } catch (e) {
+        return img;
+      }
+    }
+
+    function drawPaperBase(ctx, w, h) {
+      ctx.fillStyle = "#f5efff";
+      ctx.fillRect(0, 0, w, h);
+
+      /* клетка трансферной кальки */
+      ctx.strokeStyle = "rgba(75, 29, 150, 0.12)";
+      ctx.lineWidth = 1;
+      for (var gx = 24; gx < w; gx += 24) {
+        ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); ctx.stroke();
+      }
+      for (var gy = 24; gy < h; gy += 24) {
+        ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
+      }
+
+      /* угловые метки кальки */
+      ctx.strokeStyle = "rgba(75, 29, 150, 0.55)";
+      ctx.lineWidth = 2;
+      var m = 14, L = 18;
+      [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(function (c) {
+        ctx.beginPath();
+        ctx.moveTo(c[0], c[1] + c[3] * L);
+        ctx.lineTo(c[0], c[1]);
+        ctx.lineTo(c[0] + c[2] * L, c[1]);
+        ctx.stroke();
+      });
+    }
+
+    function drawVectorStamp(ctx, item) {
+      var fill = item.ink === "purple" ? "#4b1d96" : (item.ink === "black" ? "#000000" : "#ff8fc8");
+      var stroke = item.ink === "color" ? "#000000" : fill;
+      var r = 34 * item.scale;
+      ctx.beginPath();
+      if (item.stamp === "spark") {
+        var ir = r * 0.24;
+        ctx.moveTo(0, -r); ctx.lineTo(ir, -ir);
+        ctx.lineTo(r, 0); ctx.lineTo(ir, ir);
+        ctx.lineTo(0, r); ctx.lineTo(-ir, ir);
+        ctx.lineTo(-r, 0); ctx.lineTo(-ir, -ir);
+        ctx.closePath();
+      } else {
+        for (var i = 0; i < 10; i++) {
+          var ang = -Math.PI / 2 + i * Math.PI / 5;
+          var rad = i % 2 === 0 ? r : r * 0.44;
+          var px = Math.cos(ang) * rad;
+          var py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (item.ink === "color") {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function renderStencil(ctx, w, h, withSignature) {
+      drawPaperBase(ctx, w, h);
+      placedStamps.forEach(function (item) {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.angle);
+        if (item.stamp === "star" || item.stamp === "spark") {
+          drawVectorStamp(ctx, item);
+        } else {
+          var src = getTintedCanvas(item.stamp, item.ink);
+          if (src) {
+            var baseH = item.stamp === "dagger" ? 164 : 118;
+            var dh = baseH * item.scale;
+            var dw = dh * (src.width / src.height);
+            ctx.globalAlpha = item.ink === "purple" ? 0.92 : 1;
+            ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh);
+          }
+        }
+        ctx.restore();
+      });
+
+      if (withSignature) {
+        ctx.save();
+        ctx.fillStyle = "#4b1d96";
+        ctx.font = "bold 13px monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("purrpurrmew.space ★", w - 18, h - 14);
+        ctx.restore();
+      }
+    }
+
+    function syncStencilUI() {
+      renderStencil(stCtx, stCanvas.width, stCanvas.height, false);
+      if (stHint) stHint.classList.toggle("is-gone", placedStamps.length > 0);
+      if (stStat) {
+        stStat.textContent = placedStamps.length === 0
+          ? "на кальке пусто"
+          : ("штампов на листе: " + placedStamps.length);
+      }
+    }
+
+    syncStencilUI();
+
+    /* перерисовываем, как только догрузятся картинки */
+    Object.keys(rawImages).forEach(function (k) {
+      rawImages[k].addEventListener("load", function () {
+        if (placedStamps.length > 0) syncStencilUI();
+      });
+    });
+
+    stCanvas.addEventListener("pointerdown", function (e) {
+      if (e.button && e.button !== 0) return;
+      var rect = stCanvas.getBoundingClientRect();
+      var x = (e.clientX - rect.left) * (stCanvas.width / rect.width);
+      var y = (e.clientY - rect.top) * (stCanvas.height / rect.height);
+      var angle = randomTilt ? ((Math.random() - 0.5) * 0.55) : 0;
+
+      placedStamps.push({
+        stamp: activeStamp,
+        ink: activeInk,
+        scale: activeScale,
+        x: x,
+        y: y,
+        angle: angle
+      });
+      syncStencilUI();
+      if (audioCtx && audioCtx.state === "running") {
+        playTone(190 + Math.random() * 80, 0.04, "triangle", 0.22);
+      }
+    });
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-stamp]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeStamp = btn.getAttribute("data-stamp");
+        Array.prototype.slice.call(document.querySelectorAll("[data-stamp]")).forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+      });
+    });
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-ink]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeInk = btn.getAttribute("data-ink");
+        Array.prototype.slice.call(document.querySelectorAll("[data-ink]")).forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+      });
+    });
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-size]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeScale = parseFloat(btn.getAttribute("data-size")) || 1;
+        Array.prototype.slice.call(document.querySelectorAll("[data-size]")).forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+      });
+    });
+
+    if (stTiltBtn) {
+      stTiltBtn.addEventListener("click", function () {
+        randomTilt = !randomTilt;
+        stTiltBtn.classList.toggle("is-active", randomTilt);
+        stTiltBtn.setAttribute("aria-pressed", randomTilt ? "true" : "false");
+        stTiltBtn.textContent = randomTilt ? "криво" : "ровно";
+      });
+    }
+
+    if (stUndo) {
+      stUndo.addEventListener("click", function () {
+        if (!placedStamps.length) return;
+        placedStamps.pop();
+        syncStencilUI();
+      });
+    }
+
+    if (stClear) {
+      stClear.addEventListener("click", function () {
+        if (!placedStamps.length) return;
+        placedStamps = [];
+        syncStencilUI();
+        toast("калька очищена ★");
+      });
+    }
+
+    if (stSave) {
+      stSave.addEventListener("click", function () {
+        if (!placedStamps.length) {
+          toast("сначала поставь хотя бы один штамп на кальку ★");
+          return;
+        }
+        try {
+          var out = document.createElement("canvas");
+          out.width = stCanvas.width;
+          out.height = stCanvas.height;
+          renderStencil(out.getContext("2d"), out.width, out.height, true);
+          var url = out.toDataURL("image/png");
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "purrmeow-kalka.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          toast("лист кальки сохранён в purrmeow-kalka.png ★");
+        } catch (err) {
+          toast("экспорт доступен при запуске через сервер (npm run dev / сайт)");
+        }
+      });
+    }
+  }
+
 })();

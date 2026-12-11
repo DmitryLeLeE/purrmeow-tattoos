@@ -24,14 +24,6 @@ function stateOf(item) {
   return STATE[item.status] || KIND[item.kind] || "";
 }
 
-function plural(n, forms) {
-  const a = n % 10, b = n % 100;
-  if (a === 1 && b !== 11) return forms[0];
-  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return forms[1];
-  return forms[2];
-}
-const countLabel = (n, one, few, many) => `${n} ${plural(n, [one, few, many])}`;
-
 /* ---------- проверка картинок: всё, что подписано в данных, лежит на диске ---- */
 function checkFiles(base, where) {
   for (const suffix of [".webp", "-sm.webp"]) {
@@ -114,7 +106,7 @@ function heroHTML(work, quote) {
 
   return `<section class="hero">
   <div class="hero__headline-wrap">
-    <p class="hero__kicker">★ TATTOO ZINE · САРАТОВ · ${k.frames} КАДРОВ · ${k.sheets} ЛИСТОВ ★</p>
+    <p class="hero__kicker">★ САРАТОВ · МРАЧНАЯ НЕЖНЯТИНА ★</p>
     <h2 class="hero__title">Помогите мне<br>заполнить<br>вашу кожу<br>татуировками!</h2>
   </div>
 
@@ -203,7 +195,7 @@ function groupHTML(block, index) {
   })).join("\n");
   const isMockups = block.items.some((it) => it.id === "mock-chest");
   const prefix = isMockups
-    ? `${chapterHTML("04 //", "ПРОЦЕСС И ПРИМЕРКИ", "как эскиз ложится на тело до сеанса")}\n`
+    ? `${chapterHTML("05 //", "ПРОЦЕСС И ПРИМЕРКИ", "как эскиз ложится на тело до сеанса")}\n`
     : "";
   return `${prefix}<section class="g c${block.cols} p${block.pad}">
 ${items}
@@ -288,6 +280,57 @@ function sheetsHTML() {
   <div class="wall">
 ${cards}
   </div>
+</section>
+
+${chapterHTML("04 //", "КАЛЬКА И ШТАМПЫ", "нашлёпай свой лист на трансферной бумаге и сохрани", "kalka")}
+<section class="stencil" id="stencil-toy" aria-label="интерактивная игрушка: штампы на кальке">
+  <div class="stencil__bar">
+    <div class="stencil__group">
+      <span class="stencil__k">штамп:</span>
+      <div class="stencil__picks" id="stencil-stamps" role="group" aria-label="выбор штампа">
+        <button class="st-btn is-active" type="button" data-stamp="eye" data-hint="настоящий рисунок мастера: глаз">глаз</button>
+        <button class="st-btn" type="button" data-stamp="heart" data-hint="настоящий рисунок мастера: терновое сердце">сердце</button>
+        <button class="st-btn" type="button" data-stamp="dagger" data-hint="настоящий рисунок мастера: кинжал">кинжал</button>
+        <button class="st-btn" type="button" data-stamp="mooncat" data-hint="стикер: котик на луне">котик</button>
+        <button class="st-btn" type="button" data-stamp="butterfly" data-hint="стикер: бабочка-череп">бабочка</button>
+        <button class="st-btn" type="button" data-stamp="bunny" data-hint="стикер: готический зайка">зайка</button>
+        <button class="st-btn" type="button" data-stamp="star" data-hint="пиксельная звезда">★</button>
+        <button class="st-btn" type="button" data-stamp="spark" data-hint="четырёхлучевая искра">✦</button>
+      </div>
+    </div>
+
+    <div class="stencil__controls">
+      <div class="stencil__sub" role="group" aria-label="режим чернил">
+        <span class="stencil__k">чернила:</span>
+        <button class="st-mini is-active" type="button" data-ink="purple" data-hint="фиолетовая трансферная калька">калька</button>
+        <button class="st-mini" type="button" data-ink="black" data-hint="чёрная тушь">тушь</button>
+        <button class="st-mini" type="button" data-ink="color" data-hint="оригинальные цвета">цвет</button>
+      </div>
+
+      <div class="stencil__sub" role="group" aria-label="размер штампа">
+        <span class="stencil__k">размер:</span>
+        <button class="st-mini" type="button" data-size="0.65">S</button>
+        <button class="st-mini is-active" type="button" data-size="1">M</button>
+        <button class="st-mini" type="button" data-size="1.42">L</button>
+      </div>
+
+      <button class="st-mini is-active" type="button" id="stencil-tilt" aria-pressed="true" data-hint="случайный наклон штампа при клике">криво</button>
+    </div>
+  </div>
+
+  <div class="stencil__board">
+    <canvas class="stencil__canvas" id="stencil-canvas" width="840" height="460" aria-label="лист трансферной кальки — кликните, чтобы поставить штамп"></canvas>
+    <p class="stencil__hint" id="stencil-hint" aria-hidden="true">кликни или тапни по кальке, чтобы нашлёпать композицию ★</p>
+  </div>
+
+  <div class="stencil__foot">
+    <span class="stencil__stat" id="stencil-stat">на кальке пусто</span>
+    <div class="stencil__actions">
+      <button class="st-act" type="button" id="stencil-undo" data-hint="убрать последний штамп">отменить</button>
+      <button class="st-act" type="button" id="stencil-clear" data-hint="очистить весь лист кальки">очистить</button>
+      <button class="st-act st-act--save" type="button" id="stencil-save" data-hint="скачать готовый эскиз в PNG">скачать .png ↓</button>
+    </div>
+  </div>
 </section>`;
 }
 
@@ -313,6 +356,22 @@ function doorHTML() {
         <a class="door__online" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="открыть чат с @sappyvamp" aria-label="online @sappyvamp">
           <img src="images/stickers/box-online.webp" width="240" height="92" alt="ONLINE @sappyvamp" loading="lazy" decoding="async">
         </a>
+      </div>
+
+      <div class="roulette" id="roulette" aria-label="тату-рулетка: случайная идея">
+        <div class="roulette__top">
+          <span class="roulette__title">★ НЕ ЗНАЕШЬ, ЧТО НАБИТЬ? КРУТИ РУЛЕТКУ</span>
+          <button class="roulette__spin" type="button" id="roulette-spin" data-hint="вытянуть случайный мотив и место">КРУТИТЬ ★</button>
+        </div>
+        <div class="roulette__reels" aria-live="polite">
+          <div class="reel"><span class="reel__k">мотив</span><b class="reel__v" id="reel-motif">кибер-котик</b></div>
+          <div class="reel"><span class="reel__k">место</span><b class="reel__v" id="reel-place">предплечье</b></div>
+          <div class="reel"><span class="reel__k">размер</span><b class="reel__v" id="reel-size">8–15 см</b></div>
+        </div>
+        <div class="roulette__foot">
+          <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет мотив из работ и листов</span>
+          <button class="roulette__apply" type="button" id="roulette-apply" hidden data-hint="перенести выпавшую идею в сообщение ниже">в сообщение ↓</button>
+        </div>
       </div>
 
       <div class="builder" id="booking-builder" aria-label="конструктор сообщения для записи">
@@ -361,6 +420,50 @@ function doorHTML() {
       </ul>
     </div>
   </div>
+</section>
+<section class="memo" id="pamyatka" aria-label="карманная памятка перед сеансом и по уходу">
+  <div class="memo__card">
+    <div class="memo__spine">
+      <span class="memo__tag">★ ВКЛАДЫШ · SIDE A / SIDE B</span>
+      <h2 class="memo__title">памятка</h2>
+      <span class="memo__city">Саратов · @sappyvamp</span>
+    </div>
+
+    <div class="memo__tabs" role="tablist" aria-label="разделы памятки">
+      <button class="memo__tab is-active" type="button" role="tab" id="tab-before" aria-selected="true" aria-controls="panel-before" data-memo-tab="before">01. до сеанса</button>
+      <button class="memo__tab" type="button" role="tab" id="tab-care" aria-selected="false" aria-controls="panel-care" data-memo-tab="care">02. уход и заживление</button>
+      <button class="memo__tab" type="button" role="tab" id="tab-price" aria-selected="false" aria-controls="panel-price" data-memo-tab="price">03. эскиз и запись</button>
+    </div>
+
+    <div class="memo__panels">
+      <div class="memo__panel" id="panel-before" role="tabpanel" aria-labelledby="tab-before">
+        <ul class="memo__list">
+          <li><b>выспись и поешь</b> за 1–2 часа до сеанса — на голодный желудок кожа и голова устают быстрее.</li>
+          <li><b>без алкоголя за сутки</b> до татуировки — так кожа спокойнее принимает пигмент и меньше кровит.</li>
+          <li><b>удобная свободная одежда</b> с лёгким доступом к зоне татуировки, которую не жалко случайно задеть краской.</li>
+          <li><b>если нервничаешь — это нормально</b>, можно взять с собой наушники, воду или сладкое, на сеансе всё спокойно.</li>
+        </ul>
+      </div>
+
+      <div class="memo__panel" id="panel-care" role="tabpanel" aria-labelledby="tab-care" hidden>
+        <ul class="memo__list">
+          <li><b>чистота и аккуратность:</b> мягко промывай свежую татуировку тёплой водой, промакивай чистым бумажным полотенцем.</li>
+          <li><b>увлажнение без перебора:</b> тонкий слой заживляющего крема — кожа должна дышать, а не преть.</li>
+          <li><b>не сдирай и не чеши корочки</b>, даже если очень хочется — иначе можно вытащить кусочек контура.</li>
+          <li><b>на первые 2 недели:</b> пауза от бани, сауны, бассейна, горячих ванн и активного загара. Точную схему ухода расскажу лично после сеанса.</li>
+        </ul>
+      </div>
+
+      <div class="memo__panel" id="panel-price" role="tabpanel" aria-labelledby="tab-price" hidden>
+        <ul class="memo__list">
+          <li><b>свободные листы или свой эскиз:</b> можно забрать любой свободный рисунок из канала <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer">@purrpurrmew</a> или прислать свою идею / референсы.</li>
+          <li><b>как узнать стоимость:</b> скинь в <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a> идею или номер поста, место на теле и примерный размер в сантиметрах.</li>
+          <li><b>примерка перед сеансом:</b> размер и посадку на коже обязательно посмотрим вместе на трансфере до начала работы.</li>
+          <li><b>приходи за «заживчиками»:</b> очень люблю фоткать зажившие татуировки спустя месяц — пиши, если хочешь забежать на кадр ♡</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </section>`;
 }
 
@@ -406,7 +509,7 @@ export function renderHead() {
       <p class="head__logo"><a href="${CHANNEL}" id="logo-link" target="_blank" rel="noopener noreferrer" aria-label="телеграм-канал purrmeow tattoos" data-hint="телеграм-канал @purrpurrmew"><img src="images/decorative/logo-square.png" width="317" height="317" alt=""></a></p>
       <div class="head__titles">
         <h1 class="head__name">purrmeow tattoos</h1>
-        <p class="head__sub">татуировки в Саратове <span class="head__sub-tag">★ custom fonts · web 1.0</span></p>
+        <p class="head__sub">татуировки в Саратове</p>
       </div>
     </div>
 
@@ -448,7 +551,9 @@ export function renderHead() {
       <a href="#arkhiv" data-hint="архив работ и фильтр">[архив]</a>
       <a href="#zazhivchik" data-hint="интерактивное сравнение: свежее ↔ зажившее">[заживчик]</a>
       <a href="#eskizy" data-hint="свободные листы и примерки">[эскизы]</a>
-      <a href="#zapis" data-hint="конструктор сообщения и запись">[запись]</a>
+      <a href="#kalka" data-hint="интерактивная калька со штампами">[калька]</a>
+      <a href="#zapis" data-hint="рулетка идей и запись">[запись]</a>
+      <a href="#pamyatka" data-hint="памятка: до и после сеанса">[памятка]</a>
       <a href="#obyavleniya" data-hint="свежие новости и скидки">[объявления]</a>
       <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="телеграм-канал @purrpurrmew">[канал ↗]</a>
     </nav>
@@ -472,7 +577,6 @@ export function renderPage() {
 }
 
 export function renderFoot() {
-  const k = counts();
   return `<footer class="foot">
   <img class="cobweb cobweb--bl" src="images/stickers/cobweb-left.webp" width="167" height="162" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <div class="foot__grid">
@@ -482,23 +586,19 @@ export function renderFoot() {
         <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="канал в Telegram">@purrpurrmew</a>
         <a href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="личка для записи">@sappyvamp</a>
       </p>
-      <p class="foot__small">${countLabel(k.frames, "кадр", "кадра", "кадров")} ·
-        ${countLabel(k.sheets, "лист", "листа", "листов")} · ${countLabel(k.posts, "пост", "поста", "постов")} ·
-        <span class="visit-counter">визитов: <b id="visit-num">0001</b></span></p>
 
-      <p class="badges__label">кнопки 88×31 · шрифты PurrThorn &amp; PurrPixel:</p>
-      <div class="badges" aria-label="веб-кнопки сайта 88×31">
+      <div class="badges" aria-label="значки сайта">
         <a class="gbadge" href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="канал purrmeow tattoos"><img src="images/stickers/badge-purrmeow.webp" width="176" height="62" alt="PURRMEOW TATTOOS" loading="lazy" decoding="async"></a>
         <a class="gbadge" href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="телеграм @purrpurrmew"><img src="images/stickers/badge-tg.webp" width="176" height="62" alt="TG @PURRPURRMEW" loading="lazy" decoding="async"></a>
         <a class="gbadge" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="запись открыта — написать @sappyvamp"><img src="images/stickers/badge-booking.webp" width="176" height="62" alt="BOOKING: OPEN" loading="lazy" decoding="async"></a>
         <button class="gbadge" type="button" data-badge="saratov" data-hint="татуировки в Саратове"><img src="images/stickers/badge-saratov.webp" width="176" height="62" alt="SARATOV TATTOO" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="nezh" data-hint="мрачная нежнятина"><img src="images/stickers/badge-nezh.webp" width="176" height="62" alt="МРАЧНАЯ НЕЖНЯТИНА" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="res" data-hint="проверить разрешение монитора"><img src="images/stickers/badge-1024.webp" width="176" height="62" alt="BEST VIEWED AT 1024×768" loading="lazy" decoding="async"></button>
-        <button class="gbadge" type="button" data-badge="html" data-hint="сделано руками + кастомные .woff2 шрифты"><img src="images/stickers/badge-html.webp" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
+        <button class="gbadge" type="button" data-badge="html" data-hint="собрано руками без шаблонов"><img src="images/stickers/badge-html.webp" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="vamp" data-hint="vampiric tattoo club"><img src="images/stickers/badge-vampiric.webp" width="176" height="62" alt="VAMPIRIC TATTOO" loading="lazy" decoding="async"></button>
       </div>
 
-      <p class="foot__meow">мяу <span class="star">★</span> <span class="foot__hint">секрет: набери на клавиатуре <b>purr</b> · стикеры можно перетаскивать</span></p>
+      <p class="foot__meow">мяу <span class="star">★</span></p>
     </div>
 
     <div class="foot__mascot">
