@@ -1,10 +1,6 @@
 /* Сборка страницы из src/data/archive.js на этапе vite build.
-   В браузер уходит обычный статический HTML: без рендера на клиенте.
-
-   Авторская эстетика самодельной домашней страницы нулевых:
-   асимметричные сетки кадров + режим «контакт-лист», 3 скина страницы
-   (зелёный / ночь / ксерокс-зин), вырезанная в прозрачную тушь авторская
-   графика из public/images/cut/*-ink.webp, кураторские стикеры и 88×31. */
+   В браузер уходит статический HTML + авторские кастомные шрифты
+   PurrThorn (готические шипы) и PurrPixel (пиксельный UI нулевых). */
 
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -46,6 +42,26 @@ function checkFiles(base, where) {
 }
 for (const item of [...WORKS, ...SHEETS]) checkFiles(item.img.base, item.id);
 
+/* ------------------------------- орнаменты ----------------------------- */
+/* авторская SVG-сигила (киберсигилизм + шипы) для деления глав страницы */
+const SIGIL_DIVIDER = `<svg class="sigil-svg" viewBox="0 0 220 26" width="220" height="26" aria-hidden="true">
+  <path d="M2 13 H78 L92 6 L104 13 L110 2 L116 13 L128 6 L142 13 H218" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M78 13 L92 20 L104 13 L110 24 L116 13 L128 20 L142 13" fill="none" stroke="currentColor" stroke-width="2"/>
+  <polygon points="110,6 114,13 110,20 106,13" fill="var(--pink)"/>
+  <polygon points="36,13 42,9 48,13 42,17" fill="var(--yellow)" stroke="currentColor" stroke-width="1.5"/>
+  <polygon points="172,13 178,9 184,13 178,17" fill="var(--yellow)" stroke="currentColor" stroke-width="1.5"/>
+</svg>`;
+
+function chapterHTML(num, title, sub, id = "") {
+  const idAttr = id ? ` id="${id}"` : "";
+  return `<div class="chapter"${idAttr}>
+  <span class="chapter__num">${esc(num)}</span>
+  <span class="chapter__title">${esc(title)}</span>
+  ${SIGIL_DIVIDER}
+  <span class="chapter__sub">${esc(sub)}</span>
+</div>`;
+}
+
 /* ------------------------------- кадр ---------------------------------- */
 function imgTag(item, sizes, lazy = true) {
   const { base, w, h } = item.img;
@@ -73,7 +89,7 @@ function shotHTML(item, opt = {}) {
   const padPost = String(item.post).padStart(3, "0");
   const st = stateOf(item);
   const metaFoot = opt.polaroid
-    ? `<span class="shot__printline" aria-hidden="true"><span>№ ${padPost} · ${esc(item.caption)}</span><span>${esc(st)} · ${dot(item.date)}</span></span>`
+    ? `<span class="shot__printline" aria-hidden="true"><span>№${padPost} · ${esc(item.caption)}</span><span>${esc(st)} · ${dot(item.date)}</span></span>`
     : `<span class="shot__sheetmeta" aria-hidden="true"><b>#${padPost} ${esc(item.caption)}</b><span>${esc(st)} · ${dot(item.date)}</span></span>`;
 
   return `<figure class="${classes.join(" ")}"${place(opt)}` +
@@ -97,13 +113,21 @@ function heroHTML(work, quote) {
   const otherCount = WORKS.filter((w) => w.kind === "process" || w.kind === "mockup").length;
 
   return `<section class="hero">
-  <h2 class="hero__title">Помогите мне<br>заполнить<br>вашу кожу<br>татуировками!</h2>
-  ${shotHTML(work, { eager: true, m: 76, taped: true, polaroid: true })}
+  <div class="hero__headline-wrap">
+    <p class="hero__kicker">★ TATTOO ZINE · САРАТОВ · ${k.frames} КАДРОВ · ${k.sheets} ЛИСТОВ ★</p>
+    <h2 class="hero__title">Помогите мне<br>заполнить<br>вашу кожу<br>татуировками!</h2>
+  </div>
+
+  ${shotHTML(work, { eager: true, m: 78, taped: true, polaroid: true })}
+
   <div class="hero__say">
     <p class="hero__quote">«${soft(quote.text)}»</p>
-    <p class="hero__go"><a class="hero__cta" href="#zapis" data-hint="перейти к записи в телеграме">записаться в телеграме&nbsp;→</a></p>
-    <p class="hero__note">Саратов · свой эскиз или свободный лист · запись в <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></p>
-    <button class="inkcut inkcut--eye" type="button" data-msg="настоящий рисунок мастера · глаз следит за заживлением ★" data-hint="авторский рисунок тушью: глаз" aria-label="авторский рисунок глаза">
+    <div class="hero__cta-row">
+      <a class="hero__cta" href="#zapis" data-hint="перейти к записи и конструктору сообщения">записаться в телеграме&nbsp;→</a>
+      <a class="hero__cta-alt" href="#eskizy" data-hint="смотреть свободные листы эскизов">листы эскизов ↓</a>
+    </div>
+    <p class="hero__note">Саратов · свой эскиз или свободный лист · личка <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></p>
+    <button class="inkcut inkcut--eye" type="button" data-msg="настоящий рисунок мастера · глаз следит за заживлением ★" data-hint="авторская тушь: глаз (нажми!)" aria-label="авторский рисунок глаза">
       <img src="images/cut/eye-ink.webp" width="265" height="232" alt="" decoding="async">
     </button>
   </div>
@@ -125,12 +149,13 @@ function heroHTML(work, quote) {
       <button class="view-btn" type="button" data-view="sheet" data-hint="индексная фотоплёнка с подписями">контакт-лист</button>
     </div>
   </div>
-</section>`;
+</section>
+
+${chapterHTML("01 //", "КОЖА И ЧЕРНИЛА", "клик по любому кадру открывает лупу 1:1")}`;
 }
 
 const soft = (text) => esc(text).replace(/-/g, "-<wbr>");
 
-/* Кураторская графика к цитатам: настоящая тушь мастера + чистые стикеры */
 const QUOTE_ART = {
   "q-healed": {
     type: "ink",
@@ -138,14 +163,14 @@ const QUOTE_ART = {
     src: "images/cut/heart-spikes-ink.webp",
     w: 197, h: 200,
     msg: "настоящий рисунок мастера · заживчики — лучший подарок ♡",
-    label: "авторский рисунок: терновое сердце"
+    label: "авторская тушь: терновое сердце"
   },
   "q-bony": {
     type: "sticker",
     cls: "sticker--butterfly",
     src: "images/stickers/skull-butterfly.webp",
     w: 320, h: 287,
-    msg: "костляво-агрессвное настроение активировано ☠",
+    msg: "костляво-агрессвное настроение активировано ★ (можно перетаскивать!)",
     label: "стикер: бабочка-череп"
   },
   "q-calm": {
@@ -161,9 +186,9 @@ const QUOTE_ART = {
 function quoteHTML(block) {
   const q = quoteById(block.id);
   const art = QUOTE_ART[block.id];
+  const dragAttr = art && art.type === "sticker" ? ' data-drag="1"' : "";
   const artMarkup = art
-    ? `
-  <button class="${art.type === "ink" ? "inkcut" : "sticker"} ${art.cls}" type="button" data-msg="${esc(art.msg)}" data-hint="${esc(art.label)}" aria-label="${esc(art.label)}">` +
+    ? `\n  <button class="${art.type === "ink" ? "inkcut" : "sticker"} ${art.cls}" type="button"${dragAttr} data-msg="${esc(art.msg)}" data-hint="${esc(art.label)}" aria-label="${esc(art.label)}">` +
       `<img src="${art.src}" width="${art.w}" height="${art.h}" alt="" loading="lazy" decoding="async"></button>`
     : "";
   return `<section class="say say--${block.tone}">` +
@@ -171,25 +196,57 @@ function quoteHTML(block) {
     `</section>`;
 }
 
-function groupHTML(block) {
+function groupHTML(block, index) {
   const items = block.items.map((it) => shotHTML(byId(it.id), {
     c: it.c, s: it.s, r: it.r, y: it.y, cols: block.cols,
     m: it.s ? Math.max(30, Math.round(it.s / block.cols * 130)) : 80
   })).join("\n");
-  return `<section class="g c${block.cols} p${block.pad}">
+  const isMockups = block.items.some((it) => it.id === "mock-chest");
+  const prefix = isMockups
+    ? `${chapterHTML("04 //", "ПРОЦЕСС И ПРИМЕРКИ", "как эскиз ложится на тело до сеанса")}\n`
+    : "";
+  return `${prefix}<section class="g c${block.cols} p${block.pad}">
 ${items}
 </section>` +
-    (block.micro ? `
-<p class="micro" style="--mx:${block.pad + 2}"><span class="micro__arrow" aria-hidden="true">↳</span> ${esc(block.micro)}</p>` : "");
+    (block.micro ? `\n<p class="micro" style="--mx:${block.pad + 2}"><span class="micro__arrow" aria-hidden="true">↳</span> ${esc(block.micro)}</p>` : "");
 }
 
+/* Одиночный кадр: для «teeth-healed» строим ВАУ-блок «свежее ↔ зажившее»
+   с интерактивной шторкой + полноценный кадр для лайтбокса */
 function singleHTML(block) {
   const item = byId(block.id);
+  if (block.id === "teeth-healed") {
+    const fresh = byId("teeth-fresh");
+    return `${chapterHTML("02 //", "СВЕЖЕЕ → ЗАЖИВШЕЕ", "потяни шторку влево-вправо по коже", "zazhivchik")}
+<section class="compare-stage" id="compare-stage" aria-label="сравнение: зубки свежие и зажившие">
+  <div class="compare-stage__head">
+    <span class="compare-stage__pill compare-stage__pill--fresh">← СВЕЖЕЕ (сразу после сеанса)</span>
+    <span class="compare-stage__pill compare-stage__pill--healed">ЗАЖИВШЕЕ (спокойная кожа) →</span>
+  </div>
+
+  <div class="compare-box" id="compare-box" style="--split:52%">
+    <img class="compare-box__img compare-box__img--base" src="${item.img.base}.webp" width="${item.img.w}" height="${item.img.h}" alt="${esc(item.alt)}" loading="lazy" decoding="async">
+    <div class="compare-box__overlay" aria-hidden="true">
+      <img class="compare-box__img compare-box__img--top" src="${fresh.img.base}.webp" width="${fresh.img.w}" height="${fresh.img.h}" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="compare-box__line" aria-hidden="true">
+      <span class="compare-box__knob">◄║►</span>
+    </div>
+    <input class="compare-box__range" id="compare-range" type="range" min="4" max="96" value="52" aria-label="шторка сравнения: слева свежее, справа зажившее" data-hint="двигай шторку: свежее ↔ зажившее">
+  </div>
+
+  <div class="compare-stage__side">
+    <p class="compare-stage__note"><b>пост #${item.post} · зубки</b><br>Наглядный пример, как яркая свежая краснота уходит, а чёрный контур остаётся чётким и плотным.</p>
+    ${shotHTML(item, { c: 1, s: 24, r: 1, cols: 24, m: 70, taped: true })}
+  </div>
+</section>` +
+      (block.micro ? `\n<p class="micro" style="--mx:6"><span class="micro__arrow" aria-hidden="true">↳</span> ${esc(block.micro)}</p>` : "");
+  }
+
   return `<section class="one">
 ${shotHTML(item, { c: block.c, s: block.span, r: 1, cols: 24, m: 96, taped: true })}
 </section>` +
-    (block.micro ? `
-<p class="micro" style="--mx:${Math.round(block.c / 24 * 100)}"><span class="micro__arrow" aria-hidden="true">↳</span> ${esc(block.micro)}</p>` : "");
+    (block.micro ? `\n<p class="micro" style="--mx:${Math.round(block.c / 24 * 100)}"><span class="micro__arrow" aria-hidden="true">↳</span> ${esc(block.micro)}</p>` : "");
 }
 
 const SHEET_PLACEMENT = [
@@ -214,16 +271,17 @@ function sheetsHTML() {
       `<span class="sheet__cap"><em class="sheet__kind">[${esc(s.format)}]</em> ${esc(s.name)} <b>#${s.post} ↗</b></span>` +
       `</a>`;
   }).join("\n");
-  return `<section class="sheets" id="eskizy">
+  return `${chapterHTML("03 //", "СВОБОДНЫЕ ЛИСТЫ", "выбирай эскиз — клик открывает пост в канале")}
+<section class="sheets" id="eskizy">
   <div class="sheets__head">
     <div class="sheets__bar">
       <h2 class="sheets__title">эскизы</h2>
-      <p class="sheets__sub">листы и примерки · клик открывает пост в канале · свободные уточняй в @sappyvamp</p>
+      <p class="sheets__sub">листы и примерки · свободные уточняй в @sappyvamp · возможен индивидуальный эскиз</p>
     </div>
-    <button class="sticker sticker--bunny" type="button" data-msg="зайка охраняет свободные эскизы ★" data-hint="стикер: готический зайка" aria-label="стикер: зайка эскизов">
+    <button class="sticker sticker--bunny" type="button" data-drag="1" data-msg="зайка охраняет свободные эскизы ★ (перетащи меня!)" data-hint="стикер: готический зайка (можно двигать)" aria-label="стикер: зайка эскизов">
       <img src="images/stickers/bunny-sketches.webp" width="300" height="338" alt="" loading="lazy" decoding="async">
     </button>
-    <button class="inkcut inkcut--dagger" type="button" data-msg="настоящий эскиз кинжала от purrmeow 🗡" data-hint="авторский эскиз: кинжал" aria-label="авторский рисунок кинжала">
+    <button class="inkcut inkcut--dagger" type="button" data-msg="настоящий эскиз кинжала от purrmeow ★" data-hint="авторская тушь: кинжал" aria-label="авторский рисунок кинжала">
       <img src="images/cut/dagger-ink.webp" width="150" height="350" alt="" loading="lazy" decoding="async">
     </button>
   </div>
@@ -243,10 +301,11 @@ function digits(value, width = 4) {
 function doorHTML() {
   const k = counts();
   return `<section class="door" id="zapis">
-  <button class="sticker sticker--purr" type="button" data-msg="мяу! приходите бить красоту ♡" data-hint="стикер: сердце purr" aria-label="стикер: крылатое сердце purr">
+  <button class="sticker sticker--purr" type="button" data-drag="1" data-msg="мяу! приходите бить красоту ♡" data-hint="стикер: сердце purr (можно двигать)" aria-label="стикер: крылатое сердце purr">
     <img src="images/stickers/heart-purr.webp" width="320" height="203" alt="" loading="lazy" decoding="async">
   </button>
   <p class="door__k">запись</p>
+
   <div class="door__grid">
     <div class="door__left">
       <div class="door__actions">
@@ -255,12 +314,44 @@ function doorHTML() {
           <img src="images/stickers/box-online.webp" width="240" height="92" alt="ONLINE @sappyvamp" loading="lazy" decoding="async">
         </a>
       </div>
-      <ol class="door__memo">
-        <li><b>01 /</b> скинь идею, референс или номер поста с эскизом</li>
-        <li><b>02 /</b> напиши место на теле и примерный размер в см</li>
-        <li><b>03 /</b> выберем день на сеанс в Саратове — <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></li>
-      </ol>
+
+      <div class="builder" id="booking-builder" aria-label="конструктор сообщения для записи">
+        <p class="builder__head">★ собрать сообщение для @sappyvamp за 5 секунд:</p>
+        <div class="builder__group">
+          <span class="builder__k">место:</span>
+          <div class="builder__pills" data-bgroup="place">
+            <button class="pill is-active" type="button" data-val="рука">рука</button>
+            <button class="pill" type="button" data-val="нога">нога</button>
+            <button class="pill" type="button" data-val="плечо">плечо</button>
+            <button class="pill" type="button" data-val="спина">спина</button>
+            <button class="pill" type="button" data-val="грудь">грудь</button>
+            <button class="pill" type="button" data-val="шея">шея</button>
+          </div>
+        </div>
+        <div class="builder__group">
+          <span class="builder__k">размер:</span>
+          <div class="builder__pills" data-bgroup="size">
+            <button class="pill" type="button" data-val="мини (до 7 см)">до 7 см</button>
+            <button class="pill is-active" type="button" data-val="средний (8–15 см)">8–15 см</button>
+            <button class="pill" type="button" data-val="крупный (15+ см)">15+ см</button>
+          </div>
+        </div>
+        <div class="builder__group">
+          <span class="builder__k">эскиз:</span>
+          <div class="builder__pills" data-bgroup="idea">
+            <button class="pill is-active" type="button" data-val="лист из канала">лист из канала</button>
+            <button class="pill" type="button" data-val="свой референс">свой референс</button>
+            <button class="pill" type="button" data-val="придумаем вместе">придумаем вместе</button>
+          </div>
+        </div>
+        <p class="builder__preview" id="builder-preview">«Привет! Хочу набить тату в Саратове: рука, средний (8–15 см), лист из канала.»</p>
+        <div class="builder__btns">
+          <a class="builder__send" id="builder-send" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="открыть Telegram с готовым текстом">отправить в Telegram ↗</a>
+          <button class="builder__copy" type="button" id="builder-copy" data-hint="скопировать текст в буфер">скопировать</button>
+        </div>
+      </div>
     </div>
+
     <div class="count">
       <p class="count__title">сейчас в канале</p>
       <ul class="count__row">
@@ -277,7 +368,7 @@ function boardHTML() {
   return `<section class="board" id="obyavleniya">
   <div class="board__head">
     <h2 class="board__title">объявления</h2>
-    <button class="sticker sticker--nezh" type="button" data-msg="мрачная нежнятина ♡ фирменный стиль" data-hint="стикер: мрачная нежнятина" aria-label="стикер: мрачная нежнятина">
+    <button class="sticker sticker--nezh" type="button" data-drag="1" data-msg="мрачная нежнятина ♡ фирменный стиль (перетащи меня!)" data-hint="стикер: мрачная нежнятина (можно двигать)" aria-label="стикер: мрачная нежнятина">
       <img src="images/stickers/heart-nezh.webp" width="380" height="227" alt="" loading="lazy" decoding="async">
     </button>
   </div>
@@ -315,19 +406,39 @@ export function renderHead() {
       <p class="head__logo"><a href="${CHANNEL}" id="logo-link" target="_blank" rel="noopener noreferrer" aria-label="телеграм-канал purrmeow tattoos" data-hint="телеграм-канал @purrpurrmew"><img src="images/decorative/logo-square.png" width="317" height="317" alt=""></a></p>
       <div class="head__titles">
         <h1 class="head__name">purrmeow tattoos</h1>
-        <p class="head__sub">татуировки в Саратове</p>
+        <p class="head__sub">татуировки в Саратове <span class="head__sub-tag">★ custom fonts · web 1.0</span></p>
       </div>
     </div>
 
-    <aside class="passport" aria-label="паспорт страницы и выбор скина">
-      <p class="passport__row"><span class="status-dot" aria-hidden="true"></span><span>запись: <b>открыта</b> · Саратов</span></p>
-      <div class="passport__skins" role="group" aria-label="выбрать скин сайта">
-        <span class="passport__k">скин:</span>
-        <button class="skin-btn is-active" type="button" data-skin-set="green" data-hint="родной ярко-зелёный фон с искрами">зелёный</button>
-        <button class="skin-btn" type="button" data-skin-set="night" data-hint="ночная готика: чёрный + розовый + жёлтый">ночь</button>
-        <button class="skin-btn" type="button" data-skin-set="zine" data-hint="ч/б ксерокс-зин с проявлением цвета по наведению">зин</button>
-      </div>
-    </aside>
+    <div class="head__widgets">
+      <aside class="synth" id="synth" aria-label="мини-плеер 2000-х">
+        <div class="synth__top">
+          <span class="synth__led" id="synth-led" aria-hidden="true"></span>
+          <span class="synth__track" id="synth-track">01. night_needle.xm</span>
+          <canvas class="synth__eq" id="synth-eq" width="76" height="18" aria-hidden="true"></canvas>
+        </div>
+        <div class="synth__ctrl">
+          <button class="synth__btn" type="button" id="synth-prev" aria-label="предыдущий трек" data-hint="предыдущий трек синта">◄</button>
+          <button class="synth__btn synth__btn--play" type="button" id="synth-play" aria-pressed="false" data-hint="включить 8-бит синт-фон нулевых">▶ PLAY</button>
+          <button class="synth__btn" type="button" id="synth-next" aria-label="следующий трек" data-hint="следующий трек синта">►</button>
+        </div>
+      </aside>
+
+      <aside class="passport" aria-label="паспорт страницы и выбор скина">
+        <p class="passport__row">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>запись: <b>открыта</b></span>
+          <button class="spark-toggle is-active" type="button" id="spark-toggle" aria-pressed="true" data-hint="вкл/выкл пиксельный шлейф искр за курсором">✦ искры</button>
+        </p>
+        <div class="passport__skins" role="group" aria-label="выбрать скин сайта">
+          <span class="passport__k">скин:</span>
+          <button class="skin-btn is-active" type="button" data-skin-set="green" data-hint="родной ярко-зелёный фон с искрами">зелёный</button>
+          <button class="skin-btn" type="button" data-skin-set="night" data-hint="ночная готика: чёрный + розовый + жёлтый">ночь</button>
+          <button class="skin-btn" type="button" data-skin-set="zine" data-hint="ч/б ксерокс-зин с проявлением цвета по наведению">зин</button>
+          <button class="skin-btn" type="button" data-skin-set="bit1" data-hint="жёсткий 1-битный панк-зин: чёрный + белый + неон-розовый">1-bit</button>
+        </div>
+      </aside>
+    </div>
   </div>
 
   <div class="head__row">
@@ -335,8 +446,9 @@ export function renderHead() {
     <nav class="head__nav" aria-label="разделы страницы">
       <a href="#top" data-hint="в самое начало">[начало]</a>
       <a href="#arkhiv" data-hint="архив работ и фильтр">[архив]</a>
+      <a href="#zazhivchik" data-hint="интерактивное сравнение: свежее ↔ зажившее">[заживчик]</a>
       <a href="#eskizy" data-hint="свободные листы и примерки">[эскизы]</a>
-      <a href="#zapis" data-hint="как записаться на сеанс">[запись]</a>
+      <a href="#zapis" data-hint="конструктор сообщения и запись">[запись]</a>
       <a href="#obyavleniya" data-hint="свежие новости и скидки">[объявления]</a>
       <a href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="телеграм-канал @purrpurrmew">[канал ↗]</a>
     </nav>
@@ -346,16 +458,16 @@ export function renderHead() {
 
 export function renderPage() {
   const out = [];
-  for (const block of FLOW) {
+  FLOW.forEach((block, idx) => {
     if (block.type === "hero") out.push(heroHTML(byId(block.work), quoteById("q-food")));
-    else if (block.type === "group") out.push(groupHTML(block));
+    else if (block.type === "group") out.push(groupHTML(block, idx));
     else if (block.type === "single") out.push(singleHTML(block));
     else if (block.type === "quote") out.push(quoteHTML(block));
     else if (block.type === "sheets") out.push(sheetsHTML());
     else if (block.type === "door") out.push(doorHTML());
     else if (block.type === "board") out.push(boardHTML());
     else throw new Error(`archive: неизвестный тип блока «${block.type}»`);
-  }
+  });
   return out.join("\n\n");
 }
 
@@ -372,9 +484,9 @@ export function renderFoot() {
       </p>
       <p class="foot__small">${countLabel(k.frames, "кадр", "кадра", "кадров")} ·
         ${countLabel(k.sheets, "лист", "листа", "листов")} · ${countLabel(k.posts, "пост", "поста", "постов")} ·
-        <span class="visit-counter">визитов с этого браузера: <b id="visit-num">0001</b></span></p>
+        <span class="visit-counter">визитов: <b id="visit-num">0001</b></span></p>
 
-      <p class="badges__label">кнопки 88×31 · можно потыкать:</p>
+      <p class="badges__label">кнопки 88×31 · шрифты PurrThorn &amp; PurrPixel:</p>
       <div class="badges" aria-label="веб-кнопки сайта 88×31">
         <a class="gbadge" href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="канал purrmeow tattoos"><img src="images/stickers/badge-purrmeow.webp" width="176" height="62" alt="PURRMEOW TATTOOS" loading="lazy" decoding="async"></a>
         <a class="gbadge" href="${CHANNEL}" target="_blank" rel="noopener noreferrer" data-hint="телеграм @purrpurrmew"><img src="images/stickers/badge-tg.webp" width="176" height="62" alt="TG @PURRPURRMEW" loading="lazy" decoding="async"></a>
@@ -382,15 +494,15 @@ export function renderFoot() {
         <button class="gbadge" type="button" data-badge="saratov" data-hint="татуировки в Саратове"><img src="images/stickers/badge-saratov.webp" width="176" height="62" alt="SARATOV TATTOO" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="nezh" data-hint="мрачная нежнятина"><img src="images/stickers/badge-nezh.webp" width="176" height="62" alt="МРАЧНАЯ НЕЖНЯТИНА" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="res" data-hint="проверить разрешение монитора"><img src="images/stickers/badge-1024.webp" width="176" height="62" alt="BEST VIEWED AT 1024×768" loading="lazy" decoding="async"></button>
-        <button class="gbadge" type="button" data-badge="html" data-hint="сделано руками без конструкторов"><img src="images/stickers/badge-html.webp" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
+        <button class="gbadge" type="button" data-badge="html" data-hint="сделано руками + кастомные .woff2 шрифты"><img src="images/stickers/badge-html.webp" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="vamp" data-hint="vampiric tattoo club"><img src="images/stickers/badge-vampiric.webp" width="176" height="62" alt="VAMPIRIC TATTOO" loading="lazy" decoding="async"></button>
       </div>
 
-      <p class="foot__meow">мяу <span class="star">★</span> <span class="foot__hint">секрет: набери на клавиатуре <b>purr</b></span></p>
+      <p class="foot__meow">мяу <span class="star">★</span> <span class="foot__hint">секрет: набери на клавиатуре <b>purr</b> · стикеры можно перетаскивать</span></p>
     </div>
 
     <div class="foot__mascot">
-      <button class="sticker sticker--mascot" type="button" data-msg="purrmeow tattoos ★ Саратов — спасибо, что доскроллили!" data-hint="маскот: вампирский котик из Саратова" aria-label="стикер-маскот: purrmeow tattoos Саратов">
+      <button class="sticker sticker--mascot" type="button" data-drag="1" data-msg="purrmeow tattoos ★ Саратов — спасибо, что доскроллили!" data-hint="маскот: вампирский котик из Саратова" aria-label="стикер-маскот: purrmeow tattoos Саратов">
         <img src="images/stickers/cat-saratov.webp" width="400" height="407" alt="" loading="lazy" decoding="async">
       </button>
     </div>

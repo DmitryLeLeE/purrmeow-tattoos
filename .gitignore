@@ -35,6 +35,6 @@ docs/
 ~$*
 
 # local inbox and backups of incoming archives
-_incoming-v2/
+_incoming-*/
 _backup/
 *.zip
