@@ -67,7 +67,7 @@ export const WORKS = [
     caption: "терновое сердце", note: "зажившее",
     img: { base: "images/tattoos/thorn-heart", w: 600, h: 800 },
     alt: "Зажившая татуировка тернового сердца на ноге",
-    zone: "нога", tags: ["сердца", "шипы", "нога", "зажившее"]
+    zone: "", tags: ["сердца", "шипы", "зажившее"]
   },
   {
     id: "heart-fresh", post: 61, date: "2026-11-29", kind: "work", status: "fresh",
