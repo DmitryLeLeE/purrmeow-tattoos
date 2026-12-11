@@ -1,12 +1,12 @@
 /* ==========================================================================
-   purrmeow tattoos — живой интерактив в духе авторских сайтов нулевых.
-   • WebAudio 3-трековый чиптюн/готик-синт + пиксельный эквалайзер на Canvas
-   • 4 скина (зелёный / ночь / зин / 1-bit) + переключаемый шлейф искр курсора
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v8).
+   • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
+   • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики (♪ SFX)
+   • Единый лайтбокс с лупой 1:1 для работ и листов эскизов + кнопка «в запись»
    • Интерактивная шторка «свежее ↔ зажившее» (пост #63)
-   • Фильтр архива + режим «контакт-лист» + лайтбокс с лупой 1:1
-   • Перетаскиваемые стикеры на странице
-   • Конструктор сообщения для записи в @sappyvamp
-   • Строка состояния в духе старого IE и пасхалка «purr»
+   • Мини-игрушка «Штампы на кальке» (#kalka) с экспортом PNG и переносом в запись
+   • Тату-рулетка + конструктор сообщения для @sappyvamp + памятка-вкладыш
+   • Перетаскиваемые пиксельные стикеры, режим ЭЛТ, патрулирующий котик, пасхалка
    Без внешних библиотек.
    ========================================================================== */
 (function () {
@@ -27,89 +27,13 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2800);
   }
 
-  /* ---------- 4 скина страницы ---------- */
-  var THEME_COLORS = { green: "#189a18", night: "#0c0c10", zine: "#f1eee5", bit1: "#ffffff" };
-  var SKIN_LABELS = {
-    green: "родной зелёный ★",
-    night: "ночная готика ☾",
-    zine: "ксерокс-зин",
-    bit1: "1-bit панк-растр ★"
-  };
-  var skinBtns = Array.prototype.slice.call(document.querySelectorAll("[data-skin-set]"));
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-
-  function applySkin(skin, announce) {
-    var clean = (skin === "night" || skin === "zine" || skin === "bit1") ? skin : "green";
-    if (clean === "green") document.documentElement.removeAttribute("data-skin");
-    else document.documentElement.setAttribute("data-skin", clean);
-
-    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[clean]);
-    skinBtns.forEach(function (b) {
-      b.classList.toggle("is-active", b.getAttribute("data-skin-set") === clean);
-    });
-    try { localStorage.setItem("purrmeow-skin", clean); } catch (e) {}
-    if (announce) toast("скин: " + SKIN_LABELS[clean]);
-  }
-
-  if (skinBtns.length) {
-    var savedSkin = "green";
-    try { savedSkin = localStorage.getItem("purrmeow-skin") || "green"; } catch (e) {}
-    applySkin(savedSkin, false);
-    skinBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        applySkin(btn.getAttribute("data-skin-set"), true);
-      });
-    });
-  }
-
-  /* ---------- 2000s WebAudio Chiptune / Dark-Ambient Synth + Canvas EQ ---------- */
-  var synthEl = document.getElementById("synth");
-  var synthPlayBtn = document.getElementById("synth-play");
-  var synthPrevBtn = document.getElementById("synth-prev");
-  var synthNextBtn = document.getElementById("synth-next");
-  var synthTrackEl = document.getElementById("synth-track");
-  var synthCanvas = document.getElementById("synth-eq");
-  var synthCtx2d = synthCanvas ? synthCanvas.getContext("2d") : null;
-
-  var TRACKS = [
-    {
-      name: "01. night_needle.xm",
-      tempo: 210,
-      wave: "square",
-      /* A minor dark-wave gothic arpeggio */
-      lead: [440, 523.25, 659.25, 523.25, 493.88, 659.25, 783.99, 659.25,
-             392, 493.88, 587.33, 493.88, 349.23, 440, 523.25, 659.25],
-      bass: [110, 0, 110, 0, 98, 0, 98, 0, 87.31, 0, 87.31, 0, 82.41, 0, 98, 0]
-    },
-    {
-      name: "02. saratov_rain.mod",
-      tempo: 280,
-      wave: "triangle",
-      /* Melancholic lo-fi minor chime */
-      lead: [329.63, 0, 392, 493.88, 440, 0, 392, 329.63,
-             293.66, 0, 349.23, 440, 392, 0, 329.63, 0],
-      bass: [82.41, 0, 0, 82.41, 110, 0, 0, 110, 73.42, 0, 0, 73.42, 98, 0, 0, 98]
-    },
-    {
-      name: "03. purr_lullaby.mid",
-      tempo: 245,
-      wave: "sine",
-      /* Music-box gothic lullaby */
-      lead: [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880, 739.99,
-             659.25, 783.99, 987.77, 783.99, 523.25, 659.25, 783.99, 0],
-      bass: [130.81, 0, 130.81, 0, 146.83, 0, 146.83, 0, 164.81, 0, 164.81, 0, 130.81, 0, 98, 0]
-    }
-  ];
-
+  /* ---------- WebAudio ядро: синт + тихие 8-бит клики (♪ SFX) ---------- */
   var audioCtx = null;
   var analyser = null;
   var masterGain = null;
   var freqData = null;
   var isPlaying = false;
-  var trackIndex = 0;
-  var stepIndex = 0;
-  var stepTimer = null;
-  var eqFrame = null;
+  var sfxOn = false;
 
   function initAudio() {
     if (audioCtx) return true;
@@ -134,13 +58,155 @@
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
     osc.connect(g);
     g.connect(masterGain);
     osc.start(now);
     osc.stop(now + durSec + 0.02);
   }
+
+  function playSfx(kind) {
+    if (!sfxOn && !isPlaying) return;
+    if (!initAudio()) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (kind === "click") {
+      playTone(540, 0.032, "square", 0.16);
+    } else if (kind === "open") {
+      playTone(440, 0.04, "triangle", 0.18);
+      setTimeout(function () { playTone(660, 0.05, "triangle", 0.16); }, 38);
+    } else if (kind === "stamp") {
+      playTone(210 + Math.random() * 65, 0.045, "triangle", 0.24);
+    } else if (kind === "win") {
+      playTone(523.25, 0.06, "square", 0.18);
+      setTimeout(function () { playTone(659.25, 0.06, "square", 0.18); }, 65);
+      setTimeout(function () { playTone(783.99, 0.11, "square", 0.2); }, 130);
+    } else if (kind === "meow") {
+      playTone(640, 0.06, "triangle", 0.22);
+      setTimeout(function () { playTone(880, 0.08, "triangle", 0.18); }, 60);
+    }
+  }
+
+  var sfxBtn = document.getElementById("sfx-toggle");
+  if (sfxBtn) {
+    sfxBtn.addEventListener("click", function () {
+      sfxOn = !sfxOn;
+      sfxBtn.classList.toggle("is-active", sfxOn);
+      sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      sfxBtn.textContent = sfxOn ? "♪ ON" : "♪ SFX";
+      if (sfxOn) {
+        playSfx("open");
+        toast("8-бит клики интерфейса включены ♪");
+      } else {
+        toast("клики интерфейса выключены");
+      }
+    });
+  }
+
+  /* ---------- 4 скина + динамическая пиксельная фавиконка во вкладке ---------- */
+  var THEME_COLORS = { green: "#189a18", night: "#0c0c10", zine: "#f1eee5", bit1: "#ff007f" };
+  var SKIN_LABELS = {
+    green: "родной зелёный ★",
+    night: "ночная готика ☾",
+    zine: "ксерокс-зин",
+    bit1: "1-bit панк-растр ★"
+  };
+  var skinBtns = Array.prototype.slice.call(document.querySelectorAll("[data-skin-set]"));
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var favLink = document.getElementById("favicon-svg");
+
+  function updateFavicon(skin) {
+    if (!favLink) return;
+    var bg = THEME_COLORS[skin] || "#189a18";
+    var eye = skin === "bit1" ? "#ff007f" : "#fff54f";
+    var pink = skin === "bit1" ? "#ff007f" : "#ff8fc8";
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+      '<rect width="16" height="16" fill="' + bg + '"/>' +
+      '<rect x="1" y="1" width="14" height="14" fill="#000"/>' +
+      '<rect x="2" y="2" width="12" height="12" fill="#fff"/>' +
+      '<rect x="3" y="3" width="2" height="2" fill="#000"/>' +
+      '<rect x="11" y="3" width="2" height="2" fill="#000"/>' +
+      '<rect x="3" y="5" width="10" height="6" fill="#000"/>' +
+      '<rect x="5" y="11" width="6" height="2" fill="#000"/>' +
+      '<rect x="7" y="6" width="2" height="1" fill="' + pink + '"/>' +
+      '<rect x="5" y="7" width="1" height="1" fill="' + eye + '"/>' +
+      '<rect x="10" y="7" width="1" height="1" fill="' + eye + '"/>' +
+      '<rect x="7" y="9" width="2" height="1" fill="' + pink + '"/>' +
+      '<rect x="6" y="10" width="1" height="1" fill="#fff"/>' +
+      '<rect x="9" y="10" width="1" height="1" fill="#fff"/>' +
+      '</svg>';
+    favLink.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  function applySkin(skin, announce) {
+    var clean = (skin === "night" || skin === "zine" || skin === "bit1") ? skin : "green";
+    if (clean === "green") document.documentElement.removeAttribute("data-skin");
+    else document.documentElement.setAttribute("data-skin", clean);
+
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[clean]);
+    updateFavicon(clean);
+    skinBtns.forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-skin-set") === clean);
+    });
+    try { localStorage.setItem("purrmeow-skin", clean); } catch (e) {}
+    if (announce) {
+      playSfx("click");
+      toast("скин: " + SKIN_LABELS[clean]);
+    }
+  }
+
+  if (skinBtns.length) {
+    var savedSkin = "green";
+    try { savedSkin = localStorage.getItem("purrmeow-skin") || "green"; } catch (e) {}
+    applySkin(savedSkin, false);
+    skinBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySkin(btn.getAttribute("data-skin-set"), true);
+      });
+    });
+  }
+
+  /* ---------- мини-синт 2000-х + Canvas EQ ---------- */
+  var synthEl = document.getElementById("synth");
+  var synthPlayBtn = document.getElementById("synth-play");
+  var synthPrevBtn = document.getElementById("synth-prev");
+  var synthNextBtn = document.getElementById("synth-next");
+  var synthTrackEl = document.getElementById("synth-track");
+  var synthCanvas = document.getElementById("synth-eq");
+  var synthCtx2d = synthCanvas ? synthCanvas.getContext("2d") : null;
+
+  var TRACKS = [
+    {
+      name: "01. night_needle.xm",
+      tempo: 210,
+      wave: "square",
+      lead: [440, 523.25, 659.25, 523.25, 493.88, 659.25, 783.99, 659.25,
+             392, 493.88, 587.33, 493.88, 349.23, 440, 523.25, 659.25],
+      bass: [110, 0, 110, 0, 98, 0, 98, 0, 87.31, 0, 87.31, 0, 82.41, 0, 98, 0]
+    },
+    {
+      name: "02. saratov_rain.mod",
+      tempo: 280,
+      wave: "triangle",
+      lead: [329.63, 0, 392, 493.88, 440, 0, 392, 329.63,
+             293.66, 0, 349.23, 440, 392, 0, 329.63, 0],
+      bass: [82.41, 0, 0, 82.41, 110, 0, 0, 110, 73.42, 0, 0, 73.42, 98, 0, 0, 98]
+    },
+    {
+      name: "03. purr_lullaby.mid",
+      tempo: 245,
+      wave: "sine",
+      lead: [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880, 739.99,
+             659.25, 783.99, 987.77, 783.99, 523.25, 659.25, 783.99, 0],
+      bass: [130.81, 0, 130.81, 0, 146.83, 0, 146.83, 0, 164.81, 0, 164.81, 0, 130.81, 0, 98, 0]
+    }
+  ];
+
+  var trackIndex = 0;
+  var stepIndex = 0;
+  var stepTimer = null;
+  var eqFrame = null;
 
   function stepSynth() {
     if (!isPlaying) return;
@@ -163,23 +229,16 @@
     var bars = 12;
     var bw = 4;
     var gap = 2;
-    if (isPlaying && analyser && freqData) {
-      analyser.getByteFrequencyData(freqData);
-    }
+    if (isPlaying && analyser && freqData) analyser.getByteFrequencyData(freqData);
     for (var i = 0; i < bars; i++) {
-      var val = 0.15;
-      if (isPlaying && freqData) {
-        val = Math.max(0.12, (freqData[i + 1] || 0) / 220);
-      } else {
-        val = 0.14 + ((i * 7 + trackIndex * 3) % 4) * 0.08;
-      }
+      var val = isPlaying && freqData
+        ? Math.max(0.12, (freqData[i + 1] || 0) / 220)
+        : (0.14 + ((i * 7 + trackIndex * 3) % 4) * 0.08);
       var bh = Math.max(2, Math.round(val * (h - 2)));
       synthCtx2d.fillStyle = i % 3 === 0 ? "#ff8fc8" : (i % 2 === 0 ? "#fff54f" : "#39ff14");
       synthCtx2d.fillRect(2 + i * (bw + gap), h - bh - 1, bw, bh);
     }
-    if (isPlaying) {
-      eqFrame = window.requestAnimationFrame(drawEq);
-    }
+    if (isPlaying) eqFrame = window.requestAnimationFrame(drawEq);
   }
 
   function updateSynthUI() {
@@ -192,10 +251,7 @@
   }
 
   function startSynth() {
-    if (!initAudio()) {
-      toast("браузер не поддерживает WebAudio");
-      return;
-    }
+    if (!initAudio()) { toast("браузер не поддерживает WebAudio"); return; }
     if (audioCtx.state === "suspended") audioCtx.resume();
     isPlaying = true;
     clearTimeout(stepTimer);
@@ -227,7 +283,7 @@
       stepIndex = 0;
       updateSynthUI();
       if (isPlaying) { clearTimeout(stepTimer); stepSynth(); toast("трек: " + TRACKS[trackIndex].name); }
-      else { drawEq(); toast("выбран трек: " + TRACKS[trackIndex].name); }
+      else { drawEq(); playSfx("click"); toast("выбран трек: " + TRACKS[trackIndex].name); }
     });
   }
   if (synthNextBtn) {
@@ -236,7 +292,7 @@
       stepIndex = 0;
       updateSynthUI();
       if (isPlaying) { clearTimeout(stepTimer); stepSynth(); toast("трек: " + TRACKS[trackIndex].name); }
-      else { drawEq(); toast("выбран трек: " + TRACKS[trackIndex].name); }
+      else { drawEq(); playSfx("click"); toast("выбран трек: " + TRACKS[trackIndex].name); }
     });
   }
 
@@ -245,6 +301,7 @@
   if (ticker) {
     ticker.addEventListener("click", function () {
       var paused = ticker.classList.toggle("is-paused");
+      playSfx("click");
       toast(paused ? "бегущая строка на паузе" : "бегущая строка снова бежит ★");
     });
   }
@@ -252,10 +309,7 @@
   /* ---------- 2000s пиксельный шлейф искр за курсором ---------- */
   var sparkToggle = document.getElementById("spark-toggle");
   var sparksOn = !reduceMotion && finePointer;
-  try {
-    var savedSparks = localStorage.getItem("purrmeow-sparks");
-    if (savedSparks === "0") sparksOn = false;
-  } catch (e) {}
+  try { if (localStorage.getItem("purrmeow-sparks") === "0") sparksOn = false; } catch (e) {}
 
   function syncSparkBtn() {
     if (!sparkToggle) return;
@@ -270,6 +324,7 @@
       sparksOn = !sparksOn;
       try { localStorage.setItem("purrmeow-sparks", sparksOn ? "1" : "0"); } catch (e) {}
       syncSparkBtn();
+      playSfx("click");
       toast(sparksOn ? "шлейф искр включён ✦" : "шлейф искр выключен");
     });
   }
@@ -302,13 +357,35 @@
     }, { passive: true });
   }
 
+  /* ---------- переключатель старого ЭЛТ-монитора (CRT) ---------- */
+  var crtToggle = document.getElementById("crt-toggle");
+  var crtOn = document.documentElement.getAttribute("data-crt") === "1";
+
+  function syncCrtUI() {
+    if (!crtToggle) return;
+    crtToggle.classList.toggle("is-active", crtOn);
+    crtToggle.setAttribute("aria-pressed", crtOn ? "true" : "false");
+    crtToggle.textContent = crtOn ? "ЭЛТ ★" : "ЭЛТ";
+  }
+  syncCrtUI();
+
+  if (crtToggle) {
+    crtToggle.addEventListener("click", function () {
+      crtOn = !crtOn;
+      if (crtOn) document.documentElement.setAttribute("data-crt", "1");
+      else document.documentElement.removeAttribute("data-crt");
+      try { localStorage.setItem("purrmeow-crt", crtOn ? "1" : "0"); } catch (e) {}
+      syncCrtUI();
+      playSfx("click");
+      toast(crtOn ? "режим ЭЛТ-монитора включён ★" : "режим ЭЛТ-монитора выключен");
+    });
+  }
+
   /* ---------- интерактивная шторка «свежее ↔ зажившее» ---------- */
   var compareBox = document.getElementById("compare-box");
   var compareRange = document.getElementById("compare-range");
   if (compareBox && compareRange) {
-    var syncSplit = function () {
-      compareBox.style.setProperty("--split", compareRange.value + "%");
-    };
+    var syncSplit = function () { compareBox.style.setProperty("--split", compareRange.value + "%"); };
     compareRange.addEventListener("input", syncSplit);
     syncSplit();
   }
@@ -370,8 +447,8 @@
     if (shown && !shown.classList.contains("is-hidden") && best && best !== shown) {
       var rs = shown.getBoundingClientRect();
       if (rs.bottom > 0 && rs.top < window.innerHeight) {
-        var current = Math.abs((rs.top + rs.bottom) / 2 - mid);
-        if (bestDist + 40 > current) best = shown;
+        var currentDist = Math.abs((rs.top + rs.bottom) / 2 - mid);
+        if (bestDist + 40 > currentDist) best = shown;
       }
     }
     setMetka(best);
@@ -396,8 +473,7 @@
     tick();
   }
 
-  var hinted = Array.prototype.slice.call(document.querySelectorAll("[data-hint]"));
-  hinted.forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll("[data-hint]")).forEach(function (el) {
     el.addEventListener("mouseenter", function () {
       hoverHint = el.getAttribute("data-hint") || "";
       renderStatusBar();
@@ -410,25 +486,107 @@
     });
   });
 
-  /* ---------- лайтбокс с лупой 1:1 ---------- */
-  var allFigures = Array.prototype.slice.call(document.querySelectorAll(".shot[data-caption]"));
+  /* ---------- конструктор сообщения (общий мост для рулетки, лайтбокса и кальки) ---------- */
+  var builder = document.getElementById("booking-builder");
+  var previewEl = document.getElementById("builder-preview");
+  var sendEl = document.getElementById("builder-send");
+  var copyEl = document.getElementById("builder-copy");
+  var bState = { place: "рука", size: "средний (8–15 см)", idea: "лист из канала", extra: "" };
+
+  function buildBookingText() {
+    var tail = bState.extra ? (" (" + bState.extra + ")") : "";
+    return "Привет! Хочу набить тату в Саратове: " + bState.place + ", " + bState.size + ", " + bState.idea + tail + ".";
+  }
+
+  function syncBuilder() {
+    var msg = buildBookingText();
+    if (previewEl) previewEl.textContent = "«" + msg + "»";
+    if (sendEl) sendEl.href = "https://t.me/sappyvamp?text=" + encodeURIComponent(msg);
+  }
+
+  function selectBuilderPill(groupName, val) {
+    if (!builder) return;
+    var grp = builder.querySelector('[data-bgroup="' + groupName + '"]');
+    if (!grp) return;
+    Array.prototype.slice.call(grp.querySelectorAll(".pill")).forEach(function (x) {
+      x.classList.toggle("is-active", x.getAttribute("data-val") === val);
+    });
+  }
+
+  function jumpToBuilderWith(extraText, ideaMode, notice) {
+    if (ideaMode) {
+      bState.idea = ideaMode;
+      selectBuilderPill("idea", ideaMode);
+    }
+    bState.extra = extraText || "";
+    syncBuilder();
+    var target = builder || document.getElementById("zapis");
+    if (target) {
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      if (builder) {
+        builder.classList.add("is-flash");
+        setTimeout(function () { builder.classList.remove("is-flash"); }, 900);
+      }
+    }
+    playSfx("win");
+    if (notice) toast(notice);
+  }
+
+  if (builder) {
+    syncBuilder();
+    Array.prototype.slice.call(builder.querySelectorAll("[data-bgroup]")).forEach(function (grp) {
+      var key = grp.getAttribute("data-bgroup");
+      var pills = Array.prototype.slice.call(grp.querySelectorAll(".pill"));
+      pills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          pills.forEach(function (x) { x.classList.toggle("is-active", x === p); });
+          bState[key] = p.getAttribute("data-val") || "";
+          if (key === "idea") bState.extra = "";
+          syncBuilder();
+          playSfx("click");
+        });
+      });
+    });
+
+    if (copyEl) {
+      copyEl.addEventListener("click", function () {
+        var msg = buildBookingText();
+        playSfx("click");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(
+            function () { toast("текст скопирован — можно вставлять в @sappyvamp ★"); },
+            function () { toast("не удалось скопировать, нажми «отправить в Telegram»"); }
+          );
+        } else {
+          toast("нажми «отправить в Telegram ↗» — текст подставится сам");
+        }
+      });
+    }
+  }
+
+  /* ---------- единый лайтбокс (работы + эскизы) с лупой 1:1 и кнопкой записи ---------- */
+  var workFigures = Array.prototype.slice.call(document.querySelectorAll(".shot[data-caption]"));
+  var sheetFigures = Array.prototype.slice.call(document.querySelectorAll(".sheet[data-caption]"));
   var dialog = document.getElementById("lightbox");
+  var lbTitle = document.getElementById("lightbox-title");
   var lbImg = document.getElementById("lightbox-img");
   var lbCaption = document.getElementById("lightbox-caption");
   var lbMeta = document.getElementById("lightbox-meta");
   var lbCount = document.getElementById("lightbox-count");
   var lbLink = document.getElementById("lightbox-link");
+  var lbBook = document.getElementById("lightbox-book");
   var btnClose = document.getElementById("lightbox-close");
   var btnZoom = document.getElementById("lightbox-zoom");
   var btnPrev = document.getElementById("lightbox-prev");
   var btnNext = document.getElementById("lightbox-next");
-  var visibleFigures = allFigures.slice();
+  var activeList = workFigures.slice();
   var current = 0;
+  var currentData = null;
   var lastFocused = null;
 
-  function syncVisibleFigures() {
-    var vis = allFigures.filter(function (f) { return !f.classList.contains("is-hidden"); });
-    visibleFigures = vis.length ? vis : allFigures.slice();
+  function visibleWorks() {
+    var vis = workFigures.filter(function (f) { return !f.classList.contains("is-hidden"); });
+    return vis.length ? vis : workFigures.slice();
   }
 
   function setZoom(on) {
@@ -443,6 +601,7 @@
   function figureData(fig) {
     var img = fig.querySelector("img");
     return {
+      isSheet: fig.getAttribute("data-sheet") === "1",
       src: img.getAttribute("src"),
       alt: img.getAttribute("alt") || "",
       w: Number(img.getAttribute("width")) || 0,
@@ -457,33 +616,36 @@
   }
 
   function show(index) {
-    if (!dialog || !visibleFigures.length) return;
+    if (!dialog || !activeList.length) return;
     setZoom(false);
-    current = (index + visibleFigures.length) % visibleFigures.length;
-    var data = figureData(visibleFigures[current]);
-    lbImg.src = data.src;
-    lbImg.alt = data.alt;
-    if (data.w && data.h) { lbImg.width = data.w; lbImg.height = data.h; }
-    lbCaption.textContent = data.note ? (data.caption + " — " + data.note) : data.caption;
-    lbCount.textContent = (current + 1) + " / " + visibleFigures.length;
-    lbLink.href = data.link;
+    current = (index + activeList.length) % activeList.length;
+    currentData = figureData(activeList[current]);
+    lbImg.src = currentData.src;
+    lbImg.alt = currentData.alt;
+    if (currentData.w && currentData.h) { lbImg.width = currentData.w; lbImg.height = currentData.h; }
+    lbCaption.textContent = currentData.note ? (currentData.caption + " — " + currentData.note) : currentData.caption;
+    lbCount.textContent = (current + 1) + " / " + activeList.length;
+    lbLink.href = currentData.link;
+    if (lbTitle) lbTitle.textContent = currentData.isSheet ? "★ просмотр эскиза" : "★ просмотр кадра";
+    if (lbBook) lbBook.textContent = currentData.isSheet ? "хочу этот лист → записаться" : "хочу похожее → записаться";
     if (lbMeta) {
-      lbMeta.textContent = [data.state, data.date, "пост #" + data.post].filter(Boolean).join(" · ");
+      lbMeta.textContent = [currentData.state, currentData.date, "пост #" + currentData.post].filter(Boolean).join(" · ");
     }
   }
 
-  function openLightbox(fig) {
-    syncVisibleFigures();
-    var idx = visibleFigures.indexOf(fig);
+  function openLightbox(fig, list) {
+    activeList = list;
+    var idx = activeList.indexOf(fig);
     if (idx === -1) idx = 0;
     if (!dialog || typeof dialog.showModal !== "function") {
-      window.open(figureData(visibleFigures[idx]).link, "_blank", "noopener");
+      window.open(figureData(activeList[idx]).link, "_blank", "noopener");
       return;
     }
     lastFocused = document.activeElement;
     show(idx);
     dialog.showModal();
     document.body.classList.add("no-scroll");
+    playSfx("open");
     if (btnClose) btnClose.focus();
   }
 
@@ -499,11 +661,22 @@
       if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
       lastFocused = null;
     });
-    if (btnClose) btnClose.addEventListener("click", closeLightbox);
-    if (btnPrev) btnPrev.addEventListener("click", function () { show(current - 1); });
-    if (btnNext) btnNext.addEventListener("click", function () { show(current + 1); });
-    if (btnZoom) btnZoom.addEventListener("click", function () { setZoom(!dialog.classList.contains("is-zoomed")); });
+    if (btnClose) btnClose.addEventListener("click", function () { playSfx("click"); closeLightbox(); });
+    if (btnPrev) btnPrev.addEventListener("click", function () { playSfx("click"); show(current - 1); });
+    if (btnNext) btnNext.addEventListener("click", function () { playSfx("click"); show(current + 1); });
+    if (btnZoom) btnZoom.addEventListener("click", function () { playSfx("click"); setZoom(!dialog.classList.contains("is-zoomed")); });
     if (lbImg) lbImg.addEventListener("click", function () { setZoom(!dialog.classList.contains("is-zoomed")); });
+
+    if (lbBook) {
+      lbBook.addEventListener("click", function () {
+        var d = currentData;
+        closeLightbox();
+        if (!d) return;
+        var extra = (d.isSheet ? "лист из поста #" : "референс из поста #") + d.post + " «" + d.caption + "»";
+        var ideaMode = d.isSheet ? "лист из канала" : "придумаем вместе";
+        jumpToBuilderWith(extra, ideaMode, "пост #" + d.post + " добавлен в сообщение для @sappyvamp ★");
+      });
+    }
 
     document.addEventListener("keydown", function (event) {
       if (!dialog.open) return;
@@ -529,10 +702,16 @@
     }
   }
 
-  allFigures.forEach(function (fig) {
+  workFigures.forEach(function (fig) {
     var btn = fig.querySelector(".shot__btn");
     if (!btn) return;
-    btn.addEventListener("click", function () { openLightbox(fig); });
+    btn.addEventListener("click", function () { openLightbox(fig, visibleWorks()); });
+  });
+
+  sheetFigures.forEach(function (fig) {
+    var btn = fig.querySelector(".sheet__btn");
+    if (!btn) return;
+    btn.addEventListener("click", function () { openLightbox(fig, sheetFigures); });
   });
 
   /* ---------- фильтр архива + «коллаж / контакт-лист» ---------- */
@@ -569,8 +748,8 @@
         });
 
         if (shownCountEl) shownCountEl.textContent = shownCount + " / " + shots.length;
-        syncVisibleFigures();
         tick();
+        playSfx("click");
         toast("архив: " + btn.textContent.trim());
       });
     });
@@ -583,13 +762,13 @@
       document.body.classList.toggle("view-sheet", isSheet);
       viewBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
       tick();
+      playSfx("click");
       toast(isSheet ? "вид: контакт-лист фотоплёнки" : "вид: авторский коллаж");
     });
   });
 
   /* ---------- перетаскиваемые стикеры + клики по авторской графике ---------- */
-  var interactiveArt = Array.prototype.slice.call(document.querySelectorAll("[data-msg]"));
-  interactiveArt.forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll("[data-msg]")).forEach(function (el) {
     var canDrag = finePointer && el.getAttribute("data-drag") === "1";
     var offsetX = 0;
     var offsetY = 0;
@@ -620,7 +799,7 @@
           if (el.releasePointerCapture) { try { el.releasePointerCapture(ev.pointerId); } catch (err) {} }
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
-          if (didDrag) toast("стикер переклеен ★");
+          if (didDrag) { playSfx("stamp"); toast("стикер переклеен ★"); }
         };
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
@@ -629,60 +808,12 @@
 
     el.addEventListener("click", function () {
       if (didDrag) { didDrag = false; return; }
+      playSfx("click");
       toast(el.getAttribute("data-msg"));
       el.classList.add("is-popped");
       setTimeout(function () { el.classList.remove("is-popped"); }, 140);
     });
   });
-
-  /* ---------- конструктор сообщения для записи ---------- */
-  var builder = document.getElementById("booking-builder");
-  var previewEl = document.getElementById("builder-preview");
-  var sendEl = document.getElementById("builder-send");
-  var copyEl = document.getElementById("builder-copy");
-  var bState = { place: "рука", size: "средний (8–15 см)", idea: "лист из канала", motif: "" };
-
-  function buildBookingText() {
-    var motifPart = bState.motif ? (" (мотив из рулетки: " + bState.motif + ")") : "";
-    return "Привет! Хочу набить тату в Саратове: " + bState.place + ", " + bState.size + ", " + bState.idea + motifPart + ".";
-  }
-
-  function syncBuilder() {
-    var msg = buildBookingText();
-    if (previewEl) previewEl.textContent = "«" + msg + "»";
-    if (sendEl) sendEl.href = "https://t.me/sappyvamp?text=" + encodeURIComponent(msg);
-  }
-
-  if (builder) {
-    syncBuilder();
-    var pillGroups = Array.prototype.slice.call(builder.querySelectorAll("[data-bgroup]"));
-    pillGroups.forEach(function (grp) {
-      var key = grp.getAttribute("data-bgroup");
-      var pills = Array.prototype.slice.call(grp.querySelectorAll(".pill"));
-      pills.forEach(function (p) {
-        p.addEventListener("click", function () {
-          pills.forEach(function (x) { x.classList.toggle("is-active", x === p); });
-          bState[key] = p.getAttribute("data-val") || "";
-          if (key === "idea") bState.motif = "";
-          syncBuilder();
-        });
-      });
-    });
-
-    if (copyEl) {
-      copyEl.addEventListener("click", function () {
-        var msg = buildBookingText();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msg).then(
-            function () { toast("текст скопирован — можно вставлять в @sappyvamp ★"); },
-            function () { toast("не удалось скопировать, нажми «отправить в Telegram»"); }
-          );
-        } else {
-          toast("нажми «отправить в Telegram ↗» — текст подставится сам");
-        }
-      });
-    }
-  }
 
   /* ---------- сворачиваемая доска объявлений ---------- */
   var notepadWin = document.getElementById("notepad-win");
@@ -692,13 +823,14 @@
       var collapsed = notepadWin.classList.toggle("is-collapsed");
       notepadMin.textContent = collapsed ? "[развернуть]" : "[свернуть]";
       notepadMin.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      playSfx("click");
     });
   }
 
   /* ---------- интерактивные значки в подвале ---------- */
-  var gbadges = Array.prototype.slice.call(document.querySelectorAll("button.gbadge[data-badge]"));
-  gbadges.forEach(function (btn) {
+  Array.prototype.slice.call(document.querySelectorAll("button.gbadge[data-badge]")).forEach(function (btn) {
     btn.addEventListener("click", function () {
+      playSfx("click");
       var id = btn.getAttribute("data-badge");
       if (id === "res") {
         toast("ваш экран: " + window.innerWidth + "×" + window.innerHeight + " (на ЭЛТ 1024×768 было бы ещё трушнее)");
@@ -750,18 +882,19 @@
       if (typed.indexOf("purr") !== -1) {
         typed = "";
         sparkleBurst();
+        playSfx("win");
         toast(reduceMotion ? "мяу" : "мяу ★ вы нашли секрет purrmeow!");
       }
     }
   });
 
-  /* ---------- 1. «живая» вкладка браузера ---------- */
+  /* ---------- «живая» вкладка браузера ---------- */
   var baseTitle = document.title;
   document.addEventListener("visibilitychange", function () {
     document.title = document.hidden ? "мяу... вернись за тату ♡" : baseTitle;
   });
 
-  /* ---------- 2. тату-рулетка («на что решиться?») ---------- */
+  /* ---------- тату-рулетка («на что решиться?») ---------- */
   var rouletteEl = document.getElementById("roulette");
   var rouletteSpinBtn = document.getElementById("roulette-spin");
   var rouletteApplyBtn = document.getElementById("roulette-apply");
@@ -796,7 +929,6 @@
 
   var lastRoll = null;
   var rouletteBusy = false;
-
   function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   if (rouletteEl && rouletteSpinBtn) {
@@ -817,7 +949,7 @@
         if (reelMotifEl) reelMotifEl.textContent = m;
         if (reelPlaceEl) reelPlaceEl.textContent = p.label;
         if (reelSizeEl) reelSizeEl.textContent = s.label;
-        if (audioCtx && audioCtx.state === "running") {
+        if ((sfxOn || isPlaying) && audioCtx && audioCtx.state === "running") {
           playTone(260 + step * 28, 0.045, "square", 0.16);
         }
         step++;
@@ -828,11 +960,10 @@
           rouletteBusy = false;
           rouletteEl.classList.remove("is-spinning");
           rouletteSpinBtn.disabled = false;
-          if (rouletteNoteEl) {
-            rouletteNoteEl.textContent = "выпало: " + m + " · " + p.label + " · " + s.label + " ★";
-          }
+          if (rouletteNoteEl) rouletteNoteEl.textContent = "выпало: " + m + " · " + p.label + " · " + s.label + " ★";
           if (rouletteApplyBtn) rouletteApplyBtn.hidden = false;
           sparkleBurst();
+          playSfx("win");
           toast("рулетка: " + m + " (" + p.label + ") ★");
         }
       }
@@ -841,44 +972,20 @@
 
     if (rouletteApplyBtn) {
       rouletteApplyBtn.addEventListener("click", function () {
-        if (!lastRoll || !builder) return;
+        if (!lastRoll) return;
         bState.place = lastRoll.place.label;
         bState.size = lastRoll.size.full;
-        bState.idea = "придумаем вместе";
-        bState.motif = lastRoll.motif;
-
-        /* синхронизируем кнопки конструктора */
-        var pGrp = builder.querySelector('[data-bgroup="place"]');
-        if (pGrp) {
-          Array.prototype.slice.call(pGrp.querySelectorAll(".pill")).forEach(function (x) {
-            x.classList.toggle("is-active", x.getAttribute("data-val") === lastRoll.place.pill);
-          });
-        }
-        var sGrp = builder.querySelector('[data-bgroup="size"]');
-        if (sGrp) {
-          Array.prototype.slice.call(sGrp.querySelectorAll(".pill")).forEach(function (x) {
-            x.classList.toggle("is-active", x.getAttribute("data-val") === lastRoll.size.full);
-          });
-        }
-        var iGrp = builder.querySelector('[data-bgroup="idea"]');
-        if (iGrp) {
-          Array.prototype.slice.call(iGrp.querySelectorAll(".pill")).forEach(function (x) {
-            x.classList.toggle("is-active", x.getAttribute("data-val") === "придумаем вместе");
-          });
-        }
-        syncBuilder();
-        builder.classList.add("is-flash");
-        setTimeout(function () { builder.classList.remove("is-flash"); }, 700);
-        toast("подставлено в сообщение для @sappyvamp ★");
+        selectBuilderPill("place", lastRoll.place.pill);
+        selectBuilderPill("size", lastRoll.size.full);
+        jumpToBuilderWith("мотив из рулетки: " + lastRoll.motif, "придумаем вместе", "подставлено в сообщение для @sappyvamp ★");
       });
     }
   }
 
-  /* ---------- 3. карманная памятка «вкладыш от кассеты» ---------- */
+  /* ---------- карманная памятка «вкладыш от кассеты» ---------- */
   var memoTabs = Array.prototype.slice.call(document.querySelectorAll("[data-memo-tab]"));
   if (memoTabs.length) {
     function activateMemoTab(tab) {
-      var targetId = tab.getAttribute("aria-controls");
       memoTabs.forEach(function (t) {
         var active = t === tab;
         t.classList.toggle("is-active", active);
@@ -886,12 +993,9 @@
         var panel = document.getElementById(t.getAttribute("aria-controls"));
         if (panel) panel.hidden = !active;
       });
-      var activePanel = document.getElementById(targetId);
-      if (activePanel) activePanel.hidden = false;
     }
-
     memoTabs.forEach(function (tab, idx) {
-      tab.addEventListener("click", function () { activateMemoTab(tab); });
+      tab.addEventListener("click", function () { playSfx("click"); activateMemoTab(tab); });
       tab.addEventListener("keydown", function (e) {
         if (e.key === "ArrowRight") {
           e.preventDefault();
@@ -908,7 +1012,7 @@
     });
   }
 
-  /* ---------- 4. мини-игрушка «Штампы на кальке» (#kalka) ---------- */
+  /* ---------- мини-игрушка «Штампы на кальке» (#kalka) + перенос в запись ---------- */
   var stCanvas = document.getElementById("stencil-canvas");
   var stCtx = stCanvas ? stCanvas.getContext("2d") : null;
   var stHint = document.getElementById("stencil-hint");
@@ -916,6 +1020,7 @@
   var stUndo = document.getElementById("stencil-undo");
   var stClear = document.getElementById("stencil-clear");
   var stSave = document.getElementById("stencil-save");
+  var stBook = document.getElementById("stencil-to-booking");
   var stTiltBtn = document.getElementById("stencil-tilt");
 
   if (stCanvas && stCtx) {
@@ -923,10 +1028,16 @@
       eye: "images/cut/eye-ink.webp",
       heart: "images/cut/heart-spikes-ink.webp",
       dagger: "images/cut/dagger-ink.webp",
-      mooncat: "images/stickers/moon-cat.webp",
-      butterfly: "images/stickers/skull-butterfly.webp",
-      bunny: "images/stickers/bunny-sketches.webp"
+      mooncat: "images/stickers/moon-cat.gif",
+      butterfly: "images/stickers/skull-butterfly.gif",
+      bunny: "images/stickers/bunny-sketches.gif",
+      vampcat: "images/stickers/cat-saratov.gif",
+      wireheart: "images/stickers/heart-nezh.gif"
     };
+    var STAMP_LABELS = {};
+    Array.prototype.slice.call(document.querySelectorAll("[data-stamp]")).forEach(function (btn) {
+      STAMP_LABELS[btn.getAttribute("data-stamp")] = btn.getAttribute("data-label") || btn.textContent.trim();
+    });
 
     var rawImages = {};
     var tintCache = {};
@@ -963,23 +1074,18 @@
         var tr = inkMode === "purple" ? 75 : 14;
         var tg = inkMode === "purple" ? 29 : 14;
         var tb = inkMode === "purple" ? 150 : 18;
-        var isSticker = (key === "mooncat" || key === "butterfly" || key === "bunny");
+        var isSticker = (key === "mooncat" || key === "butterfly" || key === "bunny" || key === "vampcat" || key === "wireheart");
 
         for (var i = 0; i < d.length; i += 4) {
           var a = d[i + 3];
           if (a < 16) { d[i + 3] = 0; continue; }
           if (isSticker) {
-            /* превращаем стикер в настоящий фиолетовый/чёрный трансферный оттиск */
             var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
             var darkness = Math.max(0, Math.min(1, (228 - lum) / 175));
-            d[i] = tr;
-            d[i + 1] = tg;
-            d[i + 2] = tb;
+            d[i] = tr; d[i + 1] = tg; d[i + 2] = tb;
             d[i + 3] = Math.round(a * Math.pow(darkness, 0.85));
           } else {
-            d[i] = tr;
-            d[i + 1] = tg;
-            d[i + 2] = tb;
+            d[i] = tr; d[i + 1] = tg; d[i + 2] = tb;
           }
         }
         octx.putImageData(idata, 0, 0);
@@ -993,8 +1099,6 @@
     function drawPaperBase(ctx, w, h) {
       ctx.fillStyle = "#f5efff";
       ctx.fillRect(0, 0, w, h);
-
-      /* клетка трансферной кальки */
       ctx.strokeStyle = "rgba(75, 29, 150, 0.12)";
       ctx.lineWidth = 1;
       for (var gx = 24; gx < w; gx += 24) {
@@ -1003,8 +1107,6 @@
       for (var gy = 24; gy < h; gy += 24) {
         ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); ctx.stroke();
       }
-
-      /* угловые метки кальки */
       ctx.strokeStyle = "rgba(75, 29, 150, 0.55)";
       ctx.lineWidth = 2;
       var m = 14, L = 18;
@@ -1019,7 +1121,6 @@
 
     function drawVectorStamp(ctx, item) {
       var fill = item.ink === "purple" ? "#4b1d96" : (item.ink === "black" ? "#000000" : "#ff8fc8");
-      var stroke = item.ink === "color" ? "#000000" : fill;
       var r = 34 * item.scale;
       ctx.beginPath();
       if (item.stamp === "spark") {
@@ -1044,7 +1145,7 @@
       ctx.fill();
       if (item.ink === "color") {
         ctx.lineWidth = 3;
-        ctx.strokeStyle = stroke;
+        ctx.strokeStyle = "#000000";
         ctx.stroke();
       }
     }
@@ -1063,6 +1164,7 @@
             var baseH = item.stamp === "dagger" ? 164 : 118;
             var dh = baseH * item.scale;
             var dw = dh * (src.width / src.height);
+            ctx.imageSmoothingEnabled = (item.stamp === "eye" || item.stamp === "heart" || item.stamp === "dagger");
             ctx.globalAlpha = item.ink === "purple" ? 0.92 : 1;
             ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh);
           }
@@ -1084,15 +1186,12 @@
       renderStencil(stCtx, stCanvas.width, stCanvas.height, false);
       if (stHint) stHint.classList.toggle("is-gone", placedStamps.length > 0);
       if (stStat) {
-        stStat.textContent = placedStamps.length === 0
-          ? "на кальке пусто"
-          : ("штампов на листе: " + placedStamps.length);
+        stStat.textContent = placedStamps.length === 0 ? "на кальке пусто" : ("штампов на листе: " + placedStamps.length);
       }
     }
 
     syncStencilUI();
 
-    /* перерисовываем, как только догрузятся картинки */
     Object.keys(rawImages).forEach(function (k) {
       rawImages[k].addEventListener("load", function () {
         if (placedStamps.length > 0) syncStencilUI();
@@ -1106,18 +1205,9 @@
       var y = (e.clientY - rect.top) * (stCanvas.height / rect.height);
       var angle = randomTilt ? ((Math.random() - 0.5) * 0.55) : 0;
 
-      placedStamps.push({
-        stamp: activeStamp,
-        ink: activeInk,
-        scale: activeScale,
-        x: x,
-        y: y,
-        angle: angle
-      });
+      placedStamps.push({ stamp: activeStamp, ink: activeInk, scale: activeScale, x: x, y: y, angle: angle });
       syncStencilUI();
-      if (audioCtx && audioCtx.state === "running") {
-        playTone(190 + Math.random() * 80, 0.04, "triangle", 0.22);
-      }
+      playSfx("stamp");
     });
 
     Array.prototype.slice.call(document.querySelectorAll("[data-stamp]")).forEach(function (btn) {
@@ -1126,6 +1216,7 @@
         Array.prototype.slice.call(document.querySelectorAll("[data-stamp]")).forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
+        playSfx("click");
       });
     });
 
@@ -1135,6 +1226,7 @@
         Array.prototype.slice.call(document.querySelectorAll("[data-ink]")).forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
+        playSfx("click");
       });
     });
 
@@ -1144,6 +1236,7 @@
         Array.prototype.slice.call(document.querySelectorAll("[data-size]")).forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
+        playSfx("click");
       });
     });
 
@@ -1153,50 +1246,141 @@
         stTiltBtn.classList.toggle("is-active", randomTilt);
         stTiltBtn.setAttribute("aria-pressed", randomTilt ? "true" : "false");
         stTiltBtn.textContent = randomTilt ? "криво" : "ровно";
+        playSfx("click");
       });
     }
 
-    if (stUndo) {
-      stUndo.addEventListener("click", function () {
-        if (!placedStamps.length) return;
-        placedStamps.pop();
-        syncStencilUI();
-      });
-    }
+    if (stUndo) stUndo.addEventListener("click", function () {
+      if (!placedStamps.length) return;
+      placedStamps.pop();
+      syncStencilUI();
+      playSfx("click");
+    });
 
-    if (stClear) {
-      stClear.addEventListener("click", function () {
-        if (!placedStamps.length) return;
-        placedStamps = [];
-        syncStencilUI();
-        toast("калька очищена ★");
-      });
-    }
+    if (stClear) stClear.addEventListener("click", function () {
+      if (!placedStamps.length) return;
+      placedStamps = [];
+      syncStencilUI();
+      playSfx("click");
+      toast("калька очищена ★");
+    });
 
-    if (stSave) {
-      stSave.addEventListener("click", function () {
-        if (!placedStamps.length) {
-          toast("сначала поставь хотя бы один штамп на кальку ★");
-          return;
-        }
-        try {
-          var out = document.createElement("canvas");
-          out.width = stCanvas.width;
-          out.height = stCanvas.height;
-          renderStencil(out.getContext("2d"), out.width, out.height, true);
-          var url = out.toDataURL("image/png");
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "purrmeow-kalka.png";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          toast("лист кальки сохранён в purrmeow-kalka.png ★");
-        } catch (err) {
-          toast("экспорт доступен при запуске через сервер (npm run dev / сайт)");
-        }
+    if (stBook) stBook.addEventListener("click", function () {
+      if (!placedStamps.length) {
+        toast("сначала поставь хотя бы один штамп на кальку ★");
+        return;
+      }
+      var seen = {};
+      var motifs = [];
+      placedStamps.forEach(function (it) {
+        var lbl = STAMP_LABELS[it.stamp] || it.stamp;
+        if (!seen[lbl]) { seen[lbl] = true; motifs.push(lbl); }
       });
-    }
+      jumpToBuilderWith(
+        "идея с кальки: " + motifs.join(", "),
+        "придумаем вместе",
+        "штампы с кальки перенесены в запись ★ (можно ещё скачать .png и прикрепить в чат)"
+      );
+    });
+
+    if (stSave) stSave.addEventListener("click", function () {
+      if (!placedStamps.length) {
+        toast("сначала поставь хотя бы один штамп на кальку ★");
+        return;
+      }
+      try {
+        var out = document.createElement("canvas");
+        out.width = stCanvas.width;
+        out.height = stCanvas.height;
+        renderStencil(out.getContext("2d"), out.width, out.height, true);
+        var url = out.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "purrmeow-kalka.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        playSfx("win");
+        toast("лист кальки сохранён в purrmeow-kalka.png ★");
+      } catch (err) {
+        toast("экспорт доступен при запуске через сервер (npm run dev / сайт)");
+      }
+    });
   }
 
+  /* ---------- подсветка активной главы в боковой рельсе ---------- */
+  var railDots = Array.prototype.slice.call(document.querySelectorAll(".rail__dot[data-sec]"));
+  if (railDots.length) {
+    var railTargets = railDots
+      .map(function (a) { return { a: a, el: document.getElementById(a.getAttribute("data-sec")) }; })
+      .filter(function (x) { return Boolean(x.el); });
+
+    function updateRail() {
+      var y = window.scrollY + window.innerHeight * 0.35;
+      var active = railTargets[0];
+      for (var i = 0; i < railTargets.length; i++) {
+        var top = railTargets[i].el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) active = railTargets[i];
+      }
+      railTargets.forEach(function (x) { x.a.classList.toggle("is-active", x === active); });
+    }
+    window.addEventListener("scroll", updateRail, { passive: true });
+    updateRail();
+  }
+
+  /* ---------- патрулирующий пиксельный котик (purr-neko) ---------- */
+  var nekoBtn = document.getElementById("neko-pet");
+  var nekoImg = document.getElementById("neko-img");
+  if (nekoBtn && nekoImg) {
+    var nekoX = 32;
+    var nekoDir = 1;
+    var nekoSitting = reduceMotion;
+    var nekoMeows = [
+      "мяу ♡ приходи на тату!",
+      "муррр ★ котик одобряет твой вкус",
+      "мяу! ты погладил хранителя сайта ♡",
+      "пуррр ☾ загляни в свободные листы",
+      "мяу ★ попробуй скин «1-bit» или «ЭЛТ»"
+    ];
+    var meowIdx = 0;
+
+    function syncNekoSprite() {
+      var target = nekoSitting ? "images/stickers/neko-sit.gif" : "images/stickers/neko-walk.gif";
+      if (nekoImg.getAttribute("src") !== target) nekoImg.setAttribute("src", target);
+      nekoBtn.classList.toggle("is-left", nekoDir < 0);
+    }
+    syncNekoSprite();
+
+    if (!reduceMotion) {
+      var sitCounter = 0;
+      setInterval(function () {
+        if (!barWrap || !barWrap.classList.contains("is-shown")) return;
+        if (nekoSitting) {
+          sitCounter--;
+          if (sitCounter <= 0) { nekoSitting = false; syncNekoSprite(); }
+          return;
+        }
+        var maxX = Math.max(80, window.innerWidth - 150);
+        nekoX += nekoDir * 4;
+        if (nekoX >= maxX) { nekoX = maxX; nekoDir = -1; syncNekoSprite(); }
+        else if (nekoX <= 16) { nekoX = 16; nekoDir = 1; syncNekoSprite(); }
+        nekoBtn.style.left = nekoX + "px";
+
+        if (Math.random() < 0.015) {
+          nekoSitting = true;
+          sitCounter = 26;
+          syncNekoSprite();
+        }
+      }, 130);
+    }
+
+    nekoBtn.addEventListener("click", function () {
+      nekoSitting = true;
+      syncNekoSprite();
+      nekoBtn.classList.add("is-hop");
+      setTimeout(function () { nekoBtn.classList.remove("is-hop"); }, 220);
+      playSfx("meow");
+      toast(nekoMeows[meowIdx++ % nekoMeows.length]);
+    });
+  }
 })();

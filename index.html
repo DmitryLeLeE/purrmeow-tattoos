@@ -27,14 +27,14 @@
 <meta name="twitter:image" content="https://purrpurrmew.space/og-image.jpg">
 <meta name="twitter:image:alt" content="purrmeow tattoos: зелёное поле с жёлтой надписью и фотографиями татуировок в белых рамках">
 
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" id="favicon-svg" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-64.png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 
 <script>
-(function(){try{var s=localStorage.getItem("purrmeow-skin");if(s==="night"||s==="zine"||s==="bit1"){document.documentElement.setAttribute("data-skin",s);}}catch(e){}})();
+(function(){try{var s=localStorage.getItem("purrmeow-skin");if(s==="night"||s==="zine"||s==="bit1"){document.documentElement.setAttribute("data-skin",s);}if(localStorage.getItem("purrmeow-crt")==="1"){document.documentElement.setAttribute("data-crt","1");}}catch(e){}})();
 </script>
 
 <script type="application/ld+json">
@@ -74,7 +74,7 @@
 
 <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
   <div class="lightbox__bar">
-    <span class="lightbox__win-title">★ просмотр кадра</span>
+    <span class="lightbox__win-title" id="lightbox-title">★ просмотр кадра</span>
     <span class="lightbox__count" id="lightbox-count">1 / 26</span>
     <div class="lightbox__tools">
       <button class="lightbox__zoom" type="button" id="lightbox-zoom" aria-pressed="false" title="увеличить детали (клавиша Z)">лупа 1:1</button>
@@ -91,10 +91,11 @@
   <div class="lightbox__info">
     <p class="lightbox__caption" id="lightbox-caption"></p>
     <p class="lightbox__meta" id="lightbox-meta"></p>
-    <p class="lightbox__foot">
-      <a class="lightbox__link" id="lightbox-link" href="https://t.me/purrpurrmew" target="_blank" rel="noopener noreferrer">открыть пост в Telegram →</a>
+    <div class="lightbox__foot">
+      <button class="lightbox__book" type="button" id="lightbox-book">хочу похожее → записаться</button>
+      <a class="lightbox__link" id="lightbox-link" href="https://t.me/purrpurrmew" target="_blank" rel="noopener noreferrer">открыть пост в Telegram ↗</a>
       <span class="lightbox__keys" aria-hidden="true">· ← / → листать · Z лупа · Esc закрыть</span>
-    </p>
+    </div>
   </div>
 </dialog>
 
