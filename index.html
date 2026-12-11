@@ -32,6 +32,8 @@
 <link rel="icon" type="image/png" href="favicon-64.png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="preload" as="image" href="images/tattoos/teeth-fresh.webp" imagesrcset="images/tattoos/teeth-fresh-sm.webp 420w, images/tattoos/teeth-fresh.webp 600w" imagesizes="(max-width: 760px) 78vw, 31vw" fetchpriority="high">
+
 
 <script>
 (function(){try{var s=localStorage.getItem("purrmeow-skin");if(s==="night"||s==="zine"||s==="bit1"||s==="vamp"){document.documentElement.setAttribute("data-skin",s);}if(localStorage.getItem("purrmeow-crt")==="1"){document.documentElement.setAttribute("data-crt","1");}}catch(e){}})();
@@ -197,6 +199,48 @@
         <button class="club-win__btn" type="button" id="ticket-reroll">крутить ещё ↻</button>
         <button class="club-win__btn" type="button" id="ticket-book">записаться с билетом →</button>
       </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="club-win club-win--wide" id="welcome-win" aria-labelledby="welcome-title">
+  <div class="club-win__bar">
+    <span class="club-win__title" id="welcome-title">★ ПРИВЕТ! ПУТЕВОДИТЕЛЬ ПО PURRMEOW.SPACE</span>
+    <button class="club-win__close" type="button" id="welcome-close" aria-label="закрыть путеводитель">×</button>
+  </div>
+  <div class="club-win__body">
+    <div class="welcome__top">
+      <img class="pix-gif welcome__cat" src="images/stickers/cat-saratov.gif" width="84" height="71" alt="" loading="lazy" decoding="async">
+      <div>
+        <p class="club-win__kicker">САРАТОВ · МРАЧНАЯ НЕЖНЯТИНА ♡</p>
+        <p class="welcome__lead">Тут много интерактива в духе веба нулевых — вот короткая карта за 5 секунд, чтобы ничего не потерять:</p>
+      </div>
+    </div>
+
+    <div class="welcome__grid">
+      <button class="welcome__card" type="button" data-welcome-go="#arkhiv">
+        <b>01 · Архив и мудборд ♡</b>
+        <span>Клик по фото открывает лупу 1:1, теги-ветки и сердечко в личный мудборд.</span>
+      </button>
+      <button class="welcome__card" type="button" data-welcome-go="#kalka">
+        <b>02 · Конструктор #kalka ✦</b>
+        <span>Собери свой пиксель-эскиз из 49 частей или примерь на своём фото.</span>
+      </button>
+      <button class="welcome__card" type="button" data-welcome-go="#pamyatka" data-welcome-tab="contra">
+        <b>03 · Зоны и противопоказания</b>
+        <span>Карта ощущений по телу + интерактивный чек-лист с кошкой перед сеансом.</span>
+      </button>
+      <button class="welcome__card" type="button" data-welcome-go="#zapis">
+        <b>04 · Рулетка, билет и запись</b>
+        <span>Вытяни идею (сделай билет 9:16 для сторис) и собери текст для @sappyvamp.</span>
+      </button>
+    </div>
+
+    <p class="welcome__tip">Сверху можно менять скины, включать 8-бит плеер, режим ЭЛТ и собирать книгу секретов (★ 0/7). Это окно всегда можно открыть снова кнопкой <b>«? гид»</b> в шапке.</p>
+
+    <div class="club-win__actions">
+      <button class="club-win__btn club-win__btn--primary" type="button" id="welcome-start">понятно, погнали ★</button>
+      <button class="club-win__btn" type="button" id="welcome-to-contra">проверить противопоказания →</button>
     </div>
   </div>
 </dialog>

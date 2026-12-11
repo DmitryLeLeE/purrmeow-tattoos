@@ -654,6 +654,7 @@ function boardHTML() {
       <button class="memo__tab is-active" type="button" role="tab" id="tab-before" aria-selected="true" aria-controls="panel-before" data-memo-tab="before">01. до сеанса</button>
       <button class="memo__tab" type="button" role="tab" id="tab-care" aria-selected="false" aria-controls="panel-care" data-memo-tab="care">02. уход и заживление</button>
       <button class="memo__tab" type="button" role="tab" id="tab-price" aria-selected="false" aria-controls="panel-price" data-memo-tab="price">03. эскиз и запись</button>
+      <button class="memo__tab memo__tab--contra" type="button" role="tab" id="tab-contra" aria-selected="false" aria-controls="panel-contra" data-memo-tab="contra">04. противопоказания</button>
     </div>
 
     <div class="memo__panels">
@@ -683,6 +684,39 @@ function boardHTML() {
           <li><b>примерка перед сеансом:</b> размер и посадку на коже обязательно посмотрим вместе на трансфере до начала работы.</li>
           <li><b>приходи за «заживчиками»:</b> очень люблю фоткать зажившие татуировки спустя месяц — пиши, если хочешь забежать на кадр ♡</li>
         </ul>
+      </div>
+      <div class="memo__panel" id="panel-contra" role="tabpanel" aria-labelledby="tab-contra" hidden>
+        <div class="contra" id="contra-box">
+          <div class="contra__cat is-ok" id="contra-cat">
+            <img class="pix-gif contra__img" id="contra-img" src="images/stickers/cat-saratov.gif" width="88" height="75" alt="котик проверяет противопоказания" loading="lazy" decoding="async">
+            <div class="contra__speech">
+              <span class="contra__badge" id="contra-badge">♡ МУРРР · КОТИК ОДОБРЯЕТ ★</span>
+              <p class="contra__msg" id="contra-msg">Если ни один пункт ниже к тебе не относится — противопоказаний нет, кожа готова к сеансу!</p>
+            </div>
+          </div>
+
+          <p class="contra__group-title">временные (лучше перенести сеанс):</p>
+          <div class="contra__list">
+            <label class="contra__item"><input type="checkbox" data-contra="temp"><span>температура, ОРВИ, воспаление или приём антибиотиков</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="temp"><span>беременность или период грудного вскармливания</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="temp"><span>повреждения кожи, ожог, высыпания или герпес в зоне тату</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="temp"><span>алкоголь или кроворазжижающие препараты за последние 24 часа</span></label>
+          </div>
+
+          <p class="contra__group-title">серьёзные (нужна консультация врача / нельзя бить):</p>
+          <div class="contra__list">
+            <label class="contra__item"><input type="checkbox" data-contra="hard"><span>нарушения свёртываемости крови (гемофилия и др.)</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="hard"><span>декомпенсированный диабет, эпилепсия или онкология</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="hard"><span>сильные аллергии на пигменты или склонность к келоидным рубцам</span></label>
+            <label class="contra__item"><input type="checkbox" data-contra="hard"><span>возраст до 18 лет (без согласия родителя)</span></label>
+          </div>
+
+          <div class="contra__foot">
+            <button class="contra__btn contra__btn--primary" type="button" id="contra-check">всё чисто → записаться ♡</button>
+            <button class="contra__btn" type="button" id="contra-reset">сбросить галочки</button>
+          </div>
+          <p class="contra__note">чек-лист носит справочный характер и не заменяет консультацию врача.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -753,6 +787,7 @@ export function renderHead() {
         <p class="passport__row">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="passport__clock" id="saratov-clock" data-hint="точное время в Саратове (UTC+4)">Саратов · --:--</span>
+          <button class="spark-toggle" type="button" id="welcome-btn" data-hint="открыть короткий путеводитель по сайту">? гид</button>
           <button class="spark-toggle secrets-pill" type="button" id="secrets-btn" data-hint="книга секретов: найди 5 из 7 и открой секретный скин">★ 0/7</button>
           <button class="spark-toggle" type="button" id="crt-toggle" aria-pressed="false" data-hint="вкл/выкл режим старого ЭЛТ-монитора">ЭЛТ</button>
           <button class="spark-toggle is-active" type="button" id="spark-toggle" aria-pressed="true" data-hint="вкл/выкл пиксельный шлейф искр за курсором">✦ искры</button>

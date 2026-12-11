@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v14).
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v16).
    • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
    • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики и машинка
    • Единый лайтбокс с панорамной лупой 1:1 (курсор + палец) и кнопкой «в запись»
@@ -625,17 +625,21 @@
     }
   }
 
-  if (shots.length) {
-    var pending = false;
-    var onScroll = function () {
-      if (pending) return;
-      pending = true;
-      window.requestAnimationFrame(function () { pending = false; tick(); });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    tick();
+  var scrollHooks = [];
+  var scrollPending = false;
+  function runScrollFrame() {
+    scrollPending = false;
+    if (shots.length) tick();
+    for (var i = 0; i < scrollHooks.length; i++) scrollHooks[i]();
   }
+  function onScrollFrame() {
+    if (scrollPending) return;
+    scrollPending = true;
+    window.requestAnimationFrame(runScrollFrame);
+  }
+  window.addEventListener("scroll", onScrollFrame, { passive: true });
+  window.addEventListener("resize", onScrollFrame);
+  if (shots.length) tick();
 
   Array.prototype.slice.call(document.querySelectorAll("[data-hint]")).forEach(function (el) {
     el.addEventListener("mouseenter", function () {
@@ -1354,8 +1358,10 @@
     }
     clubWin.style.transform = "";
     if (!clubWin.open) {
+      clubWin._lastFocus = document.activeElement;
       clubWin.showModal();
       document.body.classList.add("no-scroll");
+      if (clubClose) clubClose.focus();
     }
     hitSecret("club");
   }
@@ -1363,6 +1369,8 @@
   if (clubWin) {
     clubWin.addEventListener("close", function () {
       document.body.classList.remove("no-scroll");
+      if (clubWin._lastFocus && typeof clubWin._lastFocus.focus === "function") clubWin._lastFocus.focus();
+      clubWin._lastFocus = null;
     });
     if (clubClose) {
       clubClose.addEventListener("click", function () {
@@ -1449,7 +1457,7 @@
 
   var typed = "";
   document.addEventListener("keydown", function (event) {
-    if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open)) return;
+    if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open) || (welcomeWin && welcomeWin.open)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     var activeTag = document.activeElement && document.activeElement.tagName;
     if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
@@ -2587,7 +2595,7 @@
     if (stUndo) stUndo.addEventListener("click", undoStamp);
 
     document.addEventListener("keydown", function (e) {
-      if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open)) return;
+      if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open) || (welcomeWin && welcomeWin.open)) return;
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
@@ -2696,7 +2704,7 @@
         if (typeof onSectionChange === "function") onSectionChange(currentSecId);
       }
     }
-    window.addEventListener("scroll", updateRail, { passive: true });
+    scrollHooks.push(updateRail);
     updateRail();
   }
 
@@ -2838,6 +2846,7 @@
     if (!reduceMotion) {
       var sitCounter = 0;
       setInterval(function () {
+        if (document.hidden) return;
         if (nekoFree) {
           var dx = targetX - (freeX + 22);
           var dy = targetY - (freeY + 18);
@@ -2909,10 +2918,22 @@
           Часы Саратова (UTC+4) + визиты, Генератор билета 9:16 для Stories
      ======================================================================== */
 
+  function openDialogClean(dlg, focusEl) {
+    if (!dlg || typeof dlg.showModal !== "function" || dlg.open) return;
+    dlg._lastFocus = document.activeElement;
+    dlg.showModal();
+    document.body.classList.add("no-scroll");
+    if (focusEl && typeof focusEl.focus === "function") focusEl.focus();
+  }
+
   function bindDialogBackdropClose(dlg) {
     if (!dlg) return;
     dlg.addEventListener("close", function () {
       document.body.classList.remove("no-scroll");
+      if (dlg._lastFocus && typeof dlg._lastFocus.focus === "function") {
+        dlg._lastFocus.focus();
+      }
+      dlg._lastFocus = null;
     });
     dlg.addEventListener("click", function (e) {
       if (e.target !== dlg) return;
@@ -3019,10 +3040,7 @@
     moodBtn.addEventListener("click", function () {
       renderMoodboardModal();
       playSfx("open");
-      if (typeof moodWin.showModal === "function") {
-        moodWin.showModal();
-        document.body.classList.add("no-scroll");
-      }
+      openDialogClean(moodWin, moodClose);
     });
   }
   if (moodClose && moodWin) moodClose.addEventListener("click", function () { playSfx("click"); moodWin.close(); });
@@ -3160,10 +3178,7 @@
     secretsBtn.addEventListener("click", function () {
       renderSecretsModal();
       playSfx("open");
-      if (typeof secretsWin.showModal === "function") {
-        secretsWin.showModal();
-        document.body.classList.add("no-scroll");
-      }
+      openDialogClean(secretsWin, secretsClose);
     });
   }
   if (secretsClose && secretsWin) secretsClose.addEventListener("click", function () { playSfx("click"); secretsWin.close(); });
@@ -3387,7 +3402,8 @@
     var tryGreet = function () {
       if (greeted || !barWrap || !barWrap.classList.contains("is-shown")) return;
       greeted = true;
-      window.removeEventListener("scroll", tryGreet);
+      var gi = scrollHooks.indexOf(tryGreet);
+      if (gi !== -1) scrollHooks.splice(gi, 1);
       setTimeout(function () {
         if (nekoBubble) {
           var rect = nekoBtn.getBoundingClientRect();
@@ -3399,7 +3415,7 @@
         }
       }, 650);
     };
-    window.addEventListener("scroll", tryGreet, { passive: true });
+    scrollHooks.push(tryGreet);
   }
 
   /* ---------- 5. Генератор вертикального билета-пророчества 9:16 (PNG) ---------- */
@@ -3720,10 +3736,7 @@
         ticketShareBtn.hidden = !(navigator.share && navigator.canShare);
       }
       playSfx("open");
-      if (typeof ticketWin.showModal === "function") {
-        ticketWin.showModal();
-        document.body.classList.add("no-scroll");
-      }
+      openDialogClean(ticketWin, ticketClose);
     });
   }
   if (ticketClose && ticketWin) ticketClose.addEventListener("click", function () { playSfx("click"); ticketWin.close(); });
@@ -3813,5 +3826,162 @@
       selectBuilderPill("size", data.size.full);
       jumpToBuilderWith("билет-пророчество: " + data.motif, "придумаем вместе", "билет перенесён в сообщение для @sappyvamp ★");
     });
+  }
+
+/* ========================================================================
+     v16: Приветственный путеводитель (#welcome-win) и чек-лист
+          противопоказаний с интерактивной кошкой (#panel-contra)
+     ======================================================================== */
+
+  function openMemoTabByName(tabKey) {
+    var targetTab = document.querySelector('[data-memo-tab="' + tabKey + '"]');
+    if (targetTab) targetTab.click();
+  }
+
+  /* ---------- 1. Приветственное окно (#welcome-win) ---------- */
+  var welcomeWin = document.getElementById("welcome-win");
+  var welcomeBtn = document.getElementById("welcome-btn");
+  var welcomeClose = document.getElementById("welcome-close");
+  var welcomeStart = document.getElementById("welcome-start");
+  var welcomeToContra = document.getElementById("welcome-to-contra");
+  var WELCOME_KEY = "purrmeow-welcomed";
+
+  bindDialogBackdropClose(welcomeWin);
+
+  function markWelcomed() {
+    try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
+  }
+
+  function closeWelcome() {
+    markWelcomed();
+    if (welcomeWin && welcomeWin.open) welcomeWin.close();
+  }
+
+  if (welcomeWin) {
+    welcomeWin.addEventListener("close", markWelcomed);
+    if (welcomeBtn) {
+      welcomeBtn.addEventListener("click", function () {
+        playSfx("open");
+        openDialogClean(welcomeWin, welcomeStart || welcomeClose);
+      });
+    }
+    if (welcomeClose) welcomeClose.addEventListener("click", function () { playSfx("click"); closeWelcome(); });
+    if (welcomeStart) welcomeStart.addEventListener("click", function () { playSfx("win"); closeWelcome(); });
+
+    Array.prototype.slice.call(welcomeWin.querySelectorAll("[data-welcome-go]")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var sel = btn.getAttribute("data-welcome-go");
+        var tab = btn.getAttribute("data-welcome-tab");
+        playSfx("click");
+        closeWelcome();
+        if (tab) openMemoTabByName(tab);
+        var el = sel ? document.querySelector(sel) : null;
+        if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      });
+    });
+
+    if (welcomeToContra) {
+      welcomeToContra.addEventListener("click", function () {
+        playSfx("click");
+        closeWelcome();
+        openMemoTabByName("contra");
+        var el = document.getElementById("pamyatka");
+        if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      });
+    }
+
+    var alreadyWelcomed = false;
+    try { alreadyWelcomed = localStorage.getItem(WELCOME_KEY) === "1"; } catch (e) {}
+    if (!alreadyWelcomed && !window.location.hash) {
+      setTimeout(function () {
+        if (!welcomeWin.open && !(dialog && dialog.open)) {
+          openDialogClean(welcomeWin, welcomeStart || welcomeClose);
+        }
+      }, 450);
+    }
+  }
+
+  /* ---------- 2. Чек-лист противопоказаний с кошкой (#contra-box) ---------- */
+  var contraBox = document.getElementById("contra-box");
+  var contraCat = document.getElementById("contra-cat");
+  var contraImg = document.getElementById("contra-img");
+  var contraBadge = document.getElementById("contra-badge");
+  var contraMsg = document.getElementById("contra-msg");
+  var contraCheckBtn = document.getElementById("contra-check");
+  var contraResetBtn = document.getElementById("contra-reset");
+
+  if (contraBox) {
+    var contraInputs = Array.prototype.slice.call(contraBox.querySelectorAll("input[data-contra]"));
+
+    function updateContraCat(announce) {
+      var tempCount = 0;
+      var hardCount = 0;
+      contraInputs.forEach(function (inp) {
+        var row = inp.closest(".contra__item");
+        if (row) row.classList.toggle("is-checked", inp.checked);
+        if (!inp.checked) return;
+        if (inp.getAttribute("data-contra") === "hard") hardCount++;
+        else tempCount++;
+      });
+
+      if (contraCat) {
+        contraCat.classList.remove("is-ok", "is-warn", "is-stop", "is-hop");
+        if (hardCount > 0) contraCat.classList.add("is-stop");
+        else if (tempCount > 0) contraCat.classList.add("is-warn");
+        else contraCat.classList.add("is-ok");
+      }
+
+      if (hardCount > 0) {
+        if (contraImg) contraImg.setAttribute("src", "images/stickers/neko-sit.gif");
+        if (contraBadge) contraBadge.textContent = "⚠ СТОП · СНАЧАЛА К ВРАЧУ";
+        if (contraMsg) contraMsg.textContent = "Котик переживает: с этим пунктом рисковать нельзя — обязательно проконсультируйся с врачом перед сеансом.";
+        if (contraCheckBtn) contraCheckBtn.textContent = "обсудить с мастером →";
+        if (announce) playSfx("click");
+      } else if (tempCount > 0) {
+        if (contraImg) contraImg.setAttribute("src", "images/stickers/moon-cat.gif");
+        if (contraBadge) contraBadge.textContent = "☾ ПАУЗА · ДАВАЙ ПЕРЕНЕСЁМ";
+        if (contraMsg) contraMsg.textContent = "Ничего страшного! Сначала спокойно восстановись, а дату сеанса подберём чуть позже — здоровье важнее ♡";
+        if (contraCheckBtn) contraCheckBtn.textContent = "подобрать дату позже →";
+        if (announce) playSfx("click");
+      } else {
+        if (contraImg) contraImg.setAttribute("src", "images/stickers/cat-saratov.gif");
+        if (contraBadge) contraBadge.textContent = "♡ МУРРР · КОТИК ОДОБРЯЕТ ★";
+        if (contraMsg) contraMsg.textContent = "Противопоказаний нет — котик доволен, кожа готова к сеансу! Можно смело записываться.";
+        if (contraCheckBtn) contraCheckBtn.textContent = "всё чисто → записаться ♡";
+        if (announce) {
+          playSfx("meow");
+          if (contraCat) {
+            contraCat.classList.add("is-hop");
+            setTimeout(function () { contraCat.classList.remove("is-hop"); }, 220);
+          }
+        }
+      }
+    }
+
+    contraInputs.forEach(function (inp) {
+      inp.addEventListener("change", function () { updateContraCat(true); });
+    });
+
+    if (contraResetBtn) {
+      contraResetBtn.addEventListener("click", function () {
+        contraInputs.forEach(function (inp) { inp.checked = false; });
+        updateContraCat(true);
+        toast("чек-лист сброшен ★");
+      });
+    }
+
+    if (contraCheckBtn) {
+      contraCheckBtn.addEventListener("click", function () {
+        var hasAny = contraInputs.some(function (i) { return i.checked; });
+        if (!hasAny) {
+          sparkleBurst();
+          jumpToBuilderWith("чек-лист противопоказаний пройден: всё чисто", null, "котик доволен ♡ можно отправлять сообщение в @sappyvamp!");
+        } else {
+          jumpToBuilderWith("есть вопрос по противопоказаниям / переносу даты", null, "перешли к записи — опиши ситуацию мастеру, всё решим спокойно ♡");
+        }
+      });
+    }
+
+    updateContraCat(false);
   }
 })();
