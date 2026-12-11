@@ -6,10 +6,12 @@
      until  — до какой даты объявление действует, YYYY-MM-DD (необязательно:
               без until объявление считается актуальным, пока archive !== true)
      archive— true, если объявление заведомо устарело
+     promo  — true, если объявление нужно подсветить биркой на первом экране
      title  — короткий заголовок
      text   — текст объявления
      link, linkLabel — куда ведёт ссылка
-   Просроченные (until в прошлом) автоматически уезжают в «архив».
+   Просроченные (until в прошлом) автоматически уезжают в «архив»,
+   а бирка в первом экране автоматически скрывается, когда акций нет.
    ========================================================================== */
 (function () {
   "use strict";
@@ -18,6 +20,7 @@
     {
       date: "2026-11-29",
       until: "2026-12-31",
+      promo: true,
       title: "скидка −10% в декабре",
       text: "Каждую субботу и воскресенье декабря — скидка 10% на татуировки любого размера.",
       link: "https://t.me/purrpurrmew/60",
@@ -122,4 +125,28 @@
 
   archiveBox.textContent = "";
   archived.forEach(function (item) { archiveBox.appendChild(makeItem(item)); });
+
+  /* ---------- авто-бирка актуальной акции на первом экране ---------- */
+  var promoBadge = document.getElementById("promo-badge");
+  var promoText = document.getElementById("promo-badge-text");
+  if (promoBadge && promoText && actual.length > 0) {
+    var featured = null;
+    for (var i = 0; i < actual.length; i++) {
+      if (actual[i].promo === true) { featured = actual[i]; break; }
+    }
+    if (!featured) featured = actual[0];
+    promoText.textContent = featured.title;
+    promoBadge.hidden = false;
+    promoBadge.addEventListener("click", function () {
+      var notepadWin = document.getElementById("notepad-win");
+      var notepadMin = document.getElementById("notepad-min");
+      if (notepadWin && notepadWin.classList.contains("is-collapsed")) {
+        notepadWin.classList.remove("is-collapsed");
+        if (notepadMin) {
+          notepadMin.textContent = "[свернуть]";
+          notepadMin.setAttribute("aria-expanded", "true");
+        }
+      }
+    });
+  }
 })();

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v8).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v9).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -1885,6 +1885,265 @@ html[data-skin="night"] .foot::before { filter: invert(1); }
   .hero__right { width: 88vw; }
   .count__d { min-width: 8vw; }
   .btn { font-size: 8.8vw; }
+}
+
+/* ==========================================================================
+   v9 дополнения: авто-бирка акции, пресеты шторки, примерочная #kalka,
+   панорамная лупа 1:1, облачко и oneko-режим котика, секретное окно клуба
+   ========================================================================== */
+
+/* строка бейджей в hero (кикер + живая акция из announcements.js) */
+.hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0.8vw;
+}
+.hero__badges .hero__kicker { margin: 0; }
+.hero__promo {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 var(--shadow);
+  font: 400 clamp(10px, 0.86vw, 12px)/1.2 var(--pix);
+  text-decoration: none;
+}
+.hero__promo[hidden] { display: none; }
+.hero__promo:hover { background: var(--hi); color: var(--hi-ink); }
+.hero__promo-dot {
+  color: var(--accent-deep);
+  animation: blink 1.1s steps(1, end) infinite;
+}
+html[data-skin="bit1"] .hero__promo-dot { color: #fff; }
+
+/* пресеты шторки сравнения */
+.compare-stage__main { display: flex; flex-direction: column; gap: 10px; }
+.compare-stage__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.compare-preset {
+  flex: 1 1 90px;
+  padding: 6px 10px;
+  background: #141418;
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  font: 400 11px/1 var(--pix);
+  text-transform: uppercase;
+}
+.compare-preset:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.compare-preset.is-active { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+
+/* расширенные контролы примерочной #kalka */
+.st-mini--upload {
+  display: inline-flex;
+  align-items: center;
+  border-style: dashed;
+  border-color: var(--hi);
+  color: var(--hi);
+  cursor: pointer;
+}
+.st-mini--upload:hover { background: var(--hi); color: var(--hi-ink); border-style: solid; }
+.stencil__readout {
+  min-width: 38px;
+  padding: 4px 5px;
+  background: #000;
+  color: var(--hi);
+  border: 1.5px solid #444;
+  text-align: center;
+  font: 400 10px/1 var(--pix);
+}
+.stencil__canvas.is-move { cursor: grab; }
+.stencil__canvas.is-move:active { cursor: grabbing; }
+
+/* панорамная лупа 1:1 в лайтбоксе (плавное следование за курсором и пальцем) */
+.lightbox.is-zoomed .lightbox__viewport {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  touch-action: none;
+}
+.lightbox.is-zoomed .lightbox__img {
+  width: auto;
+  max-height: 62vh;
+  max-width: 100%;
+  cursor: zoom-out;
+  will-change: transform;
+  transition: transform-origin 0.04s linear;
+}
+
+/* строка сброса стикеров в подвале */
+.foot__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 1.4vw 0 0 6vw;
+}
+.foot__meta-row .foot__meow { margin: 0; }
+.foot__reset {
+  padding: 5px 9px;
+  background: #000;
+  color: var(--hi);
+  border: 2px solid var(--hi);
+  font: 400 11px/1.1 var(--pix);
+}
+.foot__reset[hidden] { display: none; }
+.foot__reset:hover { background: var(--accent); color: var(--accent-ink); border-color: #000; }
+
+/* живое облачко котика и oneko-режим */
+.neko.is-free {
+  position: fixed;
+  z-index: 46;
+  bottom: auto;
+  transition: none;
+}
+.neko__bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 8px;
+  background: var(--paper);
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font: 400 10px/1.3 var(--pix);
+  white-space: nowrap;
+  max-width: min(260px, 78vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 50;
+}
+.neko__bubble[hidden] { display: none; }
+.neko__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--paper);
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  transform: translateY(-3px) rotate(45deg);
+}
+.neko__bubble--left { left: 0; transform: none; }
+.neko__bubble--left::after { left: 16px; margin-left: 0; }
+.neko__bubble--right { left: auto; right: 0; transform: none; }
+.neko__bubble--right::after { left: auto; right: 16px; margin-left: 0; }
+
+.neko__zzz {
+  display: none;
+  position: absolute;
+  top: -14px;
+  right: -4px;
+  padding: 1px 3px;
+  background: #000;
+  color: var(--hi);
+  border: 1px solid var(--hi);
+  font: 400 9px/1 var(--pix);
+  pointer-events: none;
+}
+.neko.is-sleep .neko__zzz {
+  display: block;
+  animation: blink 1.2s steps(1, end) infinite;
+}
+
+/* секретное ретро-окно VAMPIRIC_CLUB.EXE */
+.club-win {
+  width: min(460px, 92vw);
+  padding: 0;
+  background: var(--paper);
+  color: #000;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.85);
+}
+.club-win::backdrop { background: rgba(0, 0, 0, 0.72); }
+.club-win__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #000;
+  color: var(--hi);
+  border-bottom: 3px solid #000;
+  font: 400 12px/1 var(--pix);
+  cursor: grab;
+  user-select: none;
+}
+.club-win__bar:active { cursor: grabbing; }
+.club-win__close {
+  width: 30px;
+  height: 30px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--paper);
+  font: 400 16px/1 var(--pix);
+}
+.club-win__close:hover { background: var(--hi); color: var(--hi-ink); }
+.club-win__body { padding: 14px 16px 16px; }
+.club-win__top { display: flex; align-items: center; gap: 14px; }
+.club-win__img {
+  flex: 0 0 auto;
+  width: 84px;
+  height: auto;
+  border: 2px solid #000;
+  background: var(--hi);
+  padding: 4px;
+}
+.club-win__kicker {
+  margin: 0 0 6px;
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid #000;
+  font: 400 10px/1.2 var(--pix);
+}
+.club-win__lead { margin: 0; font: 700 15px/1.35 var(--voice); color: #000; }
+.club-win__ticket {
+  margin: 14px 0;
+  padding: 10px 12px;
+  background: #0d0d11;
+  color: var(--paper);
+  border: 3px dashed var(--accent);
+  font: 400 11px/1.5 var(--pix);
+}
+.club-win__row { display: flex; justify-content: space-between; gap: 10px; }
+.club-win__row span { color: var(--accent); }
+.club-win__row b { color: var(--hi); }
+.club-win__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.club-win__btn {
+  flex: 1 1 150px;
+  padding: 9px 11px;
+  background: var(--paper);
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font: 400 11px/1.1 var(--pix);
+}
+.club-win__btn:hover { background: var(--accent); color: var(--accent-ink); }
+.club-win__btn--primary { background: var(--hi); color: var(--hi-ink); }
+.club-win__btn--primary:hover { background: #000; color: var(--hi); }
+
+@media (max-width: 760px) {
+  .compare-preset { min-height: 44px; padding: 12px 10px; font-size: 12px; }
+  .st-mini--upload { min-height: 44px; padding: 13px 11px; font-size: 12px; }
+  .stencil__readout { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .foot__meta-row { margin-left: 0; }
+  .foot__reset { min-height: 44px; padding: 12px 10px; }
+  .club-win__top { flex-direction: column; align-items: flex-start; }
+  .club-win__btn { min-height: 44px; padding: 12px 10px; }
+  .neko__bubble { max-width: 72vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {

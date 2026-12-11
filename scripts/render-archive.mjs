@@ -105,13 +105,20 @@ function heroHTML(work, quote) {
 
   return `<section class="hero">
   <div class="hero__left">
-    <p class="hero__kicker">★ САРАТОВ · МРАЧНАЯ НЕЖНЯТИНА ★</p>
+    <div class="hero__badges">
+      <p class="hero__kicker">★ САРАТОВ · МРАЧНАЯ НЕЖНЯТИНА ★</p>
+      <a class="hero__promo" id="promo-badge" href="#obyavleniya" hidden data-hint="перейти к актуальному объявлению">
+        <span class="hero__promo-dot" aria-hidden="true">★</span>
+        <span id="promo-badge-text"></span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
     <h2 class="hero__title">Помогите мне<br>заполнить<br>вашу кожу<br>татуировками!</h2>
     <p class="hero__quote">«${soft(quote.text)}»</p>
     <div class="hero__cta-row">
-      <a class="hero__cta" href="#zapis" data-hint="перейти к записи и конструктору сообщения">записаться в телеграме&nbsp;→</a>
+      <a class="hero__cta" href="#zapis" data-buzz="1" data-hint="перейти к записи и конструктору сообщения">записаться в телеграме&nbsp;→</a>
       <a class="hero__cta-alt" href="#eskizy" data-hint="смотреть свободные листы эскизов">листы эскизов ↓</a>
-      <a class="hero__cta-alt" href="#kalka" data-hint="поиграть со штампами на кальке">калька ✦</a>
+      <a class="hero__cta-alt" href="#kalka" data-hint="примерить эскизы на кальке или своём фото">примерочная ✦</a>
     </div>
     <div class="hero__bottom-row">
       <p class="hero__note">Саратов · свой эскиз или свободный лист · личка <a href="${BOOKING}" target="_blank" rel="noopener noreferrer">@sappyvamp</a></p>
@@ -157,6 +164,7 @@ const soft = (text) => esc(text).replace(/-/g, "-<wbr>");
 const QUOTE_ART = {
   "q-healed": {
     type: "ink",
+    id: "heart",
     cls: "inkcut--heart",
     src: "images/cut/heart-spikes-ink.webp",
     w: 197, h: 200,
@@ -165,6 +173,7 @@ const QUOTE_ART = {
   },
   "q-bony": {
     type: "sticker",
+    id: "butterfly",
     cls: "sticker--butterfly",
     src: "images/stickers/skull-butterfly.gif",
     w: 216, h: 138,
@@ -173,6 +182,7 @@ const QUOTE_ART = {
   },
   "q-calm": {
     type: "sticker",
+    id: "mooncat",
     cls: "sticker--mooncat",
     src: "images/stickers/moon-cat.gif",
     w: 188, h: 202,
@@ -184,7 +194,7 @@ const QUOTE_ART = {
 function quoteHTML(block) {
   const q = quoteById(block.id);
   const art = QUOTE_ART[block.id];
-  const dragAttr = art && art.type === "sticker" ? ' data-drag="1"' : "";
+  const dragAttr = art && art.type === "sticker" ? ` data-drag="1" data-sticker-id="${art.id}"` : "";
   const artMarkup = art
     ? `\n  <button class="${art.type === "ink" ? "inkcut" : "sticker"} ${art.cls}" type="button"${dragAttr} data-msg="${esc(art.msg)}" data-hint="${esc(art.label)}" aria-label="${esc(art.label)}">` +
       `<img class="${art.type === "sticker" ? "pix-gif" : ""}" src="${art.src}" width="${art.w}" height="${art.h}" alt="" loading="lazy" decoding="async"></button>`
@@ -221,15 +231,22 @@ ${chapterHTML("02 //", "СВЕЖЕЕ → ЗАЖИВШЕЕ", "потяни што
     <span class="compare-stage__pill compare-stage__pill--healed">ЗАЖИВШЕЕ (спокойная кожа) →</span>
   </div>
 
-  <div class="compare-box" id="compare-box" style="--split:52%">
-    <img class="compare-box__img compare-box__img--base" src="${item.img.base}.webp" width="${item.img.w}" height="${item.img.h}" alt="${esc(item.alt)}" loading="lazy" decoding="async">
-    <div class="compare-box__overlay" aria-hidden="true">
-      <img class="compare-box__img compare-box__img--top" src="${fresh.img.base}.webp" width="${fresh.img.w}" height="${fresh.img.h}" alt="" loading="lazy" decoding="async">
+  <div class="compare-stage__main">
+    <div class="compare-box" id="compare-box" style="--split:52%">
+      <img class="compare-box__img compare-box__img--base" src="${item.img.base}.webp" width="${item.img.w}" height="${item.img.h}" alt="${esc(item.alt)}" loading="lazy" decoding="async">
+      <div class="compare-box__overlay" aria-hidden="true">
+        <img class="compare-box__img compare-box__img--top" src="${fresh.img.base}.webp" width="${fresh.img.w}" height="${fresh.img.h}" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="compare-box__line" aria-hidden="true">
+        <span class="compare-box__knob">◄║►</span>
+      </div>
+      <input class="compare-box__range" id="compare-range" type="range" min="4" max="96" value="52" aria-label="шторка сравнения: слева свежее, справа зажившее" data-hint="двигай шторку: свежее ↔ зажившее">
     </div>
-    <div class="compare-box__line" aria-hidden="true">
-      <span class="compare-box__knob">◄║►</span>
+    <div class="compare-stage__presets" role="group" aria-label="быстрые положения шторки">
+      <button class="compare-preset" type="button" data-split="92" data-hint="показать свежую татуировку">свежее</button>
+      <button class="compare-preset is-active" type="button" data-split="50" data-hint="сравнить 50 на 50">50 / 50</button>
+      <button class="compare-preset" type="button" data-split="8" data-hint="показать зажившую татуировку">зажившее</button>
     </div>
-    <input class="compare-box__range" id="compare-range" type="range" min="4" max="96" value="52" aria-label="шторка сравнения: слева свежее, справа зажившее" data-hint="двигай шторку: свежее ↔ зажившее">
   </div>
 
   <div class="compare-stage__side">
@@ -284,7 +301,7 @@ ${chapterHTML("03 //", "СВОБОДНЫЕ ЛИСТЫ", "клик открыва
       <h2 class="sheets__title">эскизы</h2>
       <p class="sheets__sub">листы и примерки · рассмотри детали через лупу 1:1 и забери лист в @sappyvamp</p>
     </div>
-    <button class="sticker sticker--bunny" type="button" data-drag="1" data-msg="зайка охраняет свободные эскизы ★ (перетащи меня!)" data-hint="стикер: готический зайка (можно двигать)" aria-label="стикер: зайка эскизов">
+    <button class="sticker sticker--bunny" type="button" data-drag="1" data-sticker-id="bunny" data-msg="зайка охраняет свободные эскизы ★ (перетащи меня!)" data-hint="стикер: готический зайка (можно двигать)" aria-label="стикер: зайка эскизов">
       <img class="pix-gif" src="images/stickers/bunny-sketches.gif" width="192" height="186" alt="" loading="lazy" decoding="async">
     </button>
     <button class="inkcut inkcut--dagger" type="button" data-msg="настоящий эскиз кинжала от purrmeow ★" data-hint="авторская тушь: кинжал" aria-label="авторский рисунок кинжала">
@@ -297,8 +314,8 @@ ${cards}
 </section>
 </div>
 
-${chapterHTML("04 //", "КАЛЬКА И ШТАМПЫ", "нашлёпай свой лист на трансферной бумаге и забери в запись", "kalka")}
-<section class="stencil" id="stencil-toy" aria-label="интерактивная игрушка: штампы на кальке">
+${chapterHTML("04 //", "КАЛЬКА И ПРИМЕРОЧНАЯ", "прикинь эскизы на кальке, макетах тела или своём фото", "kalka")}
+<section class="stencil" id="stencil-toy" aria-label="интерактивная примерочная и штампы на кальке">
   <div class="stencil__bar">
     <div class="stencil__group">
       <span class="stencil__k">штамп:</span>
@@ -317,36 +334,57 @@ ${chapterHTML("04 //", "КАЛЬКА И ШТАМПЫ", "нашлёпай сво�
     </div>
 
     <div class="stencil__controls">
+      <div class="stencil__sub" role="group" aria-label="подложка для примерки">
+        <span class="stencil__k">фон:</span>
+        <button class="st-mini is-active" type="button" data-bg="paper" data-hint="фиолетовая трансферная калька">калька</button>
+        <button class="st-mini" type="button" data-bg="chest" data-hint="примерка на груди">грудь</button>
+        <button class="st-mini" type="button" data-bg="back" data-hint="примерка на спине">спина</button>
+        <button class="st-mini" type="button" data-bg="belly" data-hint="примерка на животе">живот</button>
+        <label class="st-mini st-mini--upload" data-hint="загрузить своё фото руки или ноги (локально, никуда не отправляется)">
+          + своё фото
+          <input type="file" id="stencil-upload" accept="image/*" hidden>
+        </label>
+      </div>
+
       <div class="stencil__sub" role="group" aria-label="режим чернил">
         <span class="stencil__k">чернила:</span>
-        <button class="st-mini is-active" type="button" data-ink="purple" data-hint="фиолетовая трансферная калька">калька</button>
-        <button class="st-mini" type="button" data-ink="black" data-hint="чёрная тушь">тушь</button>
+        <button class="st-mini is-active" type="button" data-ink="purple" data-hint="фиолетовый трансфер">калька</button>
+        <button class="st-mini" type="button" data-ink="black" data-hint="чёрный пигмент">тушь</button>
         <button class="st-mini" type="button" data-ink="color" data-hint="оригинальные цвета">цвет</button>
       </div>
 
-      <div class="stencil__sub" role="group" aria-label="размер штампа">
+      <div class="stencil__sub" role="group" aria-label="размер и угол штампа">
         <span class="stencil__k">размер:</span>
         <button class="st-mini" type="button" data-size="0.65">S</button>
         <button class="st-mini is-active" type="button" data-size="1">M</button>
         <button class="st-mini" type="button" data-size="1.42">L</button>
+        <button class="st-mini" type="button" id="stencil-scale-down" aria-label="уменьшить штамп" data-hint="уменьшить масштаб (Shift+колесо)">−</button>
+        <button class="st-mini" type="button" id="stencil-scale-up" aria-label="увеличить штамп" data-hint="увеличить масштаб (Shift+колесо)">+</button>
       </div>
 
-      <button class="st-mini is-active" type="button" id="stencil-tilt" aria-pressed="true" data-hint="случайный наклон штампа при клике">криво</button>
+      <div class="stencil__sub" role="group" aria-label="поворот и перетаскивание">
+        <span class="stencil__k">угол:</span>
+        <button class="st-mini" type="button" id="stencil-rot-l" aria-label="повернуть влево" data-hint="повернуть штамп влево (или крути колесо мыши)">↺</button>
+        <span class="stencil__readout" id="stencil-ang">авто</span>
+        <button class="st-mini" type="button" id="stencil-rot-r" aria-label="повернуть вправо" data-hint="повернуть штамп вправо (или крути колесо мыши)">↻</button>
+        <button class="st-mini is-active" type="button" id="stencil-tilt" aria-pressed="true" data-hint="случайный наклон штампа при клике">криво</button>
+        <button class="st-mini" type="button" id="stencil-move" aria-pressed="false" data-hint="режим перетаскивания уже поставленных штампов">двигать</button>
+      </div>
     </div>
   </div>
 
   <div class="stencil__board">
-    <canvas class="stencil__canvas" id="stencil-canvas" width="840" height="460" aria-label="лист трансферной кальки — кликните, чтобы поставить штамп"></canvas>
-    <p class="stencil__hint" id="stencil-hint" aria-hidden="true">кликни или тапни по кальке, чтобы нашлёпать композицию ★</p>
+    <canvas class="stencil__canvas" id="stencil-canvas" width="840" height="460" aria-label="лист трансферной кальки и примерочная — кликните, чтобы поставить штамп"></canvas>
+    <p class="stencil__hint" id="stencil-hint" aria-hidden="true">кликни по кальке или загрузи своё фото · зажми, чтобы сдвинуть · колесо крутит штамп ★</p>
   </div>
 
   <div class="stencil__foot">
-    <span class="stencil__stat" id="stencil-stat">на кальке пусто</span>
+    <span class="stencil__stat" id="stencil-stat">на кальке пусто · Ctrl+Z отменяет последний штамп</span>
     <div class="stencil__actions">
-      <button class="st-act" type="button" id="stencil-undo" data-hint="убрать последний штамп">отменить</button>
-      <button class="st-act" type="button" id="stencil-clear" data-hint="очистить весь лист кальки">очистить</button>
-      <button class="st-act st-act--book" type="button" id="stencil-to-booking" data-hint="подставить выбранные штампы в сообщение для записи">в запись →</button>
-      <button class="st-act st-act--save" type="button" id="stencil-save" data-hint="скачать готовый эскиз в PNG">скачать .png ↓</button>
+      <button class="st-act" type="button" id="stencil-undo" data-hint="убрать последний штамп (Ctrl+Z)">отменить</button>
+      <button class="st-act" type="button" id="stencil-clear" data-hint="очистить все штампы">очистить</button>
+      <button class="st-act st-act--book" type="button" id="stencil-to-booking" data-hint="подставить выбранные штампы и зону в сообщение для записи">в запись →</button>
+      <button class="st-act st-act--save" type="button" id="stencil-save" data-hint="скачать готовую примерку в PNG">скачать .png ↓</button>
     </div>
   </div>
 </section>`;
@@ -362,7 +400,7 @@ function digits(value, width = 4) {
 function doorHTML() {
   const k = counts();
   return `<section class="door" id="zapis">
-  <button class="sticker sticker--purr" type="button" data-drag="1" data-msg="мяу! приходите бить красоту ♡" data-hint="стикер: сердце purr (можно двигать)" aria-label="стикер: крылатое сердце purr">
+  <button class="sticker sticker--purr" type="button" data-drag="1" data-sticker-id="purr" data-msg="мяу! приходите бить красоту ♡" data-hint="стикер: сердце purr (можно двигать)" aria-label="стикер: крылатое сердце purr">
     <img class="pix-gif" src="images/stickers/heart-purr.gif" width="188" height="128" alt="" loading="lazy" decoding="async">
   </button>
   <p class="door__k">запись</p>
@@ -370,7 +408,7 @@ function doorHTML() {
   <div class="door__grid">
     <div class="door__left">
       <div class="door__actions">
-        <p class="door__cta"><a class="btn" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="написать мастеру в Telegram (@sappyvamp)">Написать мне!</a></p>
+        <p class="door__cta"><a class="btn" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-buzz="1" data-hint="написать мастеру в Telegram (@sappyvamp)">Написать мне!</a></p>
         <a class="door__online" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="открыть чат с @sappyvamp" aria-label="online @sappyvamp">
           <img class="pix-gif" src="images/stickers/online-blink.gif" width="240" height="72" alt="ONLINE @sappyvamp" loading="lazy" decoding="async">
         </a>
@@ -491,7 +529,7 @@ function boardHTML() {
 <section class="board" id="obyavleniya">
   <div class="board__head">
     <h2 class="board__title">объявления <img class="pix-gif board__new" src="images/stickers/new-blink.gif" width="64" height="26" alt=""></h2>
-    <button class="sticker sticker--nezh" type="button" data-drag="1" data-msg="мрачная нежнятина ♡ фирменный стиль (перетащи меня!)" data-hint="стикер: мрачная нежнятина (можно двигать)" aria-label="стикер: мрачная нежнятина">
+    <button class="sticker sticker--nezh" type="button" data-drag="1" data-sticker-id="nezh" data-msg="мрачная нежнятина ♡ фирменный стиль (перетащи меня!)" data-hint="стикер: мрачная нежнятина (можно двигать)" aria-label="стикер: мрачная нежнятина">
       <img class="pix-gif" src="images/stickers/heart-nezh.gif" width="212" height="134" alt="" loading="lazy" decoding="async">
     </button>
   </div>
@@ -545,7 +583,7 @@ export function renderHead() {
           <button class="synth__btn" type="button" id="synth-prev" aria-label="предыдущий трек" data-hint="предыдущий трек синта">◄</button>
           <button class="synth__btn synth__btn--play" type="button" id="synth-play" aria-pressed="false" data-hint="включить 8-бит синт-фон нулевых">▶ PLAY</button>
           <button class="synth__btn" type="button" id="synth-next" aria-label="следующий трек" data-hint="следующий трек синта">►</button>
-          <button class="synth__btn" type="button" id="sfx-toggle" aria-pressed="false" data-hint="вкл/выкл тихие 8-бит клики интерфейса">♪ SFX</button>
+          <button class="synth__btn" type="button" id="sfx-toggle" aria-pressed="false" data-hint="вкл/выкл 8-бит клики и звук машинки">♪ SFX</button>
         </div>
       </aside>
 
@@ -574,7 +612,7 @@ export function renderHead() {
       <a href="#arkhiv" data-hint="архив работ и фильтр">[архив]</a>
       <a href="#zazhivchik" data-hint="интерактивное сравнение: свежее ↔ зажившее">[заживчик]</a>
       <a href="#eskizy" data-hint="свободные листы и примерки">[эскизы]</a>
-      <a href="#kalka" data-hint="интерактивная калька со штампами">[калька]</a>
+      <a href="#kalka" data-hint="примерочная и штампы на кальке">[примерочная]</a>
       <a href="#zapis" data-hint="рулетка идей и запись">[запись]</a>
       <a href="#pamyatka" data-hint="памятка: до и после сеанса">[памятка]</a>
       <a href="#obyavleniya" data-hint="свежие новости и скидки">[объявления]</a>
@@ -616,16 +654,19 @@ export function renderFoot() {
         <a class="gbadge" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="запись открыта — написать @sappyvamp"><img class="pix-gif" src="images/stickers/badge-booking.gif" width="176" height="62" alt="BOOKING: OPEN" loading="lazy" decoding="async"></a>
         <button class="gbadge" type="button" data-badge="saratov" data-hint="татуировки в Саратове"><img class="pix-gif" src="images/stickers/badge-saratov.gif" width="176" height="62" alt="SARATOV TATTOO" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="nezh" data-hint="мрачная нежнятина"><img class="pix-gif" src="images/stickers/badge-nezh.gif" width="176" height="62" alt="МРАЧНАЯ НЕЖНЯТИНА" loading="lazy" decoding="async"></button>
-        <button class="gbadge" type="button" data-badge="res" data-hint="проверить разрешение монитора"><img class="pix-gif" src="images/stickers/badge-1024.gif" width="176" height="62" alt="BEST VIEWED AT 1024×768" loading="lazy" decoding="async"></button>
-        <button class="gbadge" type="button" data-badge="html" data-hint="собрано руками без шаблонов"><img class="pix-gif" src="images/stickers/badge-html.gif" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
+        <button class="gbadge" type="button" data-badge="res" data-hint="проверить разрешение монитора (×3 — секрет!)"><img class="pix-gif" src="images/stickers/badge-1024.gif" width="176" height="62" alt="BEST VIEWED AT 1024×768" loading="lazy" decoding="async"></button>
+        <button class="gbadge" type="button" data-badge="html" data-hint="собрано руками без шаблонов (×3 — секрет!)"><img class="pix-gif" src="images/stickers/badge-html.gif" width="176" height="62" alt="HANDMADE HTML" loading="lazy" decoding="async"></button>
         <button class="gbadge" type="button" data-badge="vamp" data-hint="vampiric tattoo club"><img class="pix-gif" src="images/stickers/badge-vampiric.gif" width="176" height="62" alt="VAMPIRIC TATTOO" loading="lazy" decoding="async"></button>
       </div>
 
-      <p class="foot__meow">мяу <span class="star">★</span></p>
+      <div class="foot__meta-row">
+        <p class="foot__meow">мяу <span class="star">★</span></p>
+        <button class="foot__reset" type="button" id="reset-stickers" hidden data-hint="вернуть все переклеенные стикеры на исходные места">[вернуть стикеры на место]</button>
+      </div>
     </div>
 
     <div class="foot__mascot">
-      <button class="sticker sticker--mascot" type="button" data-drag="1" data-msg="purrmeow tattoos ★ Саратов — спасибо, что доскроллили!" data-hint="маскот: вампирский котик из Саратова" aria-label="стикер-маскот: purrmeow tattoos Саратов">
+      <button class="sticker sticker--mascot" type="button" data-drag="1" data-sticker-id="mascot" data-msg="purrmeow tattoos ★ Саратов — спасибо, что доскроллили!" data-hint="маскот: вампирский котик из Саратова" aria-label="стикер-маскот: purrmeow tattoos Саратов">
         <img class="pix-gif" src="images/stickers/cat-saratov.gif" width="208" height="176" alt="" loading="lazy" decoding="async">
       </button>
     </div>
@@ -637,13 +678,17 @@ export function renderFoot() {
   <a class="rail__dot" href="#arkhiv" data-sec="arkhiv" data-hint="01 · архив работ">01</a>
   <a class="rail__dot" href="#zazhivchik" data-sec="zazhivchik" data-hint="02 · свежее ↔ зажившее">02</a>
   <a class="rail__dot" href="#eskizy" data-sec="eskizy" data-hint="03 · свободные листы">03</a>
-  <a class="rail__dot" href="#kalka" data-sec="kalka" data-hint="04 · штампы на кальке">04</a>
+  <a class="rail__dot" href="#kalka" data-sec="kalka" data-hint="04 · калька и примерочная">04</a>
   <a class="rail__dot" href="#zapis" data-sec="zapis" data-hint="05 · рулетка и запись">05</a>
   <a class="rail__dot" href="#pamyatka" data-sec="pamyatka" data-hint="★ памятка и объявления">★</a>
 </nav>
 
 <div class="bar" id="bar-wrap">
-  <button class="neko" id="neko-pet" type="button" aria-label="пиксельный котик purrmeow — погладить" data-hint="погладить пиксельного котика ♡"><img class="pix-gif" id="neko-img" src="images/stickers/neko-walk.gif" width="40" height="32" alt=""></button>
+  <button class="neko" id="neko-pet" type="button" aria-label="пиксельный котик purrmeow — клик погладить, двойной клик отпустить гулять" data-hint="клик — погладить, двойной клик — отпустить бегать за курсором ♡">
+    <span class="neko__bubble" id="neko-bubble" role="status" aria-live="polite" hidden></span>
+    <span class="neko__zzz" aria-hidden="true">zZ</span>
+    <img class="pix-gif" id="neko-img" src="images/stickers/neko-walk.gif" width="40" height="32" alt="">
+  </button>
   <span class="bar__cell bar__k" id="metka-label">кадр</span>
   <b class="bar__cell bar__post" id="metka-post">—</b>
   <span class="bar__cell bar__date" id="metka-date">—</span>
