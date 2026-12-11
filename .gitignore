@@ -33,3 +33,8 @@ docs/
 *.tmp
 *.temp
 ~$*
+
+# local inbox and backups of incoming archives
+_incoming-v2/
+_backup/
+*.zip
