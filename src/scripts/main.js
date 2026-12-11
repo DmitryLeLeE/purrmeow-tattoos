@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v10).
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v11).
    • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
    • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики и машинка
    • Единый лайтбокс с панорамной лупой 1:1 (курсор + палец) и кнопкой «в запись»
@@ -28,6 +28,10 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2800);
   }
+
+  /* ---------- шина книги секретов (подключается ниже) ---------- */
+  var onSecretHit = function () {};
+  function hitSecret(id) { onSecretHit(id); }
 
   /* ---------- WebAudio ядро: синт + 8-бит клики + жужжание машинки ---------- */
   var audioCtx = null;
@@ -160,12 +164,13 @@
   });
 
   /* ---------- 4 скина + динамическая пиксельная фавиконка во вкладке ---------- */
-  var THEME_COLORS = { green: "#189a18", night: "#0c0c10", zine: "#f1eee5", bit1: "#ff007f" };
+  var THEME_COLORS = { green: "#189a18", night: "#0c0c10", zine: "#f1eee5", bit1: "#ff007f", vamp: "#0b0508" };
   var SKIN_LABELS = {
     green: "родной зелёный ★",
     night: "ночная готика ☾",
     zine: "ксерокс-зин",
-    bit1: "1-bit панк-растр ★"
+    bit1: "1-bit панк-растр ★",
+    vamp: "секретный вампирик ☾"
   };
   var skinBtns = Array.prototype.slice.call(document.querySelectorAll("[data-skin-set]"));
   var themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -174,8 +179,8 @@
   function updateFavicon(skin) {
     if (!favLink) return;
     var bg = THEME_COLORS[skin] || "#189a18";
-    var eye = skin === "bit1" ? "#ff007f" : "#fff54f";
-    var pink = skin === "bit1" ? "#ff007f" : "#ff8fc8";
+    var eye = skin === "vamp" ? "#ff1e4d" : (skin === "bit1" ? "#ff007f" : "#fff54f");
+    var pink = skin === "vamp" ? "#ff9eb5" : (skin === "bit1" ? "#ff007f" : "#ff8fc8");
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
       '<rect width="16" height="16" fill="' + bg + '"/>' +
@@ -196,7 +201,7 @@
   }
 
   function applySkin(skin, announce) {
-    var clean = (skin === "night" || skin === "zine" || skin === "bit1") ? skin : "green";
+    var clean = (skin === "night" || skin === "zine" || skin === "bit1" || skin === "vamp") ? skin : "green";
     if (clean === "green") document.documentElement.removeAttribute("data-skin");
     else document.documentElement.setAttribute("data-skin", clean);
 
@@ -258,6 +263,20 @@
       bass: [130.81, 0, 130.81, 0, 146.83, 0, 146.83, 0, 164.81, 0, 164.81, 0, 130.81, 0, 98, 0]
     }
   ];
+  var SECRET_TRACK = {
+    name: "04. vampiric_club.xm",
+    tempo: 185,
+    wave: "sawtooth",
+    lead: [440, 523.25, 659.25, 698.46, 659.25, 523.25, 415.30, 493.88,
+           587.33, 659.25, 587.33, 493.88, 440, 392, 415.30, 440],
+    bass: [110, 0, 110, 110, 103.83, 0, 103.83, 0, 98, 0, 98, 0, 82.41, 0, 103.83, 0]
+  };
+  var secretTrackAdded = false;
+  function unlockSecretTrack() {
+    if (secretTrackAdded) return;
+    secretTrackAdded = true;
+    TRACKS.push(SECRET_TRACK);
+  }
 
   var trackIndex = 0;
   var stepIndex = 0;
@@ -466,6 +485,7 @@
       compareRange.value = String(clamped);
       compareBox.style.setProperty("--split", clamped + "%");
       syncPresetState(clamped);
+      if (compareTouched && clamped <= 14) hitSecret("healed");
     }
 
     function stopComparePeek() {
@@ -481,6 +501,7 @@
       stopComparePeek();
       compareBox.style.setProperty("--split", compareRange.value + "%");
       syncPresetState(compareRange.value);
+      if (Number(compareRange.value) <= 14) hitSecret("healed");
     });
 
     comparePresets.forEach(function (btn) {
@@ -764,9 +785,28 @@
     applyZoomTransform();
   }
 
+  var allFigures = workFigures.concat(sheetFigures);
+  var lbFavBtn = document.getElementById("lightbox-fav");
+  var lbRandBtn = document.getElementById("lightbox-random");
+  var lbTagsEl = document.getElementById("lightbox-tags");
+  var lbTagResetBtn = document.getElementById("lightbox-tag-reset");
+  var activeTagBranch = "";
+  var baseReturnList = null;
+
+  var MOOD_KEY = "purrmeow-moodboard";
+  var moodIds = [];
+  try {
+    var rawMood = JSON.parse(localStorage.getItem(MOOD_KEY) || "[]");
+    if (Array.isArray(rawMood)) moodIds = rawMood.filter(Boolean);
+  } catch (e) { moodIds = []; }
+
   function figureData(fig) {
     var img = fig.querySelector("img");
+    var rawTags = fig.getAttribute("data-tags") || "";
     return {
+      id: fig.getAttribute("data-id") || "",
+      zone: fig.getAttribute("data-zone") || "",
+      tags: rawTags ? rawTags.split(",").filter(Boolean) : [],
       isSheet: fig.getAttribute("data-sheet") === "1",
       src: img.getAttribute("src"),
       alt: img.getAttribute("alt") || "",
@@ -781,6 +821,50 @@
     };
   }
 
+  function isInMoodboard(id) { return Boolean(id) && moodIds.indexOf(id) !== -1; }
+
+  function syncMoodboardBadges() {
+    allFigures.forEach(function (fig) {
+      fig.classList.toggle("is-fav", isInMoodboard(fig.getAttribute("data-id")));
+    });
+    var cnt = moodIds.length;
+    var mbCount = document.getElementById("moodboard-count");
+    var mbBtn = document.getElementById("moodboard-btn");
+    var bMoodBtn = document.getElementById("builder-mood");
+    var bMoodN = document.getElementById("builder-mood-n");
+    if (mbCount) mbCount.textContent = String(cnt);
+    if (mbBtn) mbBtn.classList.toggle("has-items", cnt > 0);
+    if (bMoodN) bMoodN.textContent = String(cnt);
+    if (bMoodBtn) bMoodBtn.hidden = cnt === 0;
+    if (lbFavBtn && currentData) {
+      var saved = isInMoodboard(currentData.id);
+      lbFavBtn.setAttribute("aria-pressed", saved ? "true" : "false");
+      lbFavBtn.textContent = saved ? "♥ в мудборде" : "♡ в мудборд";
+    }
+  }
+
+  function saveMoodboard() {
+    try { localStorage.setItem(MOOD_KEY, JSON.stringify(moodIds)); } catch (e) {}
+    syncMoodboardBadges();
+  }
+
+  function toggleMoodId(id, label) {
+    if (!id) return;
+    var idx = moodIds.indexOf(id);
+    if (idx === -1) {
+      moodIds.push(id);
+      saveMoodboard();
+      playSfx("win");
+      toast("добавлено в мудборд ♡ " + (label || ""));
+      hitSecret("moodboard");
+    } else {
+      moodIds.splice(idx, 1);
+      saveMoodboard();
+      playSfx("click");
+      toast("убрано из мудборда");
+    }
+  }
+
   function show(index) {
     if (!dialog || !activeList.length) return;
     setZoom(false);
@@ -792,14 +876,51 @@
     lbCaption.textContent = currentData.note ? (currentData.caption + " — " + currentData.note) : currentData.caption;
     lbCount.textContent = (current + 1) + " / " + activeList.length;
     lbLink.href = currentData.link;
-    if (lbTitle) lbTitle.textContent = currentData.isSheet ? "★ просмотр эскиза" : "★ просмотр кадра";
+    if (lbTitle) {
+      lbTitle.textContent = activeTagBranch
+        ? ("★ ветка #" + activeTagBranch)
+        : (currentData.isSheet ? "★ просмотр эскиза" : "★ просмотр кадра");
+    }
     if (lbBook) lbBook.textContent = currentData.isSheet ? "хочу этот лист → записаться" : "хочу похожее → записаться";
     if (lbMeta) {
       lbMeta.textContent = [currentData.state, currentData.date, "пост #" + currentData.post].filter(Boolean).join(" · ");
     }
+    if (lbTagsEl) {
+      lbTagsEl.textContent = "";
+      currentData.tags.forEach(function (tag) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lightbox__tag" + (tag === activeTagBranch ? " is-active" : "");
+        btn.textContent = "#" + tag;
+        btn.addEventListener("click", function () { jumpLightboxByTag(tag); });
+        lbTagsEl.appendChild(btn);
+      });
+    }
+    if (lbTagResetBtn) lbTagResetBtn.hidden = !activeTagBranch;
+    syncMoodboardBadges();
+  }
+
+  function jumpLightboxByTag(tag) {
+    var matching = allFigures.filter(function (fig) {
+      var list = (fig.getAttribute("data-tags") || "").split(",");
+      return list.indexOf(tag) !== -1;
+    });
+    if (!matching.length) return;
+    if (!activeTagBranch) baseReturnList = activeList.slice();
+    activeTagBranch = tag;
+    var curFig = activeList[current];
+    activeList = matching;
+    var curIdx = matching.indexOf(curFig);
+    var nextIdx = matching.length > 1 ? ((curIdx + 1) % matching.length) : 0;
+    playSfx("open");
+    show(nextIdx);
+    toast("ветка #" + tag + ": " + matching.length + " шт. ✦");
+    hitSecret("moodboard");
   }
 
   function openLightbox(fig, list) {
+    activeTagBranch = "";
+    baseReturnList = null;
     activeList = list;
     var idx = activeList.indexOf(fig);
     if (idx === -1) idx = 0;
@@ -884,6 +1005,36 @@
       });
     }
 
+    if (lbFavBtn) {
+      lbFavBtn.addEventListener("click", function () {
+        if (currentData) toggleMoodId(currentData.id, currentData.caption);
+      });
+    }
+    if (lbRandBtn) {
+      lbRandBtn.addEventListener("click", function () {
+        if (!allFigures.length) return;
+        activeTagBranch = "";
+        activeList = allFigures.slice();
+        var nextIdx = Math.floor(Math.random() * activeList.length);
+        if (activeList.length > 1 && activeList[nextIdx] && currentData && activeList[nextIdx].getAttribute("data-id") === currentData.id) {
+          nextIdx = (nextIdx + 1) % activeList.length;
+        }
+        playSfx("open");
+        show(nextIdx);
+        toast("телепорт ★ случайный кадр из архива");
+      });
+    }
+    if (lbTagResetBtn) {
+      lbTagResetBtn.addEventListener("click", function () {
+        var curFig = activeList[current];
+        activeTagBranch = "";
+        activeList = baseReturnList || visibleWorks();
+        baseReturnList = null;
+        var idx = activeList.indexOf(curFig);
+        playSfx("click");
+        show(idx === -1 ? 0 : idx);
+      });
+    }
     if (lbBook) {
       lbBook.addEventListener("click", function () {
         var d = currentData;
@@ -902,6 +1053,12 @@
       else if (event.key && event.key.toLowerCase() === "z") {
         event.preventDefault();
         setZoom(!dialog.classList.contains("is-zoomed"));
+      } else if (event.key && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        if (currentData) toggleMoodId(currentData.id, currentData.caption);
+      } else if (event.key && event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        if (lbRandBtn) lbRandBtn.click();
       }
     });
 
@@ -1088,6 +1245,7 @@
             }
             playSfx("stamp");
             toast("стикер переклеен и запомнен ★");
+            hitSecret("sticker");
           }
         };
 
@@ -1194,6 +1352,7 @@
       clubWin.showModal();
       document.body.classList.add("no-scroll");
     }
+    hitSecret("club");
   }
 
   if (clubWin) {
@@ -1285,7 +1444,7 @@
 
   var typed = "";
   document.addEventListener("keydown", function (event) {
-    if ((dialog && dialog.open) || (clubWin && clubWin.open)) return;
+    if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key && event.key.length === 1) {
       typed = (typed + event.key.toLowerCase()).slice(-8);
@@ -1371,6 +1530,7 @@
           sparkleBurst();
           playSfx("win");
           toast("рулетка: " + m + " (" + p.label + ") ★");
+          hitSecret("roulette");
         }
       }
       nextSpin();
@@ -1616,6 +1776,36 @@
     function drawVectorStamp(ctx, item) {
       var fill = item.ink === "purple" ? "#4b1d96" : (item.ink === "black" ? "#000000" : "#ff8fc8");
       var r = 34 * item.scale;
+      if (item.stamp === "fangs") {
+        var s = item.scale;
+        ctx.save();
+        ctx.lineWidth = 3 * s;
+        ctx.strokeStyle = item.ink === "purple" ? "#4b1d96" : "#000000";
+        ctx.fillStyle = item.ink === "color" ? "#fff7f4" : fill;
+        ctx.beginPath();
+        ctx.moveTo(-42 * s, -12 * s);
+        ctx.quadraticCurveTo(0, -24 * s, 42 * s, -12 * s);
+        ctx.lineTo(34 * s, 4 * s);
+        ctx.lineTo(24 * s, 32 * s);
+        ctx.lineTo(14 * s, 2 * s);
+        ctx.lineTo(5 * s, 8 * s);
+        ctx.lineTo(0, 2 * s);
+        ctx.lineTo(-5 * s, 8 * s);
+        ctx.lineTo(-14 * s, 2 * s);
+        ctx.lineTo(-24 * s, 32 * s);
+        ctx.lineTo(-34 * s, 4 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        if (item.ink === "color") {
+          ctx.fillStyle = "#ff1e4d";
+          ctx.beginPath();
+          ctx.arc(24 * s, 40 * s, 4.5 * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
       ctx.beginPath();
       if (item.stamp === "spark") {
         var ir = r * 0.24;
@@ -1661,7 +1851,7 @@
         ctx.globalAlpha = item.ink === "purple" ? 0.92 : 1;
       }
 
-      if (item.stamp === "star" || item.stamp === "spark") {
+      if (item.stamp === "star" || item.stamp === "spark" || item.stamp === "fangs") {
         drawVectorStamp(ctx, item);
       } else {
         var src = getTintedCanvas(item.stamp, item.ink);
@@ -1801,6 +1991,7 @@
       }
       syncStencilUI();
       playSfx("stamp");
+      hitSecret("kalka");
     });
 
     var releaseStampDrag = function (e) {
@@ -1964,7 +2155,7 @@
 
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key && e.key.toLowerCase() === "z") {
-        if ((dialog && dialog.open) || (clubWin && clubWin.open)) return;
+        if ((dialog && dialog.open) || (clubWin && clubWin.open) || (moodWin && moodWin.open) || (secretsWin && secretsWin.open) || (ticketWin && ticketWin.open)) return;
         if (!placedStamps.length) return;
         var rect = stCanvas.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
@@ -2144,6 +2335,7 @@
         syncNekoSprite();
         playSfx("win");
         nekoSay("свобода! бегаю за курсором (×2 клик — вернуть)", 3600);
+        hitSecret("neko");
       } else {
         nekoBtn.classList.remove("is-free");
         nekoBtn.style.top = "";
@@ -2258,6 +2450,875 @@
       setTimeout(function () { nekoBtn.classList.remove("is-hop"); }, 220);
       playSfx("meow");
       nekoSay(nekoMeows[meowIdx++ % nekoMeows.length], 3200);
+    });
+  }
+
+/* ========================================================================
+     v11: Личный мудборд, Книга секретов (0/7), Карта тела (#zona),
+          Часы Саратова (UTC+4) + визиты, Генератор билета 9:16 для Stories
+     ======================================================================== */
+
+  function bindDialogBackdropClose(dlg) {
+    if (!dlg) return;
+    dlg.addEventListener("close", function () {
+      document.body.classList.remove("no-scroll");
+    });
+    dlg.addEventListener("click", function (e) {
+      if (e.target !== dlg) return;
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        playSfx("click");
+        dlg.close();
+      }
+    });
+  }
+
+  /* ---------- 1. Личный мудборд (#moodboard-win) ---------- */
+  var moodWin = document.getElementById("moodboard-win");
+  var moodBtn = document.getElementById("moodboard-btn");
+  var moodClose = document.getElementById("moodboard-close");
+  var moodGrid = document.getElementById("moodboard-grid");
+  var moodBookBtn = document.getElementById("moodboard-book");
+  var moodClearBtn = document.getElementById("moodboard-clear");
+  var builderMoodBtn = document.getElementById("builder-mood");
+
+  syncMoodboardBadges();
+  bindDialogBackdropClose(moodWin);
+
+  function moodboardFigures() {
+    var out = [];
+    moodIds.forEach(function (id) {
+      var found = allFigures.find(function (f) { return f.getAttribute("data-id") === id; });
+      if (found) out.push(found);
+    });
+    return out;
+  }
+
+  function applyMoodboardToBooking() {
+    var figs = moodboardFigures();
+    if (!figs.length) {
+      toast("мудборд пока пуст — отметь работы сердечком в лайтбоксе ♡");
+      return;
+    }
+    var posts = [];
+    var seen = {};
+    figs.forEach(function (f) {
+      var p = "#" + f.getAttribute("data-post");
+      if (!seen[p]) { seen[p] = true; posts.push(p); }
+    });
+    if (moodWin && moodWin.open) moodWin.close();
+    jumpToBuilderWith(
+      "мудборд: посты " + posts.join(", "),
+      "придумаем вместе",
+      "мудборд (" + posts.join(", ") + ") перенесён в запись ★"
+    );
+  }
+
+  function renderMoodboardModal() {
+    if (!moodGrid) return;
+    moodGrid.textContent = "";
+    var figs = moodboardFigures();
+    if (!figs.length) {
+      var empty = document.createElement("p");
+      empty.className = "moodboard__empty";
+      empty.textContent = "Пока пусто ♡ Открой любую работу или эскиз и нажми «♡ в мудборд» — соберёшь подборку для записи.";
+      moodGrid.appendChild(empty);
+      return;
+    }
+    figs.forEach(function (fig) {
+      var d = figureData(fig);
+      var card = document.createElement("div");
+      card.className = "mood-item";
+
+      var openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "mood-item__open";
+      var im = document.createElement("img");
+      im.src = d.src;
+      im.alt = d.alt;
+      im.loading = "lazy";
+      var cap = document.createElement("span");
+      cap.className = "mood-item__cap";
+      cap.textContent = "#" + d.post + " " + d.caption;
+      openBtn.appendChild(im);
+      openBtn.appendChild(cap);
+      openBtn.addEventListener("click", function () {
+        if (moodWin && moodWin.open) moodWin.close();
+        openLightbox(fig, figs);
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "mood-item__del";
+      delBtn.setAttribute("aria-label", "убрать " + d.caption + " из мудборда");
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", function () {
+        toggleMoodId(d.id, d.caption);
+        renderMoodboardModal();
+      });
+
+      card.appendChild(openBtn);
+      card.appendChild(delBtn);
+      moodGrid.appendChild(card);
+    });
+  }
+
+  if (moodBtn && moodWin) {
+    moodBtn.addEventListener("click", function () {
+      renderMoodboardModal();
+      playSfx("open");
+      if (typeof moodWin.showModal === "function") {
+        moodWin.showModal();
+        document.body.classList.add("no-scroll");
+      }
+    });
+  }
+  if (moodClose && moodWin) moodClose.addEventListener("click", function () { playSfx("click"); moodWin.close(); });
+  if (moodBookBtn) moodBookBtn.addEventListener("click", applyMoodboardToBooking);
+  if (builderMoodBtn) builderMoodBtn.addEventListener("click", applyMoodboardToBooking);
+  if (moodClearBtn) {
+    moodClearBtn.addEventListener("click", function () {
+      if (!moodIds.length) return;
+      moodIds = [];
+      saveMoodboard();
+      renderMoodboardModal();
+      playSfx("click");
+      toast("мудборд очищен");
+    });
+  }
+
+  /* ---------- 2. Книга секретов (0/7) + награда VAMPIRIC PACK ---------- */
+  var SECRETS_KEY = "purrmeow-secrets";
+  var SECRETS_DEF = [
+    { id: "healed", title: "Поймай заживчик", hint: "сдвинь шторку #zazhivchik до зажившего края" },
+    { id: "neko", title: "Свободу котику", hint: "двойной клик по пиксельному котику внизу" },
+    { id: "sticker", title: "Мастер наклеек", hint: "переклей любой стикер на странице в новое место" },
+    { id: "kalka", title: "Примерочная", hint: "поставь штамп в #kalka или загрузи своё фото" },
+    { id: "roulette", title: "Испытай судьбу", hint: "покрути тату-рулетку в разделе записи" },
+    { id: "moodboard", title: "Собери вайб", hint: "отметь работу в мудборде ♡ или прыгни по тегу в лайтбоксе" },
+    { id: "club", title: "Тайный пропуск", hint: "набери purr на клавиатуре или кликни ×3 по бейджу в подвале" }
+  ];
+
+  var foundSecrets = {};
+  try {
+    var rawSec = JSON.parse(localStorage.getItem(SECRETS_KEY) || "{}");
+    if (rawSec && typeof rawSec === "object") foundSecrets = rawSec;
+  } catch (e) { foundSecrets = {}; }
+
+  var secretsBtn = document.getElementById("secrets-btn");
+  var secretsWin = document.getElementById("secrets-win");
+  var secretsClose = document.getElementById("secrets-close");
+  var secretsListEl = document.getElementById("secrets-list");
+  var secretsFillEl = document.getElementById("secrets-fill");
+  var secretsCountEl = document.getElementById("secrets-count");
+  var secretsLeadEl = document.getElementById("secrets-lead");
+  var secretsRewardEl = document.getElementById("secrets-reward");
+  var secretsApplySkinBtn = document.getElementById("secrets-apply-skin");
+  var secretsPlayTrackBtn = document.getElementById("secrets-play-track");
+  var skinVampBtn = document.getElementById("skin-vamp-btn");
+  var stampSecretBtn = document.getElementById("stamp-secret");
+  var ticketVampBtn = document.getElementById("ticket-theme-vamp");
+
+  bindDialogBackdropClose(secretsWin);
+
+  function secretCount() {
+    var c = 0;
+    SECRETS_DEF.forEach(function (s) { if (foundSecrets[s.id]) c++; });
+    return c;
+  }
+
+  function applySecretsRewards() {
+    var n = secretCount();
+    var unlocked = n >= 5;
+    if (secretsBtn) {
+      secretsBtn.textContent = (unlocked ? "☾ " : "★ ") + n + "/" + SECRETS_DEF.length;
+      secretsBtn.classList.toggle("is-unlocked", unlocked);
+    }
+    if (unlocked) {
+      unlockSecretTrack();
+      if (skinVampBtn) skinVampBtn.hidden = false;
+      if (stampSecretBtn) stampSecretBtn.hidden = false;
+      if (ticketVampBtn) ticketVampBtn.hidden = false;
+    }
+  }
+
+  function renderSecretsModal() {
+    var n = secretCount();
+    var unlocked = n >= 5;
+    if (secretsFillEl) secretsFillEl.style.width = Math.round((n / SECRETS_DEF.length) * 100) + "%";
+    if (secretsCountEl) secretsCountEl.textContent = n + " / " + SECRETS_DEF.length;
+    if (secretsLeadEl) {
+      if (n === SECRETS_DEF.length) {
+        secretsLeadEl.textContent = "ПОЛНАЯ КОЛЛЕКЦИЯ 7/7! Ты знаешь purrmeow tattoos лучше всех ♡";
+      } else if (unlocked) {
+        secretsLeadEl.textContent = "Награда открыта! Скин «вампирик», 4-й трек и штамп клыков уже ждут тебя ниже (осталось дособирать " + (SECRETS_DEF.length - n) + ").";
+      } else {
+        secretsLeadEl.textContent = "Найди 5 из 7 секретов сайта — откроешь секретный скин «вампирик», 4-й чиптюн-трек и штамп клыков в примерочной!";
+      }
+    }
+    if (secretsRewardEl) secretsRewardEl.hidden = !unlocked;
+
+    if (secretsListEl) {
+      secretsListEl.textContent = "";
+      SECRETS_DEF.forEach(function (s) {
+        var done = Boolean(foundSecrets[s.id]);
+        var li = document.createElement("li");
+        li.className = "secret-row" + (done ? " is-done" : "");
+        var chk = document.createElement("span");
+        chk.className = "secret-row__chk";
+        chk.textContent = done ? "✓" : "?";
+        var box = document.createElement("div");
+        var t = document.createElement("span");
+        t.className = "secret-row__title";
+        t.textContent = s.title;
+        var h = document.createElement("span");
+        h.className = "secret-row__hint";
+        h.textContent = s.hint;
+        box.appendChild(t);
+        box.appendChild(h);
+        li.appendChild(chk);
+        li.appendChild(box);
+        secretsListEl.appendChild(li);
+      });
+    }
+  }
+
+  onSecretHit = function (id) {
+    if (!id || foundSecrets[id]) return;
+    var before = secretCount();
+    foundSecrets[id] = true;
+    try { localStorage.setItem(SECRETS_KEY, JSON.stringify(foundSecrets)); } catch (e) {}
+    applySecretsRewards();
+    var after = secretCount();
+    if (secretsWin && secretsWin.open) renderSecretsModal();
+    if (before < 5 && after >= 5) {
+      sparkleBurst();
+      playSfx("win");
+      toast("★ 5/7 СЕКРЕТОВ! Открыт скин «вампирик», 4-й трек и штамп клыков ☾");
+    } else if (after === SECRETS_DEF.length) {
+      sparkleBurst();
+      playSfx("win");
+      toast("★ 7/7 ВСЕ СЕКРЕТЫ НАЙДЕНЫ! Ты легенда purrmeow ♡");
+    }
+  };
+
+  applySecretsRewards();
+
+  if (secretsBtn && secretsWin) {
+    secretsBtn.addEventListener("click", function () {
+      renderSecretsModal();
+      playSfx("open");
+      if (typeof secretsWin.showModal === "function") {
+        secretsWin.showModal();
+        document.body.classList.add("no-scroll");
+      }
+    });
+  }
+  if (secretsClose && secretsWin) secretsClose.addEventListener("click", function () { playSfx("click"); secretsWin.close(); });
+  if (secretsApplySkinBtn) {
+    secretsApplySkinBtn.addEventListener("click", function () {
+      applySkin("vamp", true);
+      if (secretsWin && secretsWin.open) secretsWin.close();
+    });
+  }
+  if (secretsPlayTrackBtn) {
+    secretsPlayTrackBtn.addEventListener("click", function () {
+      unlockSecretTrack();
+      trackIndex = TRACKS.length - 1;
+      stepIndex = 0;
+      startSynth();
+      if (secretsWin && secretsWin.open) secretsWin.close();
+    });
+  }
+
+  /* ---------- 3. Интерактивная карта тела (#zona) ---------- */
+  var ZONE_INFO = {
+    "рука": {
+      title: "РУКА (ПРЕДПЛЕЧЬЕ / ЗАПЯСТЬЕ)",
+      pain: "★ ★ ☆ ☆ ☆ · 2/5",
+      feel: "Как царапка котика — одна из самых комфортных зон, идеально для первой татуировки и тонких линий.",
+      time: "1–3 часа (зависит от детализации)",
+      wear: "футболка или рубашка с закатываемым рукавом"
+    },
+    "плечо": {
+      title: "ПЛЕЧО",
+      pain: "★ ★ ☆ ☆ ☆ · 2/5",
+      feel: "Спокойная зона с хорошей кожей — ощущения ровные, контур заживает быстро и чётко.",
+      time: "1.5–3 часа",
+      wear: "майка или свободная футболка, которую легко сдвинуть с плеча"
+    },
+    "грудь": {
+      title: "ГРУДЬ И КЛЮЧИЦЫ",
+      pain: "★ ★ ★ ★ ☆ · 4/5",
+      feel: "Ближе к ключицам и центру ощутимо пощипывает, но симметричные орнаменты и крылья тут выглядят вау.",
+      time: "2–4 часа",
+      wear: "свободная рубашка на пуговицах или топ без тугих лямок"
+    },
+    "живот": {
+      title: "ЖИВОТ И РЁБРА",
+      pain: "★ ★ ★ ★ ☆ · 4/5",
+      feel: "Чувствительная зона: придётся спокойно подышать, зато посадка эскизов с крыльями и звёздами — пушка.",
+      time: "2–4 часа",
+      wear: "мягкие штаны с низкой посадкой и свободный верх"
+    },
+    "спина": {
+      title: "СПИНА",
+      pain: "★ ★ ★ ☆ ☆ · 3/5",
+      feel: "По лопаткам спокойно, ближе к позвоночнику чувствуется вибрация — идеальный холст для крупных композиций.",
+      time: "2.5–5 часов",
+      wear: "толстовка на молнии или рубашка (можно надеть задом наперёд)"
+    },
+    "нога": {
+      title: "НОГА (БЕДРО / ГОЛЕНЬ / КОЛЕНО)",
+      pain: "★ ★ ★ ☆ ☆ · 3/5",
+      feel: "Бедро и икра переносятся очень легко, у коленки и косточки голени поострее — здесь больше всего наших работ!",
+      time: "1.5–4 часа",
+      wear: "шорты или широкие штаны, которые легко поднять выше колена"
+    },
+    "шея": {
+      title: "ШЕЯ",
+      pain: "★ ★ ★ ★ ☆ · 4/5",
+      feel: "Тонкая кожа и ощутимая вибрация, зато звёзды и тонкая готика на шее притягивают взгляды с первого метра.",
+      time: "1–2.5 часа",
+      wear: "футболка с открытым воротом и резинка для длинных волос"
+    }
+  };
+
+  var bmapBtns = Array.prototype.slice.call(document.querySelectorAll("[data-bzone]"));
+  var bmapZoneName = document.getElementById("bmap-zone-name");
+  var bmapPain = document.getElementById("bmap-pain");
+  var bmapFeel = document.getElementById("bmap-feel");
+  var bmapTime = document.getElementById("bmap-time");
+  var bmapWear = document.getElementById("bmap-wear");
+  var bmapThumbs = document.getElementById("bmap-thumbs");
+  var bmapWorksHead = document.getElementById("bmap-works-head");
+  var bmapBookBtn = document.getElementById("bmap-book");
+  var activeBodyZone = "рука";
+
+  function selectBodyZone(zone, announce) {
+    var info = ZONE_INFO[zone];
+    if (!info) return;
+    activeBodyZone = zone;
+    bmapBtns.forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-bzone") === zone);
+    });
+    if (bmapZoneName) bmapZoneName.textContent = info.title;
+    if (bmapPain) bmapPain.textContent = info.pain;
+    if (bmapFeel) bmapFeel.textContent = info.feel;
+    if (bmapTime) bmapTime.textContent = info.time;
+    if (bmapWear) bmapWear.textContent = info.wear;
+
+    if (bmapThumbs) {
+      bmapThumbs.textContent = "";
+      var matched = allFigures.filter(function (f) {
+        return f.getAttribute("data-zone") === zone && f.getAttribute("data-kind") !== "process";
+      });
+      if (bmapWorksHead) {
+        bmapWorksHead.textContent = matched.length
+          ? ("кадры из архива на этой зоне (" + matched.length + ", клик — лупа):")
+          : "пока нет фото на этой зоне — смотри свободные листы:";
+      }
+      var listToRender = matched.length ? matched.slice(0, 6) : sheetFigures.slice(0, 4);
+      listToRender.forEach(function (fig) {
+        var d = figureData(fig);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bmap__thumb";
+        var im = document.createElement("img");
+        im.src = d.src;
+        im.alt = d.alt;
+        im.loading = "lazy";
+        var sp = document.createElement("span");
+        sp.textContent = "#" + d.post + " " + d.caption;
+        btn.appendChild(im);
+        btn.appendChild(sp);
+        btn.addEventListener("click", function () { openLightbox(fig, listToRender); });
+        bmapThumbs.appendChild(btn);
+      });
+    }
+    if (announce) playSfx("click");
+  }
+
+  if (bmapBtns.length) {
+    selectBodyZone("рука", false);
+    bmapBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectBodyZone(btn.getAttribute("data-bzone"), true);
+      });
+    });
+  }
+  if (bmapBookBtn) {
+    bmapBookBtn.addEventListener("click", function () {
+      bState.place = activeBodyZone;
+      selectBuilderPill("place", activeBodyZone);
+      jumpToBuilderWith("зона с карты тела: " + activeBodyZone, null, "зона «" + activeBodyZone + "» подставлена в запись ★");
+    });
+  }
+
+  /* ---------- 4. Живые часы Саратова (UTC+4) + ночная смена + визиты ---------- */
+  var saratovClockEl = document.getElementById("saratov-clock");
+  var tickerA = document.getElementById("ticker-a");
+  var tickerB = document.getElementById("ticker-b");
+  var isSaratovNight = false;
+
+  function getSaratovParts() {
+    var now = new Date();
+    try {
+      var fmt = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Europe/Saratov",
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour12: false
+      });
+      var parts = {};
+      fmt.formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+      return {
+        hour: Number(parts.hour),
+        hhmm: parts.hour + ":" + parts.minute,
+        dateStr: parts.day + "." + parts.month + "." + parts.year
+      };
+    } catch (e) {
+      var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      var sDate = new Date(utcMs + 4 * 3600000);
+      var pad2 = function (n) { return String(n).padStart(2, "0"); };
+      return {
+        hour: sDate.getHours(),
+        hhmm: pad2(sDate.getHours()) + ":" + pad2(sDate.getMinutes()),
+        dateStr: pad2(sDate.getDate()) + "." + pad2(sDate.getMonth() + 1) + "." + sDate.getFullYear()
+      };
+    }
+  }
+
+  function updateSaratovClock() {
+    var p = getSaratovParts();
+    var night = p.hour >= 22 || p.hour < 7;
+    if (saratovClockEl) {
+      saratovClockEl.textContent = "Саратов " + p.hhmm + (night ? " ☾" : " ☀");
+      saratovClockEl.classList.toggle("is-night", night);
+    }
+    if (night && !isSaratovNight) {
+      isSaratovNight = true;
+      var nightBanner = "★ НОЧНАЯ СМЕНА В САРАТОВЕ ☾ РИСУЮ ЭСКИЗЫ ПОД ЛУНОЙ ★ ЗАПИСЬ @SAPPYVAMP ★ PURRMEOW TATTOOS ★ ";
+      if (tickerA) tickerA.textContent = nightBanner + nightBanner;
+      if (tickerB) tickerB.textContent = nightBanner + nightBanner;
+    }
+  }
+  updateSaratovClock();
+  setInterval(updateSaratovClock, 30000);
+
+  /* память повторных визитов и приветствие котика */
+  var VISIT_KEY = "purrmeow-visits";
+  var visitGreeting = "";
+  try {
+    var vData = JSON.parse(localStorage.getItem(VISIT_KEY) || "null") || { count: 0, last: "" };
+    var todayKey = getSaratovParts().dateStr;
+    var sessionSeen = sessionStorage.getItem("purrmeow-session") === "1";
+    if (!sessionSeen) {
+      vData.count = (Number(vData.count) || 0) + 1;
+      var returning = vData.count >= 2;
+      vData.last = todayKey;
+      localStorage.setItem(VISIT_KEY, JSON.stringify(vData));
+      sessionStorage.setItem("purrmeow-session", "1");
+      if (returning) {
+        visitGreeting = "о, снова ты! визит #" + vData.count + " · привет ♡";
+      } else if (isSaratovNight && !document.documentElement.getAttribute("data-skin")) {
+        visitGreeting = "в Саратове ночь ☾ попробуй скин «ночь»!";
+      }
+    }
+  } catch (e) {}
+
+  if (visitGreeting && nekoBtn) {
+    var greeted = false;
+    var tryGreet = function () {
+      if (greeted || !barWrap || !barWrap.classList.contains("is-shown")) return;
+      greeted = true;
+      window.removeEventListener("scroll", tryGreet);
+      setTimeout(function () {
+        if (nekoBubble) {
+          var rect = nekoBtn.getBoundingClientRect();
+          nekoBubble.classList.remove("neko__bubble--left", "neko__bubble--right", "neko__bubble--below");
+          if (rect.left < 140) nekoBubble.classList.add("neko__bubble--left");
+          nekoBubble.textContent = visitGreeting;
+          nekoBubble.hidden = false;
+          setTimeout(function () { nekoBubble.hidden = true; }, 4200);
+        }
+      }, 650);
+    };
+    window.addEventListener("scroll", tryGreet, { passive: true });
+  }
+
+  /* ---------- 5. Генератор вертикального билета-пророчества 9:16 (PNG) ---------- */
+  var ticketBtn = document.getElementById("roulette-ticket");
+  var ticketWin = document.getElementById("ticket-win");
+  var ticketClose = document.getElementById("ticket-close");
+  var ticketCanvas = document.getElementById("ticket-canvas");
+  var ticketCtx = ticketCanvas ? ticketCanvas.getContext("2d") : null;
+  var ticketDlBtn = document.getElementById("ticket-download");
+  var ticketShareBtn = document.getElementById("ticket-share");
+  var ticketRerollBtn = document.getElementById("ticket-reroll");
+  var ticketBookBtn = document.getElementById("ticket-book");
+  var ticketThemeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ticket-theme]"));
+
+  bindDialogBackdropClose(ticketWin);
+
+  var MOTIF_IMAGES = {
+    "зубки": "images/tattoos/teeth-fresh.webp",
+    "терновое сердце": "images/tattoos/thorn-heart.webp",
+    "кибер-котик": "images/tattoos/cyber-cat.webp",
+    "мотылёк и цветы": "images/tattoos/moth-roses.webp",
+    "ножницы с бантом": "images/tattoos/scissors.webp",
+    "звёзды и котик": "images/tattoos/stars-cat.webp",
+    "зайка": "images/tattoos/bunny.webp",
+    "страшилка": "images/tattoos/horror.webp",
+    "бабочка": "images/tattoos/butterfly.webp",
+    "колючая ветка": "images/tattoos/thorn-branch.webp",
+    "солнце и луна": "images/tattoos/sun-moon.webp",
+    "кинжал в шипах": "images/sketches/sketch-pink.webp",
+    "череп с крыльями": "images/sketches/sketch-pink.webp",
+    "паутинка и звёзды": "images/sketches/sketch-stars.webp",
+    "лотос с сердечком": "images/tattoos/lotus.webp"
+  };
+
+  var TICKET_PALETTES = {
+    green: { bg: "#189a18", shade: "#0b5d0b", card: "#ffffff", ink: "#000000", hi: "#fff54f", hiInk: "#000000", acc: "#ff8fc8", accInk: "#000000", title: "#000000" },
+    night: { bg: "#0c0c10", shade: "#c9126b", card: "#15151d", ink: "#f4f4f4", hi: "#fff54f", hiInk: "#000000", acc: "#ff8fc8", accInk: "#000000", title: "#ff8fc8" },
+    zine:  { bg: "#f1eee5", shade: "#000000", card: "#ffffff", ink: "#000000", hi: "#fff54f", hiInk: "#000000", acc: "#ff8fc8", accInk: "#000000", title: "#000000" },
+    vamp:  { bg: "#0b0508", shade: "#8f0024", card: "#16090e", ink: "#fff7f4", hi: "#ff1e4d", hiInk: "#ffffff", acc: "#ff9eb5", accInk: "#000000", title: "#ff1e4d" }
+  };
+
+  var ticketTheme = "green";
+  var ticketImgCache = {};
+
+  function currentTicketData() {
+    if (lastRoll) return lastRoll;
+    var m = (reelMotifEl && reelMotifEl.textContent) || "кибер-котик";
+    var pLabel = (reelPlaceEl && reelPlaceEl.textContent) || "предплечье";
+    var sLabel = (reelSizeEl && reelSizeEl.textContent) || "8–15 см";
+    var foundP = R_PLACES.find(function (x) { return x.label === pLabel; }) || { label: pLabel, pill: "рука" };
+    var foundS = R_SIZES.find(function (x) { return x.label === sLabel; }) || { label: sLabel, full: "средний (8–15 см)" };
+    return { motif: m, place: foundP, size: foundS };
+  }
+
+  function loadTicketImage(src, cb) {
+    if (ticketImgCache[src] && ticketImgCache[src].complete) { cb(ticketImgCache[src]); return; }
+    var im = new Image();
+    im.decoding = "async";
+    im.onload = function () { ticketImgCache[src] = im; cb(im); };
+    im.onerror = function () { cb(null); };
+    im.src = src;
+  }
+
+  function drawTicketSpark(ctx, x, y, r, color) {
+    var ir = r * 0.2;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + ir, y - ir);
+    ctx.lineTo(x + r, y); ctx.lineTo(x + ir, y + ir);
+    ctx.lineTo(x, y + r); ctx.lineTo(x - ir, y + ir);
+    ctx.lineTo(x - r, y); ctx.lineTo(x - ir, y - ir);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawProphecyTicket() {
+    if (!ticketCanvas || !ticketCtx) return;
+    var data = currentTicketData();
+    var pal = TICKET_PALETTES[ticketTheme] || TICKET_PALETTES.green;
+    var imgSrc = MOTIF_IMAGES[data.motif] || "images/tattoos/teeth-fresh.webp";
+
+    var render = function (photo) {
+      var ctx = ticketCtx;
+      var W = ticketCanvas.width;
+      var H = ticketCanvas.height;
+
+      // 1. Background + sparkles
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+      for (var sy = 90; sy < H - 80; sy += 260) {
+        for (var sx = 70; sx < W - 40; sx += 280) {
+          drawTicketSpark(ctx, sx, sy, 18, "rgba(255,255,255,0.28)");
+          drawTicketSpark(ctx, sx + 120, sy + 110, 14, pal.acc);
+        }
+      }
+
+      // 2. Top black ticker strip
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, 68);
+      ctx.fillStyle = pal.acc;
+      ctx.fillRect(0, 68, W, 6);
+      ctx.fillStyle = pal.hi;
+      ctx.font = '700 24px "PurrPixel", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("★ PURRMEOW TATTOOS · САРАТОВ · ПРОРОЧЕСТВО ★", W / 2, 44);
+
+      // 3. Main ticket sheet with hard offset shadow & notch cutouts
+      var tx = 72, ty = 126, tw = W - 144, th = H - 252;
+      ctx.fillStyle = pal.shade;
+      ctx.fillRect(tx + 18, ty + 18, tw, th);
+      ctx.fillStyle = pal.card;
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#000000";
+      ctx.strokeRect(tx, ty, tw, th);
+
+      // Top checkerboard band inside ticket
+      var chkSize = 18;
+      for (var cx = tx + 4; cx < tx + tw - 4; cx += chkSize) {
+        var idx = Math.floor((cx - tx) / chkSize);
+        ctx.fillStyle = idx % 2 === 0 ? "#000000" : pal.hi;
+        ctx.fillRect(cx, ty + 4, Math.min(chkSize, tx + tw - 4 - cx), chkSize);
+        ctx.fillStyle = idx % 2 === 0 ? pal.hi : "#000000";
+        ctx.fillRect(cx, ty + 4 + chkSize, Math.min(chkSize, tx + tw - 4 - cx), chkSize);
+      }
+
+      // Kicker pill
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(tx + 54, ty + 68, tw - 108, 62);
+      ctx.strokeStyle = pal.acc;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(tx + 54, ty + 68, tw - 108, 62);
+      ctx.fillStyle = pal.acc;
+      ctx.font = '700 24px "PurrPixel", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("★ ОФИЦИАЛЬНОЕ ПРОРОЧЕСТВО PURRMEOW ★", W / 2, ty + 108);
+
+      // 4. Framed real photo in center
+      var pw = 510, ph = 780;
+      var px = Math.round((W - pw) / 2);
+      var py = ty + 174;
+      ctx.save();
+      ctx.translate(W / 2, py + ph / 2);
+      ctx.rotate(-0.025);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(-pw / 2 - 14 + 14, -ph / 2 - 14 + 14, pw + 28, ph + 56);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-pw / 2 - 14, -ph / 2 - 14, pw + 28, ph + 56);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#000000";
+      ctx.strokeRect(-pw / 2 - 14, -ph / 2 - 14, pw + 28, ph + 56);
+      if (photo && photo.naturalWidth) {
+        var tr = pw / ph;
+        var sr = photo.naturalWidth / photo.naturalHeight;
+        var sx0 = 0, sy0 = 0, sw0 = photo.naturalWidth, sh0 = photo.naturalHeight;
+        if (sr > tr) { sw0 = sh0 * tr; sx0 = (photo.naturalWidth - sw0) / 2; }
+        else { sh0 = sw0 / tr; sy0 = (photo.naturalHeight - sh0) / 2; }
+        ctx.drawImage(photo, sx0, sy0, sw0, sh0, -pw / 2, -ph / 2, pw, ph);
+      }
+      ctx.fillStyle = "#000000";
+      ctx.font = '700 22px "PurrPixel", monospace';
+      ctx.textAlign = "left";
+      ctx.fillText("№0" + (10 + (data.motif.length * 7) % 85) + " · " + data.motif, -pw / 2 + 4, ph / 2 + 28);
+      // Pink tape on top of polaroid
+      ctx.fillStyle = pal.acc;
+      ctx.fillRect(-90, -ph / 2 - 34, 180, 38);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-90, -ph / 2 - 34, 180, 38);
+      ctx.restore();
+
+      // 5. Big Prophecy Title
+      var infoY = py + ph + 112;
+      ctx.fillStyle = pal.ink;
+      ctx.font = '700 26px "PurrPixel", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("ТЕБЕ ВЫПАЛО НАБИТЬ:", W / 2, infoY);
+
+      ctx.fillStyle = pal.title;
+      var motifUpper = data.motif.toUpperCase();
+      var titleSize = motifUpper.length > 14 ? 76 : 92;
+      ctx.font = '400 ' + titleSize + 'px "PurrThorn", Impact, sans-serif';
+      ctx.fillText(motifUpper, W / 2, infoY + 94);
+
+      // 6. Spec pills (Zone + Size)
+      var boxY = infoY + 170;
+      var boxW = (tw - 140) / 2;
+      var boxes = [
+        { k: "ЗОНА", v: data.place.label.toUpperCase(), bg: pal.hi, fg: pal.hiInk },
+        { k: "РАЗМЕР", v: data.size.label.toUpperCase(), bg: pal.acc, fg: pal.accInk }
+      ];
+      boxes.forEach(function (b, i) {
+        var bx = tx + 54 + i * (boxW + 32);
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(bx + 8, boxY + 8, boxW, 118);
+        ctx.fillStyle = b.bg;
+        ctx.fillRect(bx, boxY, boxW, 118);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#000000";
+        ctx.strokeRect(bx, boxY, boxW, 118);
+        ctx.fillStyle = b.fg;
+        ctx.font = '700 22px "PurrPixel", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText(b.k, bx + boxW / 2, boxY + 42);
+        ctx.font = '400 44px "PurrThorn", Impact, sans-serif';
+        ctx.fillText(b.v, bx + boxW / 2, boxY + 96);
+      });
+
+      // 7. Perforated tear line + semicircular ticket punchouts
+      var tearY = ty + th - 260;
+      ctx.save();
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 5;
+      ctx.setLineDash([16, 14]);
+      ctx.beginPath();
+      ctx.moveTo(tx + 36, tearY);
+      ctx.lineTo(tx + tw - 36, tearY);
+      ctx.stroke();
+      ctx.restore();
+
+      [tx, tx + tw].forEach(function (nx) {
+        ctx.fillStyle = pal.bg;
+        ctx.beginPath();
+        ctx.arc(nx, tearY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#000000";
+        ctx.stroke();
+      });
+
+      // 8. Stub bottom: Saratov date + club code + pixel barcode
+      var sParts = getSaratovParts();
+      var codeLabel = foundSecrets.club ? ("ПРОПУСК " + getClubCode()) : "ЗАПИСЬ @SAPPYVAMP";
+      ctx.fillStyle = pal.ink;
+      ctx.font = '700 24px "PurrPixel", monospace';
+      ctx.textAlign = "left";
+      ctx.fillText("САРАТОВ · " + sParts.dateStr, tx + 54, tearY + 62);
+      ctx.textAlign = "right";
+      ctx.fillText(codeLabel, tx + tw - 54, tearY + 62);
+
+      // Pixel barcode
+      var bcX = tx + 54, bcY = tearY + 92, bcW = tw - 108, bcH = 88;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(bcX, bcY, bcW, bcH);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#000000";
+      ctx.strokeRect(bcX, bcY, bcW, bcH);
+      var seedStr = data.motif + data.place.label + sParts.dateStr;
+      var curX = bcX + 18;
+      var ci = 0;
+      ctx.fillStyle = "#000000";
+      while (curX < bcX + bcW - 22) {
+        var code = seedStr.charCodeAt(ci % seedStr.length) + ci * 13;
+        var barW = 4 + (code % 4) * 3;
+        var gapW = 4 + ((code >> 2) % 3) * 3;
+        if (curX + barW < bcX + bcW - 18) ctx.fillRect(curX, bcY + 12, barW, bcH - 24);
+        curX += barW + gapW;
+        ci++;
+      }
+
+      // 9. Bottom footer URL
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, H - 84, W, 84);
+      ctx.fillStyle = pal.hi;
+      ctx.fillRect(0, H - 90, W, 6);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '400 42px "PurrThorn", Impact, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("PURRPURRMEW.SPACE  ·  @PURRPURRMEW", W / 2, H - 26);
+    };
+
+    var drawWhenReady = function () { loadTicketImage(imgSrc, render); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWhenReady);
+    else drawWhenReady();
+  }
+
+  function syncTicketThemeButtons() {
+    ticketThemeBtns.forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-ticket-theme") === ticketTheme);
+    });
+  }
+
+  if (ticketBtn && ticketWin) {
+    ticketBtn.addEventListener("click", function () {
+      var curSkin = document.documentElement.getAttribute("data-skin") || "green";
+      ticketTheme = TICKET_PALETTES[curSkin] ? curSkin : "green";
+      syncTicketThemeButtons();
+      drawProphecyTicket();
+      if (ticketShareBtn) {
+        ticketShareBtn.hidden = !(navigator.share && navigator.canShare);
+      }
+      playSfx("open");
+      if (typeof ticketWin.showModal === "function") {
+        ticketWin.showModal();
+        document.body.classList.add("no-scroll");
+      }
+    });
+  }
+  if (ticketClose && ticketWin) ticketClose.addEventListener("click", function () { playSfx("click"); ticketWin.close(); });
+
+  ticketThemeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      ticketTheme = b.getAttribute("data-ticket-theme") || "green";
+      syncTicketThemeButtons();
+      drawProphecyTicket();
+      playSfx("click");
+    });
+  });
+
+  if (ticketRerollBtn) {
+    ticketRerollBtn.addEventListener("click", function () {
+      var m = pickRand(R_MOTIFS);
+      var p = pickRand(R_PLACES);
+      var s = pickRand(R_SIZES);
+      lastRoll = { motif: m, place: p, size: s };
+      if (reelMotifEl) reelMotifEl.textContent = m;
+      if (reelPlaceEl) reelPlaceEl.textContent = p.label;
+      if (reelSizeEl) reelSizeEl.textContent = s.label;
+      if (rouletteNoteEl) rouletteNoteEl.textContent = "выпало: " + m + " · " + p.label + " · " + s.label + " ★";
+      if (rouletteApplyBtn) rouletteApplyBtn.hidden = false;
+      drawProphecyTicket();
+      playSfx("win");
+      hitSecret("roulette");
+    });
+  }
+
+  if (ticketDlBtn && ticketCanvas) {
+    ticketDlBtn.addEventListener("click", function () {
+      try {
+        var url = ticketCanvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "purrmeow-bilet-9x16.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        playSfx("win");
+        toast("билет 9:16 сохранён в purrmeow-bilet-9x16.png ★");
+      } catch (err) {
+        toast("экспорт доступен при запуске через сервер (npm run dev / сайт)");
+      }
+    });
+  }
+
+  if (ticketShareBtn && ticketCanvas) {
+    ticketShareBtn.addEventListener("click", function () {
+      if (!ticketCanvas.toBlob || !navigator.share) return;
+      ticketCanvas.toBlob(function (blob) {
+        if (!blob) return;
+        var file = new File([blob], "purrmeow-bilet.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: "Пророчество purrmeow tattoos",
+            text: "Смотри, какая тату мне выпала на purrpurrmew.space ★"
+          }).catch(function () {});
+        } else {
+          if (ticketDlBtn) ticketDlBtn.click();
+        }
+      }, "image/png");
+    });
+  }
+
+  if (ticketBookBtn) {
+    ticketBookBtn.addEventListener("click", function () {
+      var data = currentTicketData();
+      if (ticketWin && ticketWin.open) ticketWin.close();
+      bState.place = data.place.label;
+      bState.size = data.size.full;
+      selectBuilderPill("place", data.place.pill);
+      selectBuilderPill("size", data.size.full);
+      jumpToBuilderWith("билет-пророчество: " + data.motif, "придумаем вместе", "билет перенесён в сообщение для @sappyvamp ★");
     });
   }
 })();

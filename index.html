@@ -34,7 +34,7 @@
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 
 <script>
-(function(){try{var s=localStorage.getItem("purrmeow-skin");if(s==="night"||s==="zine"||s==="bit1"){document.documentElement.setAttribute("data-skin",s);}if(localStorage.getItem("purrmeow-crt")==="1"){document.documentElement.setAttribute("data-crt","1");}}catch(e){}})();
+(function(){try{var s=localStorage.getItem("purrmeow-skin");if(s==="night"||s==="zine"||s==="bit1"||s==="vamp"){document.documentElement.setAttribute("data-skin",s);}if(localStorage.getItem("purrmeow-crt")==="1"){document.documentElement.setAttribute("data-crt","1");}}catch(e){}})();
 </script>
 
 <script type="application/ld+json">
@@ -77,6 +77,8 @@
     <span class="lightbox__win-title" id="lightbox-title">★ просмотр кадра</span>
     <span class="lightbox__count" id="lightbox-count">1 / 26</span>
     <div class="lightbox__tools">
+      <button class="lightbox__fav" type="button" id="lightbox-fav" aria-pressed="false" title="добавить в личный мудборд (клавиша F)">♡ в мудборд</button>
+      <button class="lightbox__rand" type="button" id="lightbox-random" title="телепорт к случайному кадру (клавиша R)">✦ телепорт</button>
       <button class="lightbox__zoom" type="button" id="lightbox-zoom" aria-pressed="false" title="увеличить детали (клавиша Z)">лупа 1:1</button>
       <button class="lightbox__close" type="button" id="lightbox-close" aria-label="закрыть кадр">×</button>
     </div>
@@ -91,10 +93,15 @@
   <div class="lightbox__info">
     <p class="lightbox__caption" id="lightbox-caption"></p>
     <p class="lightbox__meta" id="lightbox-meta"></p>
+    <div class="lightbox__tags-row" id="lightbox-tags-row">
+      <span class="lightbox__tags-k">прыгнуть по тегу:</span>
+      <div class="lightbox__tags" id="lightbox-tags"></div>
+      <button class="lightbox__tag-reset" type="button" id="lightbox-tag-reset" hidden>× сбросить ветку</button>
+    </div>
     <div class="lightbox__foot">
       <button class="lightbox__book" type="button" id="lightbox-book">хочу похожее → записаться</button>
       <a class="lightbox__link" id="lightbox-link" href="https://t.me/purrpurrmew" target="_blank" rel="noopener noreferrer">открыть пост в Telegram ↗</a>
-      <span class="lightbox__keys" aria-hidden="true">· ← / → листать · Z лупа · Esc закрыть</span>
+      <span class="lightbox__keys" aria-hidden="true">· ← / → листать · Z лупа · F мудборд · R телепорт · Esc</span>
     </div>
   </div>
 </dialog>
@@ -120,6 +127,72 @@
     <div class="club-win__actions">
       <button class="club-win__btn club-win__btn--primary" type="button" id="club-attach">приложить к записи →</button>
       <button class="club-win__btn" type="button" id="club-crt">переключить ЭЛТ</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="club-win club-win--wide" id="moodboard-win" aria-labelledby="moodboard-title">
+  <div class="club-win__bar">
+    <span class="club-win__title" id="moodboard-title">♡ МОЙ МУДБОРД · ИЗБРАННОЕ</span>
+    <button class="club-win__close" type="button" id="moodboard-close" aria-label="закрыть мудборд">×</button>
+  </div>
+  <div class="club-win__body">
+    <p class="moodboard__intro" id="moodboard-intro">Отмечай сердечком понравившиеся работы и листы в лайтбоксе — все номера постов соберутся в одно сообщение для @sappyvamp.</p>
+    <div class="moodboard__grid" id="moodboard-grid"></div>
+    <div class="club-win__actions">
+      <button class="club-win__btn club-win__btn--primary" type="button" id="moodboard-book">перенести всё в запись →</button>
+      <button class="club-win__btn" type="button" id="moodboard-clear">очистить мудборд</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="club-win club-win--wide" id="secrets-win" aria-labelledby="secrets-title">
+  <div class="club-win__bar">
+    <span class="club-win__title" id="secrets-title">★ КНИГА СЕКРЕТОВ PURRMEOW</span>
+    <button class="club-win__close" type="button" id="secrets-close" aria-label="закрыть книгу секретов">×</button>
+  </div>
+  <div class="club-win__body">
+    <div class="secrets__head">
+      <p class="secrets__lead" id="secrets-lead">Найди 5 из 7 секретов сайта — откроешь секретный скин «вампирик», 4-й чиптюн-трек и штамп клыков в примерочной!</p>
+      <div class="secrets__bar-row">
+        <div class="secrets__meter" aria-hidden="true"><span class="secrets__fill" id="secrets-fill" style="width:0%"></span></div>
+        <span class="secrets__count" id="secrets-count">0 / 7</span>
+      </div>
+    </div>
+    <ul class="secrets__list" id="secrets-list"></ul>
+    <div class="secrets__reward" id="secrets-reward" hidden>
+      <p class="secrets__reward-title">★ НАГРАДА ОТКРЫТА: VAMPIRIC PACK ☾</p>
+      <div class="club-win__actions">
+        <button class="club-win__btn club-win__btn--primary" type="button" id="secrets-apply-skin">включить скин «вампирик»</button>
+        <button class="club-win__btn" type="button" id="secrets-play-track">включить 04. vampiric_club.xm ♪</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="club-win club-win--ticket" id="ticket-win" aria-labelledby="ticket-title">
+  <div class="club-win__bar">
+    <span class="club-win__title" id="ticket-title">★ БИЛЕТ-ПРОРОЧЕСТВО (STORIES 9:16)</span>
+    <button class="club-win__close" type="button" id="ticket-close" aria-label="закрыть билет">×</button>
+  </div>
+  <div class="club-win__body ticket-win__body">
+    <div class="ticket-win__stage">
+      <canvas class="ticket-win__canvas" id="ticket-canvas" width="1080" height="1920" aria-label="вертикальный билет-пророчество для сторис"></canvas>
+    </div>
+    <div class="ticket-win__side">
+      <p class="ticket-win__desc">Готовая карточка <b>1080×1920</b> для Telegram, сторис или пересылки подруге. Можно выбрать палитру билета или перекрутить рулетку:</p>
+      <div class="ticket-win__themes" role="group" aria-label="стиль билета">
+        <button class="st-mini is-active" type="button" data-ticket-theme="green">зелёный</button>
+        <button class="st-mini" type="button" data-ticket-theme="night">ночь</button>
+        <button class="st-mini" type="button" data-ticket-theme="zine">зин</button>
+        <button class="st-mini" type="button" data-ticket-theme="vamp" id="ticket-theme-vamp" hidden>вампирик ☾</button>
+      </div>
+      <div class="ticket-win__btns">
+        <button class="club-win__btn club-win__btn--primary" type="button" id="ticket-download">скачать .png (9:16) ↓</button>
+        <button class="club-win__btn" type="button" id="ticket-share" hidden>поделиться ↗</button>
+        <button class="club-win__btn" type="button" id="ticket-reroll">крутить ещё ↻</button>
+        <button class="club-win__btn" type="button" id="ticket-book">записаться с билетом →</button>
+      </div>
     </div>
   </div>
 </dialog>

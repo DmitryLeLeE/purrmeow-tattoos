@@ -84,6 +84,7 @@ function shotHTML(item, opt = {}) {
     : `<span class="shot__sheetmeta" aria-hidden="true"><b>#${padPost} ${esc(item.caption)}</b><span>${esc(st)} · ${dot(item.date)}</span></span>`;
 
   return `<figure class="${classes.join(" ")}"${place(opt)}` +
+    ` data-id="${esc(item.id)}" data-zone="${esc(item.zone || "")}" data-tags="${esc((item.tags || []).join(","))}"` +
     ` data-caption="${esc(item.caption)}" data-note="${esc(item.note || "")}" data-link="${CHANNEL}/${item.post}"` +
     ` data-post="${item.post}" data-date="${dot(item.date)}"` +
     ` data-kind="${item.kind}" data-status="${item.status || ""}"` +
@@ -91,7 +92,7 @@ function shotHTML(item, opt = {}) {
     `<button class="shot__btn" type="button" data-hint="кадр #${item.post}: ${esc(label)} (${esc(st)})" aria-label="открыть кадр крупно: ${esc(label)}` +
     `${item.note ? ", " + esc(item.note) : ""}, ${esc(st)}, ${dot(item.date)}, пост ${item.post}">` +
     imgTag(item, `(max-width: 760px) ${opt.m || 90}vw, ${size}`, !opt.eager) +
-    `<span class="shot__tag" aria-hidden="true">#${item.post} · ${esc(st)}</span>` +
+    `<span class="fav-mark" aria-hidden="true">♥</span><span class="shot__tag" aria-hidden="true">#${item.post} · ${esc(st)}</span>` +
     metaFoot +
     `</button>` +
     `</figure>`;
@@ -148,6 +149,7 @@ function heroHTML(work, quote) {
     <button class="tab-btn" type="button" data-filter="other" data-hint="рабочий процесс, трафареты и примерки">процесс / примерки <span>${otherCount}</span></button>
   </div>
   <div class="archive-bar__right">
+    <button class="mood-pill" type="button" id="moodboard-btn" data-hint="открыть личный мудборд понравившихся работ">♡ мудборд <span id="moodboard-count">0</span></button>
     <span class="archive-bar__shown" id="shown-count" aria-live="polite">${k.frames} / ${k.frames}</span>
     <div class="view-switch" role="group" aria-label="вид галереи">
       <button class="view-btn is-active" type="button" data-view="collage" data-hint="авторский разбросанный коллаж">коллаж</button>
@@ -279,6 +281,7 @@ function sheetsHTML() {
     const p = SHEET_PLACEMENT[i] || { c: 1, s: 6, r: i + 1, y: 0 };
     const size = Math.round(p.s / 24 * 100);
     return `<figure class="sheet"${place(p)}` +
+      ` data-id="${esc(s.id)}" data-zone="${esc(s.zone || "")}" data-tags="${esc((s.tags || []).join(","))}"` +
       ` data-sheet="1" data-caption="${esc(s.name)}" data-note="${esc(s.format)}"` +
       ` data-link="${CHANNEL}/${s.post}" data-post="${s.post}" data-date="${dot(s.date)}"` +
       ` data-kind="${s.kind}" data-state="${esc(s.format)}">` +
@@ -288,7 +291,7 @@ function sheetsHTML() {
       `<img src="${base}.webp" width="${w}" height="${h}"` +
       ` srcset="${base}-sm.webp 420w, ${base}.webp ${w}w"` +
       ` sizes="(max-width: 760px) 60vw, ${size}vw" alt="${esc(s.alt)}" loading="lazy" decoding="async">` +
-      `<span class="sheet__cap"><em class="sheet__kind">[${esc(s.format)}]</em> ${esc(s.name)} <b>#${s.post} ⊕</b></span>` +
+      `<span class="fav-mark" aria-hidden="true">♥</span><span class="sheet__cap"><em class="sheet__kind">[${esc(s.format)}]</em> ${esc(s.name)} <b>#${s.post} ⊕</b></span>` +
       `</button>` +
       `</figure>`;
   }).join("\n");
@@ -330,6 +333,7 @@ ${chapterHTML("04 //", "КАЛЬКА И ПРИМЕРОЧНАЯ", "прикинь
         <button class="st-btn" type="button" data-stamp="wireheart" data-label="сердце в шипах" data-hint="пиксельный стикер: сердце в шипах">шипы</button>
         <button class="st-btn" type="button" data-stamp="star" data-label="звёзды" data-hint="пиксельная звезда">★</button>
         <button class="st-btn" type="button" data-stamp="spark" data-label="искры" data-hint="четырёхлучевая искра">✦</button>
+        <button class="st-btn st-btn--secret" type="button" id="stamp-secret" data-stamp="fangs" data-label="вампирские клыки" hidden data-hint="секретный штамп из книги секретов ☾">клыки ☾</button>
       </div>
     </div>
 
@@ -398,6 +402,80 @@ function digits(value, width = 4) {
     `</span><span class="sr-only">${value}</span>`;
 }
 
+function bodyMapHTML() {
+  return `<section class="bmap-wrap" id="zona" aria-label="интерактивная карта тела: ощущения и работы по зонам">
+${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — посмотри ощущения, советы и реальные работы")}
+<div class="bmap">
+  <div class="bmap__left">
+    <div class="bmap__picks" role="group" aria-label="выбор зоны тела">
+      <button class="bmap__tab is-active" type="button" data-bzone="рука">рука</button>
+      <button class="bmap__tab" type="button" data-bzone="плечо">плечо</button>
+      <button class="bmap__tab" type="button" data-bzone="грудь">грудь</button>
+      <button class="bmap__tab" type="button" data-bzone="живот">живот</button>
+      <button class="bmap__tab" type="button" data-bzone="спина">спина</button>
+      <button class="bmap__tab" type="button" data-bzone="нога">нога</button>
+      <button class="bmap__tab" type="button" data-bzone="шея">шея</button>
+    </div>
+
+    <div class="bmap__figures">
+      <figure class="bmap__fig">
+        <svg class="bmap__svg" viewBox="0 0 180 340" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="90" cy="34" r="18"/>
+            <path d="M81 51 L81 64 L54 74 L32 146 L26 202 L42 204 L52 150 L62 110 L62 178 L58 262 L62 326 L80 326 L86 244 L90 212 L94 244 L100 326 L118 326 L122 262 L118 178 L118 110 L128 150 L138 204 L154 202 L148 146 L126 74 L99 64 L99 51"/>
+            <path d="M70 84 Q90 92 110 84" stroke-dasharray="3 4" opacity="0.5"/>
+            <path d="M66 154 H114" stroke-dasharray="3 4" opacity="0.45"/>
+          </g>
+        </svg>
+        <figcaption class="bmap__figcap">вид спереди</figcaption>
+        <button class="bmap__pin" type="button" style="left:50%;top:18%" data-bzone="шея" aria-label="зона: шея">шея</button>
+        <button class="bmap__pin" type="button" style="left:28%;top:27%" data-bzone="плечо" aria-label="зона: плечо">плечо</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:31%" data-bzone="грудь" aria-label="зона: грудь">грудь</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:45%" data-bzone="живот" aria-label="зона: живот">живот</button>
+        <button class="bmap__pin is-active" type="button" style="left:19%;top:50%" data-bzone="рука" aria-label="зона: рука">рука</button>
+        <button class="bmap__pin" type="button" style="left:60%;top:72%" data-bzone="нога" aria-label="зона: нога">нога</button>
+      </figure>
+
+      <figure class="bmap__fig">
+        <svg class="bmap__svg" viewBox="0 0 180 340" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="90" cy="34" r="18"/>
+            <path d="M81 51 L81 64 L54 74 L32 146 L26 202 L42 204 L52 150 L62 110 L62 178 L58 262 L62 326 L80 326 L86 244 L90 212 L94 244 L100 326 L118 326 L122 262 L118 178 L118 110 L128 150 L138 204 L154 202 L148 146 L126 74 L99 64 L99 51"/>
+            <path d="M90 66 V168" stroke-dasharray="3 4" opacity="0.5"/>
+            <path d="M72 86 L82 118 M108 86 L98 118" opacity="0.45"/>
+          </g>
+        </svg>
+        <figcaption class="bmap__figcap">вид сзади</figcaption>
+        <button class="bmap__pin" type="button" style="left:50%;top:18%" data-bzone="шея" aria-label="зона: шея (сзади)">шея</button>
+        <button class="bmap__pin" type="button" style="left:72%;top:27%" data-bzone="плечо" aria-label="зона: плечо (сзади)">плечо</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:36%" data-bzone="спина" aria-label="зона: спина">спина</button>
+        <button class="bmap__pin" type="button" style="left:40%;top:74%" data-bzone="нога" aria-label="зона: голень и бедро">нога</button>
+      </figure>
+    </div>
+  </div>
+
+  <div class="bmap__card" id="bmap-card" aria-live="polite">
+    <div class="bmap__card-top">
+      <span class="bmap__zone-tag" id="bmap-zone-name">РУКА (ПРЕДПЛЕЧЬЕ / ЗАПЯСТЬЕ)</span>
+      <span class="bmap__pain" id="bmap-pain">★ ★ ☆ ☆ ☆ · 2/5</span>
+    </div>
+    <p class="bmap__feel" id="bmap-feel">Как царапка котика — одна из самых спокойных зон для первой татуировки.</p>
+    <dl class="bmap__specs">
+      <div><dt>сеанс:</dt><dd id="bmap-time">1–3 часа</dd></div>
+      <div><dt>одежда:</dt><dd id="bmap-wear">футболка или рубашка с закатываемым рукавом</dd></div>
+    </dl>
+    <div class="bmap__works-block">
+      <p class="bmap__works-head" id="bmap-works-head">кадры из архива на этой зоне (клик открывает лупу):</p>
+      <div class="bmap__thumbs" id="bmap-thumbs"></div>
+    </div>
+    <div class="bmap__foot">
+      <button class="bmap__book" type="button" id="bmap-book" data-hint="подставить выбранную зону в сообщение для записи">выбрать зону для записи →</button>
+    </div>
+  </div>
+</div>
+</section>`;
+}
+
 function doorHTML() {
   const k = counts();
   return `<section class="door" id="zapis">
@@ -427,7 +505,10 @@ function doorHTML() {
         </div>
         <div class="roulette__foot">
           <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет мотив из работ и листов</span>
-          <button class="roulette__apply" type="button" id="roulette-apply" hidden data-hint="перенести выпавшую идею в сообщение ниже">в сообщение ↓</button>
+          <div class="roulette__acts">
+            <button class="roulette__ticket" type="button" id="roulette-ticket" data-hint="собрать вертикальный билет-пророчество 9:16 для сторис">билет 9:16 ✦</button>
+            <button class="roulette__apply" type="button" id="roulette-apply" hidden data-hint="перенести выпавшую идею в сообщение ниже">в сообщение ↓</button>
+          </div>
         </div>
       </div>
 
@@ -441,6 +522,7 @@ function doorHTML() {
             <button class="pill" type="button" data-val="плечо">плечо</button>
             <button class="pill" type="button" data-val="спина">спина</button>
             <button class="pill" type="button" data-val="грудь">грудь</button>
+            <button class="pill" type="button" data-val="живот">живот</button>
             <button class="pill" type="button" data-val="шея">шея</button>
           </div>
         </div>
@@ -464,6 +546,7 @@ function doorHTML() {
         <div class="builder__btns">
           <a class="builder__send" id="builder-send" href="${BOOKING}" target="_blank" rel="noopener noreferrer" data-hint="открыть Telegram с готовым текстом">отправить в Telegram ↗</a>
           <button class="builder__copy" type="button" id="builder-copy" data-hint="скопировать текст в буфер">скопировать</button>
+          <button class="builder__mood" type="button" id="builder-mood" hidden data-hint="добавить все номера постов из твоего мудборда">+ мой мудборд (<span id="builder-mood-n">0</span>)</button>
         </div>
       </div>
     </div>
@@ -558,8 +641,8 @@ export function renderHead() {
   const tickerText = "★ PURRMEOW TATTOOS ★ САРАТОВ ★ МРАЧНАЯ НЕЖНЯТИНА ♡ ★ ЗАПИСЬ @SAPPYVAMP ★ КАНАЛ @PURRPURRMEW ★ НОВЫЕ ЭСКИЗЫ И ЗАЖИВЧИКИ ★ ";
   return `<div class="ticker" id="ticker" title="нажмите, чтобы остановить или запустить строку">
   <div class="ticker__track">
-    <span>${tickerText}${tickerText}</span>
-    <span aria-hidden="true">${tickerText}${tickerText}</span>
+    <span id="ticker-a">${tickerText}${tickerText}</span>
+    <span id="ticker-b" aria-hidden="true">${tickerText}${tickerText}</span>
   </div>
 </div>
 <header class="head" id="top">
@@ -588,10 +671,11 @@ export function renderHead() {
         </div>
       </aside>
 
-      <aside class="passport" aria-label="паспорт страницы и выбор скина">
+      <aside class="passport" aria-label="паспорт страницы, время Саратова и выбор скина">
         <p class="passport__row">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>запись: <b>открыта</b></span>
+          <span class="passport__clock" id="saratov-clock" data-hint="точное время в Саратове (UTC+4)">Саратов · --:--</span>
+          <button class="spark-toggle secrets-pill" type="button" id="secrets-btn" data-hint="книга секретов: найди 5 из 7 и открой секретный скин">★ 0/7</button>
           <button class="spark-toggle" type="button" id="crt-toggle" aria-pressed="false" data-hint="вкл/выкл режим старого ЭЛТ-монитора">ЭЛТ</button>
           <button class="spark-toggle is-active" type="button" id="spark-toggle" aria-pressed="true" data-hint="вкл/выкл пиксельный шлейф искр за курсором">✦ искры</button>
         </p>
@@ -601,6 +685,7 @@ export function renderHead() {
           <button class="skin-btn" type="button" data-skin-set="night" data-hint="ночная готика: чёрный + розовый + жёлтый">ночь</button>
           <button class="skin-btn" type="button" data-skin-set="zine" data-hint="ч/б ксерокс-зин с проявлением цвета по наведению">зин</button>
           <button class="skin-btn" type="button" data-skin-set="bit1" data-hint="жёсткий 1-битный панк-зин: чёрный + белый + неон-розовый">1-bit</button>
+          <button class="skin-btn skin-btn--vamp" type="button" data-skin-set="vamp" id="skin-vamp-btn" hidden data-hint="секретный скин из книги секретов: обсидиан + алый">вампирик ☾</button>
         </div>
       </aside>
     </div>
@@ -614,6 +699,7 @@ export function renderHead() {
       <a href="#zazhivchik" data-hint="интерактивное сравнение: свежее ↔ зажившее">[заживчик]</a>
       <a href="#eskizy" data-hint="свободные листы и примерки">[эскизы]</a>
       <a href="#kalka" data-hint="примерочная и штампы на кальке">[примерочная]</a>
+      <a href="#zona" data-hint="карта тела: ощущения и работы по зонам">[зоны]</a>
       <a href="#zapis" data-hint="рулетка идей и запись">[запись]</a>
       <a href="#pamyatka" data-hint="памятка: до и после сеанса">[памятка]</a>
       <a href="#obyavleniya" data-hint="свежие новости и скидки">[объявления]</a>
@@ -631,7 +717,7 @@ export function renderPage() {
     else if (block.type === "single") out.push(singleHTML(block));
     else if (block.type === "quote") out.push(quoteHTML(block));
     else if (block.type === "sheets") out.push(sheetsHTML());
-    else if (block.type === "door") out.push(doorHTML());
+    else if (block.type === "door") { out.push(bodyMapHTML()); out.push(doorHTML()); }
     else if (block.type === "board") out.push(boardHTML());
     else throw new Error(`archive: неизвестный тип блока «${block.type}»`);
   });
@@ -680,7 +766,8 @@ export function renderFoot() {
   <a class="rail__dot" href="#zazhivchik" data-sec="zazhivchik" data-hint="02 · свежее ↔ зажившее">02</a>
   <a class="rail__dot" href="#eskizy" data-sec="eskizy" data-hint="03 · свободные листы">03</a>
   <a class="rail__dot" href="#kalka" data-sec="kalka" data-hint="04 · калька и примерочная">04</a>
-  <a class="rail__dot" href="#zapis" data-sec="zapis" data-hint="05 · рулетка и запись">05</a>
+  <a class="rail__dot" href="#zona" data-sec="zona" data-hint="06 · карта тела">06</a>
+  <a class="rail__dot" href="#zapis" data-sec="zapis" data-hint="запись и рулетка">✎</a>
   <a class="rail__dot" href="#pamyatka" data-sec="pamyatka" data-hint="★ памятка и объявления">★</a>
 </nav>
 

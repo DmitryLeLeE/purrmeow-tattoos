@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v10).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v11).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -2152,6 +2152,487 @@ html[data-skin="bit1"] .hero__promo-dot { color: #fff; }
   .club-win__top { flex-direction: column; align-items: flex-start; }
   .club-win__btn { min-height: 44px; padding: 12px 10px; }
   .neko__bubble { max-width: 72vw; }
+}
+
+/* ==========================================================================
+   v11 дополнения: 5-й секретный скин «вампирик», теги и мудборд лайтбокса,
+   книга секретов (0/7), карта тела (#zona), часы Саратова, билет 9:16
+   ========================================================================== */
+
+/* скин 5 (секретный): «вампирик» — обсидиан + алый + костяной белый */
+html[data-skin="vamp"] {
+  --bg: #0b0508;
+  --shadow: #8f0024;
+  --fg: #f7efe6;
+  --paper: #fff7f4;
+  --hi: #ff1e4d;
+  --hi-ink: #ffffff;
+  --accent: #ff9eb5;
+  --accent-ink: #000000;
+  --accent-deep: #b8002e;
+  --title-color: #fff7f4;
+  --hero-disp: #ff1e4d;
+  --quote-color: #ff9eb5;
+  --quote-alt: #fff7f4;
+  --nav-color: #ff9eb5;
+  --frame-border: #ff1e4d;
+  --checker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='4' height='4' fill='%23000'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23000'/%3E%3Crect x='4' width='4' height='4' fill='%23ff1e4d'/%3E%3Crect y='4' width='4' height='4' fill='%23ff1e4d'/%3E%3C/svg%3E");
+  --checker-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='4' height='4' fill='%23000'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23000'/%3E%3Crect x='4' width='4' height='4' fill='%23ff9eb5'/%3E%3Crect y='4' width='4' height='4' fill='%23ff9eb5'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+html[data-skin="vamp"] body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='292' height='253' viewBox='0 0 292 253'%3E%3Cpath d='M28 10C28 18.4 29.6 20 38 20C29.6 20 28 21.6 28 30C28 21.6 26.4 20 18 20C26.4 20 28 18.4 28 10Z' fill='%23ff1e4d' opacity='0.42'/%3E%3Cpath d='M154 110C154 116.72 155.28 118 162 118C155.28 118 154 119.28 154 126C154 119.28 152.72 118 146 118C152.72 118 154 116.72 154 110Z' fill='%23fff7f4' opacity='0.34'/%3E%3Cpath d='M232 32C232 37.04 232.96 38 238 38C232.96 38 232 38.96 232 44C232 38.96 231.04 38 226 38C231.04 38 232 37.04 232 32Z' fill='%23ff9eb5' opacity='0.38'/%3E%3C/svg%3E");
+  background-size: 292px 253px;
+}
+html[data-skin="vamp"] .cobweb,
+html[data-skin="vamp"] .foot::before,
+html[data-skin="vamp"] .inkcut--eye img,
+html[data-skin="vamp"] .inkcut--heart img { filter: invert(1); }
+html[data-skin="vamp"] .cobweb { opacity: 0.42; }
+html[data-skin="vamp"] .zone--studio {
+  background-color: #16090e;
+  background-image:
+    linear-gradient(rgba(255, 30, 77, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 30, 77, 0.16) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-color: var(--hi);
+  color: #fff7f4;
+}
+html[data-skin="vamp"] .zone--studio::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='12' width='8' height='4' fill='%2316090e'/%3E%3Crect x='0' y='8' width='4' height='4' fill='%2316090e'/%3E%3Crect x='4' y='10' width='4' height='2' fill='%2316090e'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%2316090e'/%3E%3Crect x='6' y='6' width='2' height='2' fill='%2316090e'/%3E%3Crect x='0' y='0' width='2' height='2' fill='%2316090e'/%3E%3C/svg%3E");
+}
+html[data-skin="vamp"] .zone--studio::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='4' fill='%2316090e'/%3E%3Crect x='0' y='4' width='4' height='4' fill='%2316090e'/%3E%3Crect x='4' y='4' width='4' height='2' fill='%2316090e'/%3E%3Crect x='2' y='10' width='2' height='2' fill='%2316090e'/%3E%3Crect x='6' y='8' width='2' height='2' fill='%2316090e'/%3E%3Crect x='0' y='14' width='2' height='2' fill='%2316090e'/%3E%3C/svg%3E");
+}
+html[data-skin="vamp"] .zone--studio .chapter { border-color: var(--hi); color: #fff7f4; }
+html[data-skin="vamp"] .zone--studio .sheet { box-shadow: 5px 5px 0 var(--shadow); }
+
+/* паспорт: часы Саратова + кнопка секретов + 5-й скин */
+.passport__clock {
+  font-weight: 700;
+  color: #000;
+  white-space: nowrap;
+}
+.passport__clock.is-night { color: var(--accent-deep); }
+.secrets-pill {
+  background: var(--hi);
+  color: var(--hi-ink);
+  border-color: #000;
+}
+.secrets-pill:hover { background: var(--accent); color: var(--accent-ink); }
+.secrets-pill.is-unlocked { background: #000; color: var(--hi); }
+#crt-toggle { margin-left: 0; }
+.secrets-pill { margin-left: auto; }
+.skin-btn--vamp {
+  background: #23060f;
+  color: #ff9eb5;
+  border-color: #ff1e4d;
+}
+.skin-btn--vamp[hidden] { display: none; }
+.skin-btn--vamp.is-active { background: #ff1e4d; color: #fff; border-color: #000; }
+
+/* мудборд: индикатор сердечка на кадрах и кнопка в панели архива */
+.fav-mark {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  padding: 2px 6px;
+  background: #000;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  font: 400 12px/1 var(--pix);
+  pointer-events: none;
+}
+.shot.is-fav .fav-mark,
+.sheet.is-fav .fav-mark { display: block; }
+
+.mood-pill {
+  padding: 5px 9px;
+  background: #141418;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  font: 400 11px/1 var(--pix);
+}
+.mood-pill:hover { background: var(--accent); color: var(--accent-ink); }
+.mood-pill.has-items { background: var(--accent); color: var(--accent-ink); }
+
+/* нелинейный лайтбокс: мудборд, телепорт, теги-ветки */
+.lightbox__fav,
+.lightbox__rand {
+  height: 34px;
+  padding: 0 9px;
+  border: 2px solid #000;
+  background: var(--paper);
+  color: #000;
+  font: 400 11px/1 var(--pix);
+}
+.lightbox__fav:hover,
+.lightbox__rand:hover { background: var(--hi); color: var(--hi-ink); }
+.lightbox__fav[aria-pressed="true"] { background: #000; color: var(--accent); border-color: #000; }
+
+.lightbox__tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font: 400 10px/1.2 var(--pix);
+}
+.lightbox__tags-k { color: #9c9c9c; }
+.lightbox__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.lightbox__tag {
+  padding: 4px 8px;
+  background: #16161c;
+  color: var(--paper);
+  border: 1.5px solid #555;
+  font: 400 10px/1 var(--pix);
+}
+.lightbox__tag:hover { border-color: var(--accent); color: var(--accent); }
+.lightbox__tag.is-active { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+.lightbox__tag-reset {
+  padding: 4px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid var(--accent);
+  font: 400 10px/1 var(--pix);
+}
+.lightbox__tag-reset[hidden] { display: none; }
+
+/* секретный штамп в #kalka */
+.st-btn--secret {
+  border-color: #ff1e4d;
+  color: #ff9eb5;
+  background: #1f060e;
+}
+.st-btn--secret[hidden] { display: none; }
+.st-btn--secret.is-active { background: #ff1e4d; color: #fff; border-color: #ff1e4d; }
+
+/* интерактивная карта тела (#zona) */
+.bmap-wrap { margin-top: 3.6vw; }
+.bmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2.4vw;
+  align-items: start;
+  margin: 1.6vw 3vw 0;
+  padding: 18px;
+  background: var(--paper);
+  color: #000;
+  border: 4px solid #000;
+  box-shadow: var(--shade) var(--shade) 0 var(--shadow);
+}
+html[data-skin="night"] .bmap,
+html[data-skin="vamp"] .bmap {
+  background: #111017;
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.bmap__picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.bmap__tab {
+  padding: 6px 10px;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  font: 400 11px/1 var(--pix);
+}
+.bmap__tab:hover { background: var(--accent); color: var(--accent-ink); }
+.bmap__tab.is-active { background: #000; color: var(--hi); }
+html[data-skin="night"] .bmap__tab.is-active,
+html[data-skin="vamp"] .bmap__tab.is-active { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+
+.bmap__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.bmap__fig {
+  position: relative;
+  margin: 0;
+  padding: 10px 8px 8px;
+  background-color: #faf7ef;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 2px solid #000;
+  color: #000;
+  text-align: center;
+}
+html[data-skin="night"] .bmap__fig,
+html[data-skin="vamp"] .bmap__fig {
+  background-color: #09080d;
+  background-image:
+    linear-gradient(rgba(255, 143, 200, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 143, 200, 0.09) 1px, transparent 1px);
+  border-color: #444;
+  color: #f4f4f4;
+}
+.bmap__svg { display: block; width: 100%; max-width: 190px; height: auto; margin: 0 auto; }
+.bmap__figcap { margin-top: 4px; font: 400 10px/1.2 var(--pix); opacity: 0.72; }
+
+.bmap__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 6px;
+  background: var(--paper);
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  font: 400 10px/1 var(--pix);
+  white-space: nowrap;
+}
+.bmap__pin:hover { background: var(--accent); color: var(--accent-ink); z-index: 3; }
+.bmap__pin.is-active { background: var(--hi); color: var(--hi-ink); border-color: #000; z-index: 4; }
+
+.bmap__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #0d0d11;
+  color: var(--paper);
+  border: 3px solid #000;
+}
+html[data-skin="night"] .bmap__card,
+html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
+.bmap__card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed var(--accent);
+}
+.bmap__zone-tag { font: 400 13px/1.2 var(--pix); color: var(--hi); }
+.bmap__pain {
+  padding: 4px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 400 11px/1 var(--pix);
+}
+.bmap__feel { margin: 0; font: 700 17px/1.35 var(--voice); color: var(--paper); }
+.bmap__specs {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  padding: 9px 11px;
+  background: #000;
+  border: 1.5px solid #3c3c44;
+  font: 400 11px/1.4 var(--pix);
+}
+.bmap__specs div { display: flex; flex-wrap: wrap; gap: 6px; }
+.bmap__specs dt { color: var(--accent); text-transform: uppercase; }
+.bmap__specs dd { margin: 0; color: var(--paper); }
+
+.bmap__works-head { margin: 0 0 8px; font: 400 11px/1.3 var(--pix); color: var(--hi); }
+.bmap__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+.bmap__thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper);
+  color: #000;
+  border: 2px solid #000;
+  text-align: left;
+}
+.bmap__thumb:hover { background: var(--hi); transform: translate(-2px, -2px); }
+.bmap__thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.bmap__thumb span { font: 400 9px/1.2 var(--pix); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bmap__book {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--hi);
+  color: var(--hi-ink);
+  border: 2px solid var(--paper);
+  font: 400 12px/1 var(--pix);
+  text-transform: uppercase;
+}
+.bmap__book:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* рулетка: кнопки действий + кнопка мудборда в конструкторе */
+.roulette__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.roulette__ticket {
+  padding: 6px 11px;
+  background: #000;
+  color: var(--hi);
+  border: 2px solid var(--hi);
+  font: 400 11px/1 var(--pix);
+}
+.roulette__ticket:hover { background: var(--hi); color: var(--hi-ink); }
+.builder__mood {
+  padding: 8px 11px;
+  background: #1a1218;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  font: 400 11px/1 var(--pix);
+}
+.builder__mood[hidden] { display: none; }
+.builder__mood:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* расширенные ретро-диалоги: мудборд, книга секретов, билет 9:16 */
+.club-win--wide { width: min(620px, 94vw); }
+.club-win--ticket { width: min(760px, 94vw); }
+
+.moodboard__intro { margin: 0 0 12px; font: 700 15px/1.35 var(--voice); color: #000; }
+.moodboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding: 4px 2px;
+}
+.moodboard__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px;
+  background: #f5f2e9;
+  border: 2px dashed #000;
+  font: 400 11px/1.5 var(--pix);
+  color: #333;
+  text-align: center;
+}
+.mood-item {
+  position: relative;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  padding: 4px;
+}
+.mood-item__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.mood-item__open img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.mood-item__cap {
+  display: block;
+  margin-top: 4px;
+  font: 400 9px/1.25 var(--pix);
+  color: #000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mood-item__del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  background: #000;
+  color: var(--hi);
+  border: 1.5px solid #fff;
+  font: 400 13px/1 var(--pix);
+}
+.mood-item__del:hover { background: var(--accent); color: var(--accent-ink); }
+
+.secrets__head { margin-bottom: 12px; }
+.secrets__lead { margin: 0 0 10px; font: 700 15px/1.35 var(--voice); color: #000; }
+.secrets__bar-row { display: flex; align-items: center; gap: 10px; }
+.secrets__meter { flex: 1 1 auto; height: 14px; background: #141418; border: 2px solid #000; }
+.secrets__fill { display: block; height: 100%; background: var(--hi); transition: width 0.25s ease; }
+.secrets__count { font: 400 12px/1 var(--pix); color: #000; min-width: 44px; text-align: right; }
+
+.secrets__list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+.secret-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  background: #f5f2e9;
+  border: 2px solid #000;
+}
+.secret-row.is-done { background: #0d0d11; color: var(--paper); }
+.secret-row__chk {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  font: 400 11px/1 var(--pix);
+}
+.secret-row.is-done .secret-row__chk { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+.secret-row__title { display: block; font: 400 11px/1.25 var(--pix); }
+.secret-row.is-done .secret-row__title { color: var(--hi); }
+.secret-row__hint { display: block; margin-top: 2px; font: 700 13px/1.3 var(--voice); opacity: 0.86; }
+
+.secrets__reward {
+  padding: 10px 12px;
+  background: #14050a;
+  color: #fff7f4;
+  border: 3px dashed #ff1e4d;
+}
+.secrets__reward[hidden] { display: none; }
+.secrets__reward-title { margin: 0 0 10px; font: 400 11px/1.2 var(--pix); color: #ff9eb5; }
+
+/* билет-пророчество 9:16 */
+.ticket-win__body {
+  display: grid;
+  grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ticket-win__stage {
+  background: #0d0d11;
+  border: 3px solid #000;
+  padding: 8px;
+}
+.ticket-win__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+.ticket-win__side { display: flex; flex-direction: column; gap: 12px; }
+.ticket-win__desc { margin: 0; font: 700 15px/1.4 var(--voice); color: #000; }
+.ticket-win__themes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-win__btns { display: grid; gap: 8px; }
+.ticket-win__btns [hidden] { display: none; }
+
+@media (max-width: 980px) {
+  .bmap { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .mood-pill, .lightbox__fav, .lightbox__rand, .bmap__tab, .roulette__ticket, .builder__mood {
+    min-height: 44px;
+    padding: 11px 10px;
+  }
+  .lightbox__fav, .lightbox__rand { font-size: 10px; padding: 0 7px; }
+  .lightbox__tag, .lightbox__tag-reset { min-height: 36px; padding: 8px 9px; }
+  .bmap { margin: 4vw 4vw 0; padding: 12px; }
+  .bmap__figures { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bmap__pin { padding: 4px 5px; font-size: 9px; }
+  .bmap__book { min-height: 44px; padding: 12px 10px; }
+  .ticket-win__body { grid-template-columns: 1fr; }
+  .ticket-win__stage { max-width: 260px; margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
