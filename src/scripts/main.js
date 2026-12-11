@@ -3265,12 +3265,12 @@
       var matched = allFigures.filter(function (f) {
         return f.getAttribute("data-zone") === zone && f.getAttribute("data-kind") !== "process";
       });
+      var listToRender = matched.length ? matched : sheetFigures.slice(0, 4);
       if (bmapWorksHead) {
         bmapWorksHead.textContent = matched.length
-          ? ("кадры из архива на этой зоне (" + matched.length + ", клик — лупа):")
+          ? ("кадры из архива на этой зоне (" + listToRender.length + ", клик — лупа):")
           : "пока нет фото на этой зоне — смотри свободные листы:";
       }
-      var listToRender = matched.length ? matched.slice(0, 6) : sheetFigures.slice(0, 4);
       listToRender.forEach(function (fig) {
         var d = figureData(fig);
         var btn = document.createElement("button");
