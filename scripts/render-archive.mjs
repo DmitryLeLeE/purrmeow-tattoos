@@ -689,12 +689,11 @@ function boardHTML() {
         <div class="contra" id="contra-box">
           <div class="contra__cat is-ok" id="contra-cat">
             <div class="contra__cat-wrapper">
-              <div class="contra__cat-particles" aria-hidden="true"></div>
-              <img class="pix-gif contra__img" id="contra-img" src="images/stickers/cat-saratov.gif" width="112" height="96" alt="котик проверяет противопоказания" loading="lazy" decoding="async">
+              <img class="pix-gif contra__img" id="contra-img" src="images/stickers/contra-ok.gif" width="128" height="108" alt="котик проверяет противопоказания" loading="lazy" decoding="async">
             </div>
             <div class="contra__speech">
               <span class="contra__badge" id="contra-badge">♡ МУРРР · КОТИК ОДОБРЯЕТ ★</span>
-              <p class="contra__msg" id="contra-msg">Если ни один пункт ниже к тебе не относится — противопоказаний нет, кожа готова к сеансу!</p>
+              <p class="contra__msg" id="contra-msg">Противопоказаний нет — котик доволен, кожа готова к сеансу! Можно смело записываться.</p>
             </div>
           </div>
 

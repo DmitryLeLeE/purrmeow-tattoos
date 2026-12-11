@@ -3954,7 +3954,23 @@
   var contraResetBtn = document.getElementById("contra-reset");
 
   if (contraBox) {
+    var CONTRA_GIFS = {
+      ok: "images/stickers/contra-ok.gif",
+      warn: "images/stickers/contra-warn.gif",
+      stop: "images/stickers/contra-stop.gif"
+    };
+    Object.keys(CONTRA_GIFS).forEach(function (k) {
+      var pre = new Image();
+      pre.src = CONTRA_GIFS[k];
+    });
+
     var contraInputs = Array.prototype.slice.call(contraBox.querySelectorAll("input[data-contra]"));
+
+    function setContraGif(state) {
+      if (!contraImg) return;
+      var src = CONTRA_GIFS[state];
+      if (contraImg.getAttribute("src") !== src) contraImg.setAttribute("src", src);
+    }
 
     function updateContraCat(announce) {
       var tempCount = 0;
@@ -3975,19 +3991,19 @@
       }
 
       if (hardCount > 0) {
-        if (contraImg) contraImg.setAttribute("src", "images/stickers/neko-sit.gif");
+        setContraGif("stop");
         if (contraBadge) contraBadge.textContent = "⚠ СТОП · СНАЧАЛА К ВРАЧУ";
         if (contraMsg) contraMsg.textContent = "Котик переживает: с этим пунктом рисковать нельзя — обязательно проконсультируйся с врачом перед сеансом.";
         if (contraCheckBtn) contraCheckBtn.textContent = "обсудить с мастером →";
         if (announce) playSfx("click");
       } else if (tempCount > 0) {
-        if (contraImg) contraImg.setAttribute("src", "images/stickers/moon-cat.gif");
+        setContraGif("warn");
         if (contraBadge) contraBadge.textContent = "☾ ПАУЗА · ДАВАЙ ПЕРЕНЕСЁМ";
         if (contraMsg) contraMsg.textContent = "Ничего страшного! Сначала спокойно восстановись, а дату сеанса подберём чуть позже — здоровье важнее ♡";
         if (contraCheckBtn) contraCheckBtn.textContent = "подобрать дату позже →";
         if (announce) playSfx("click");
       } else {
-        if (contraImg) contraImg.setAttribute("src", "images/stickers/cat-saratov.gif");
+        setContraGif("ok");
         if (contraBadge) contraBadge.textContent = "♡ МУРРР · КОТИК ОДОБРЯЕТ ★";
         if (contraMsg) contraMsg.textContent = "Противопоказаний нет — котик доволен, кожа готова к сеансу! Можно смело записываться.";
         if (contraCheckBtn) contraCheckBtn.textContent = "всё чисто → записаться ♡";
