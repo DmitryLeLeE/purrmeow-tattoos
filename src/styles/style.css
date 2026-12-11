@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v12).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v13).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -2680,6 +2680,89 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   .roulette__art { width: 124px; height: 124px; }
   .roulette__img { width: 106px; height: 106px; }
   .roulette__stage .roulette__reels { width: 100%; }
+}
+
+/* ==========================================================================
+   v13 дополнения: конструктор пиксель-эскизов (#kalka) — вкладки, иконки,
+   симметрия, инспектор слоёв, текстовый слой
+   ========================================================================== */
+.stencil__cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #3a3a44;
+}
+.st-cat {
+  padding: 6px 10px;
+  background: #141418;
+  color: var(--paper);
+  border: 2px solid #666;
+  font: 400 11px/1 var(--pix);
+}
+.st-cat span { opacity: 0.72; }
+.st-cat:hover { border-color: var(--accent); color: var(--accent); }
+.st-cat.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.st-cat.is-active span { opacity: 1; }
+
+.st-mix {
+  margin-left: auto;
+  padding: 6px 12px;
+  background: var(--hi);
+  color: var(--hi-ink);
+  border: 2px solid var(--paper);
+  font: 400 11px/1 var(--pix);
+}
+.st-mix:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.stencil__group[hidden] { display: none; }
+.stencil__picks { max-height: 150px; overflow-y: auto; padding-right: 2px; }
+
+.st-btn--ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 5px;
+}
+.st-ico {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #000;
+  flex: 0 0 auto;
+}
+
+.stencil__controls--layer {
+  padding-top: 6px;
+  border-top: 1.5px dashed #333;
+}
+.st-mini:disabled { opacity: 0.36; pointer-events: none; }
+.st-mini--del { border-color: #cf0000; color: #ff8fc8; }
+.st-mini--del:hover { background: #cf0000; color: #fff; border-color: #cf0000; }
+
+.stencil__textbar { margin-left: auto; }
+.st-input {
+  width: 158px;
+  padding: 5px 8px;
+  background: #141418;
+  color: var(--paper);
+  border: 2px solid #666;
+  font: 400 11px/1.2 var(--pix);
+}
+.st-input:focus { border-color: var(--hi); outline: none; }
+.st-mini--add { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+.st-mini--add:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .st-cat, .st-mix { min-height: 44px; padding: 12px 10px; font-size: 12px; }
+  .st-mix { margin-left: 0; }
+  .stencil__picks { max-height: 184px; }
+  .st-btn--ico { min-height: 44px; padding: 8px 10px 8px 6px; }
+  .st-ico { width: 24px; height: 24px; }
+  .stencil__textbar { margin-left: 0; width: 100%; }
+  .st-input { flex: 1 1 130px; min-height: 44px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -317,15 +317,68 @@ ${cards}
 </section>
 </div>
 
-${chapterHTML("04 //", "КАЛЬКА И ПРИМЕРОЧНАЯ", "прикинь эскизы на кальке, макетах тела или своём фото", "kalka")}
-<section class="stencil" id="stencil-toy" aria-label="интерактивная примерочная и штампы на кальке">
+${chapterHTML("04 //", "КАЛЬКА И КОНСТРУКТОР", "собери свой пиксель-эскиз по слоям, добавь текст или примерь на фото", "kalka")}
+<section class="stencil" id="stencil-toy" aria-label="конструктор эскизов и примерочная на кальке">
   <div class="stencil__bar">
-    <div class="stencil__group">
-      <span class="stencil__k">штамп:</span>
-      <div class="stencil__picks" id="stencil-stamps" role="group" aria-label="выбор штампа">
-        <button class="st-btn is-active" type="button" data-stamp="eye" data-label="глаз" data-hint="настоящий рисунок мастера: глаз">глаз</button>
-        <button class="st-btn" type="button" data-stamp="heart" data-label="терновое сердце" data-hint="настоящий рисунок мастера: терновое сердце">сердце</button>
-        <button class="st-btn" type="button" data-stamp="dagger" data-label="кинжал" data-hint="настоящий рисунок мастера: кинжал">кинжал</button>
+    <div class="stencil__cats" role="tablist" aria-label="категории элементов конструктора">
+      <button class="st-cat is-active" type="button" role="tab" aria-selected="true" data-st-cat="parts" data-hint="крылья, рожки, венки, банты, цепи, ленты">модули <span>17</span></button>
+      <button class="st-cat" type="button" role="tab" aria-selected="false" data-st-cat="sketches" data-hint="20 готовых пиксель-эскизов">эскизы <span>20</span></button>
+      <button class="st-cat" type="button" role="tab" aria-selected="false" data-st-cat="base" data-hint="авторская тушь мастера, стикеры и символы">тушь / база <span>10</span></button>
+      <button class="st-mix" type="button" id="stencil-mix" data-hint="собрать готовую многослойную композицию в один клик">🎲 собрать флеш</button>
+    </div>
+
+    <div class="stencil__group" data-st-panel="parts">
+      <div class="stencil__picks" role="group" aria-label="пиксельные модули">
+        <button class="st-btn st-btn--ico is-active" type="button" data-stamp="mod-bat-wings" data-label="крылья мыши" data-hint="пиксельный модуль: крылья мыши"><img class="pix-gif st-ico" src="images/kalka/bat-wings.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>крылья мыши</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-angel-wings" data-label="крылья ангела" data-hint="пиксельный модуль: крылья ангела"><img class="pix-gif st-ico" src="images/kalka/angel-wings.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>крылья ангела</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-thorn-wreath" data-label="венок шипов" data-hint="пиксельный модуль: венок шипов"><img class="pix-gif st-ico" src="images/kalka/thorn-wreath.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>венок шипов</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-cybersigil" data-label="киберсигилизм" data-hint="пиксельный модуль: киберсигилизм"><img class="pix-gif st-ico" src="images/kalka/cybersigil.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>киберсигилизм</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-goth-cross" data-label="готик-крест" data-hint="пиксельный модуль: готик-крест"><img class="pix-gif st-ico" src="images/kalka/goth-cross.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>готик-крест</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-moon-charms" data-label="луна с подвеской" data-hint="пиксельный модуль: луна с подвеской"><img class="pix-gif st-ico" src="images/kalka/moon-charms.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>луна с подвеской</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-horns" data-label="рожки" data-hint="пиксельный модуль: рожки"><img class="pix-gif st-ico" src="images/kalka/horns.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>рожки</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-halo" data-label="нимб с шипами" data-hint="пиксельный модуль: нимб с шипами"><img class="pix-gif st-ico" src="images/kalka/halo.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>нимб с шипами</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-crown" data-label="корона" data-hint="пиксельный модуль: корона"><img class="pix-gif st-ico" src="images/kalka/crown.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>корона</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-bow" data-label="бантик" data-hint="пиксельный модуль: бантик"><img class="pix-gif st-ico" src="images/kalka/bow.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>бантик</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-spider" data-label="паучок" data-hint="пиксельный модуль: паучок"><img class="pix-gif st-ico" src="images/kalka/spider.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>паучок</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-bandaid" data-label="пластырь" data-hint="пиксельный модуль: пластырь"><img class="pix-gif st-ico" src="images/kalka/bandaid.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>пластырь</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-barbed-wire" data-label="проволока" data-hint="пиксельный модуль: проволока"><img class="pix-gif st-ico" src="images/kalka/barbed-wire.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>проволока</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-chain-lock" data-label="цепь с замком" data-hint="пиксельный модуль: цепь с замком"><img class="pix-gif st-ico" src="images/kalka/chain-lock.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>цепь с замком</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-rose" data-label="роза" data-hint="пиксельный модуль: роза"><img class="pix-gif st-ico" src="images/kalka/rose.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>роза</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-teardrops" data-label="слёзы" data-hint="пиксельный модуль: слёзы"><img class="pix-gif st-ico" src="images/kalka/teardrops.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>слёзы</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="mod-ribbon" data-label="лента" data-hint="пиксельный модуль: лента"><img class="pix-gif st-ico" src="images/kalka/ribbon.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>лента</span></button>
+      </div>
+    </div>
+
+    <div class="stencil__group" data-st-panel="sketches" hidden>
+      <div class="stencil__picks" role="group" aria-label="пиксельные эскизы">
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-teeth" data-label="зубки" data-hint="пиксельный эскиз: зубки"><img class="pix-gif st-ico" src="images/roulette/teeth.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>зубки</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-thorn-heart" data-label="терновое сердце" data-hint="пиксельный эскиз: терновое сердце"><img class="pix-gif st-ico" src="images/roulette/thorn-heart.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>терновое сердце</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-cyber-cat" data-label="кибер-котик" data-hint="пиксельный эскиз: кибер-котик"><img class="pix-gif st-ico" src="images/roulette/cyber-cat.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>кибер-котик</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-moth-roses" data-label="мотылёк" data-hint="пиксельный эскиз: мотылёк"><img class="pix-gif st-ico" src="images/roulette/moth-roses.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>мотылёк</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-scissors" data-label="ножницы" data-hint="пиксельный эскиз: ножницы"><img class="pix-gif st-ico" src="images/roulette/scissors.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>ножницы</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-stars-cat" data-label="кот и звёзды" data-hint="пиксельный эскиз: кот и звёзды"><img class="pix-gif st-ico" src="images/roulette/stars-cat.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>кот и звёзды</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-bunny" data-label="зайка" data-hint="пиксельный эскиз: зайка"><img class="pix-gif st-ico" src="images/roulette/bunny.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>зайка</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-horror" data-label="страшилка" data-hint="пиксельный эскиз: страшилка"><img class="pix-gif st-ico" src="images/roulette/horror.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>страшилка</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-butterfly" data-label="бабочка" data-hint="пиксельный эскиз: бабочка"><img class="pix-gif st-ico" src="images/roulette/butterfly.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>бабочка</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-thorn-branch" data-label="ветка шипов" data-hint="пиксельный эскиз: ветка шипов"><img class="pix-gif st-ico" src="images/roulette/thorn-branch.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>ветка шипов</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-sun-moon" data-label="солнце и луна" data-hint="пиксельный эскиз: солнце и луна"><img class="pix-gif st-ico" src="images/roulette/sun-moon.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>солнце и луна</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-dagger" data-label="кинжал" data-hint="пиксельный эскиз: кинжал"><img class="pix-gif st-ico" src="images/roulette/dagger.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>кинжал</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-skull-wings" data-label="череп-крылья" data-hint="пиксельный эскиз: череп-крылья"><img class="pix-gif st-ico" src="images/roulette/skull-wings.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>череп-крылья</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-spiderweb" data-label="паутинка" data-hint="пиксельный эскиз: паутинка"><img class="pix-gif st-ico" src="images/roulette/spiderweb.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>паутинка</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-lotus" data-label="лотос" data-hint="пиксельный эскиз: лотос"><img class="pix-gif st-ico" src="images/roulette/lotus.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>лотос</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-bat" data-label="летучая мышь" data-hint="пиксельный эскиз: летучая мышь"><img class="pix-gif st-ico" src="images/roulette/bat.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>летучая мышь</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-goth-eye" data-label="глаз" data-hint="пиксельный эскиз: глаз"><img class="pix-gif st-ico" src="images/roulette/goth-eye.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>глаз</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-moon-cat" data-label="кот на луне" data-hint="пиксельный эскиз: кот на луне"><img class="pix-gif st-ico" src="images/roulette/moon-cat.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>кот на луне</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-spider-lily" data-label="паук и лилия" data-hint="пиксельный эскиз: паук и лилия"><img class="pix-gif st-ico" src="images/roulette/spider-lily.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>паук и лилия</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-cherries" data-label="вишенки" data-hint="пиксельный эскиз: вишенки"><img class="pix-gif st-ico" src="images/roulette/cherries.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>вишенки</span></button>
+      </div>
+    </div>
+
+    <div class="stencil__group" data-st-panel="base" hidden>
+      <div class="stencil__picks" id="stencil-stamps" role="group" aria-label="тушь и стикеры">
+        <button class="st-btn" type="button" data-stamp="eye" data-label="глаз тушью" data-hint="настоящий рисунок мастера: глаз">глаз</button>
+        <button class="st-btn" type="button" data-stamp="heart" data-label="терновое сердце тушью" data-hint="настоящий рисунок мастера: терновое сердце">сердце</button>
+        <button class="st-btn" type="button" data-stamp="dagger" data-label="кинжал тушью" data-hint="настоящий рисунок мастера: кинжал">кинжал</button>
         <button class="st-btn" type="button" data-stamp="mooncat" data-label="котик на луне" data-hint="пиксельный стикер: котик на луне">котик</button>
         <button class="st-btn" type="button" data-stamp="butterfly" data-label="мотылёк-череп" data-hint="пиксельный стикер: бабочка-череп">бабочка</button>
         <button class="st-btn" type="button" data-stamp="bunny" data-label="готический зайка" data-hint="пиксельный стикер: зайка">зайка</button>
@@ -351,45 +404,57 @@ ${chapterHTML("04 //", "КАЛЬКА И ПРИМЕРОЧНАЯ", "прикинь
       </div>
 
       <div class="stencil__sub" role="group" aria-label="режим чернил">
-        <span class="stencil__k">чернила:</span>
-        <button class="st-mini is-active" type="button" data-ink="purple" data-hint="фиолетовый трансфер">калька</button>
-        <button class="st-mini" type="button" data-ink="black" data-hint="чёрный пигмент">тушь</button>
-        <button class="st-mini" type="button" data-ink="color" data-hint="оригинальные цвета">цвет</button>
+        <span class="stencil__k">стиль:</span>
+        <button class="st-mini is-active" type="button" data-ink="color" data-hint="полноцветный 16-бит пиксель-арт">цвет</button>
+        <button class="st-mini" type="button" data-ink="purple" data-hint="фиолетовый трансфер">калька</button>
+        <button class="st-mini" type="button" data-ink="black" data-hint="чёрная тушь">тушь</button>
       </div>
 
-      <div class="stencil__sub" role="group" aria-label="размер и угол штампа">
-        <span class="stencil__k">размер:</span>
+      <div class="stencil__sub" role="group" aria-label="режимы холста">
+        <button class="st-mini" type="button" id="stencil-sym" aria-pressed="false" data-hint="зеркальная симметрия относительно центра холста">симметрия ↔</button>
+        <button class="st-mini" type="button" id="stencil-move" aria-pressed="false" data-hint="режим выбора и перетаскивания слоёв">двигать</button>
+        <button class="st-mini" type="button" id="stencil-tilt" aria-pressed="false" data-hint="случайный лёгкий наклон при клике">криво</button>
+      </div>
+    </div>
+
+    <div class="stencil__controls stencil__controls--layer">
+      <div class="stencil__sub" role="group" aria-label="параметры штампа и выбранного слоя">
+        <span class="stencil__k" id="stencil-sel-label">слой:</span>
         <button class="st-mini" type="button" data-size="0.65">S</button>
         <button class="st-mini is-active" type="button" data-size="1">M</button>
-        <button class="st-mini" type="button" data-size="1.42">L</button>
-        <button class="st-mini" type="button" id="stencil-scale-down" aria-label="уменьшить штамп" data-hint="уменьшить масштаб (Shift+колесо)">−</button>
-        <button class="st-mini" type="button" id="stencil-scale-up" aria-label="увеличить штамп" data-hint="увеличить масштаб (Shift+колесо)">+</button>
+        <button class="st-mini" type="button" data-size="1.45">L</button>
+        <button class="st-mini" type="button" id="stencil-scale-down" aria-label="уменьшить" data-hint="уменьшить (Shift+колесо)">−</button>
+        <button class="st-mini" type="button" id="stencil-scale-up" aria-label="увеличить" data-hint="увеличить (Shift+колесо)">+</button>
+        <button class="st-mini" type="button" id="stencil-rot-l" aria-label="повернуть влево" data-hint="повернуть влево (колесо мыши)">↺</button>
+        <span class="stencil__readout" id="stencil-ang">0°</span>
+        <button class="st-mini" type="button" id="stencil-rot-r" aria-label="повернуть вправо" data-hint="повернуть вправо (колесо мыши)">↻</button>
+        <button class="st-mini" type="button" id="stencil-flip" aria-pressed="false" aria-label="отразить по горизонтали" data-hint="отзеркалить по горизонтали">⇄</button>
+        <button class="st-mini" type="button" id="stencil-layer-down" aria-label="на слой ниже" data-hint="увести выбранный элемент на слой назад">↓ слой</button>
+        <button class="st-mini" type="button" id="stencil-layer-up" aria-label="на слой выше" data-hint="поднять выбранный элемент на слой вперёд">↑ слой</button>
+        <button class="st-mini st-mini--del" type="button" id="stencil-layer-del" aria-label="удалить выбранный слой" data-hint="удалить выбранный элемент (Del)">✕</button>
       </div>
 
-      <div class="stencil__sub" role="group" aria-label="поворот и перетаскивание">
-        <span class="stencil__k">угол:</span>
-        <button class="st-mini" type="button" id="stencil-rot-l" aria-label="повернуть влево" data-hint="повернуть штамп влево (или крути колесо мыши)">↺</button>
-        <span class="stencil__readout" id="stencil-ang">авто</span>
-        <button class="st-mini" type="button" id="stencil-rot-r" aria-label="повернуть вправо" data-hint="повернуть штамп вправо (или крути колесо мыши)">↻</button>
-        <button class="st-mini" type="button" id="stencil-flip" aria-pressed="false" aria-label="отразить штамп по горизонтали" data-hint="отзеркалить штамп по горизонтали">⇄</button>
-        <button class="st-mini is-active" type="button" id="stencil-tilt" aria-pressed="true" data-hint="случайный наклон штампа при клике">криво</button>
-        <button class="st-mini" type="button" id="stencil-move" aria-pressed="false" data-hint="режим перетаскивания уже поставленных штампов">двигать</button>
+      <div class="stencil__sub stencil__textbar" role="group" aria-label="добавить надпись на эскиз">
+        <input class="st-input" id="stencil-text-input" type="text" maxlength="18" placeholder="слово (напр. purr)" aria-label="текст надписи для эскиза">
+        <button class="st-mini" type="button" id="stencil-text-font" data-hint="переключить шрифт надписи: PurrThorn / PurrPixel">Thorn</button>
+        <button class="st-mini st-mini--add" type="button" id="stencil-text-add" data-hint="добавить текстовый слой в центр листа">+ текст</button>
       </div>
     </div>
   </div>
 
   <div class="stencil__board">
-    <canvas class="stencil__canvas" id="stencil-canvas" width="840" height="460" aria-label="лист трансферной кальки и примерочная — кликните, чтобы поставить штамп"></canvas>
-    <p class="stencil__hint" id="stencil-hint" aria-hidden="true">кликни по кальке или загрузи своё фото · зажми, чтобы сдвинуть · колесо крутит штамп ★</p>
+    <canvas class="stencil__canvas" id="stencil-canvas" width="840" height="460" aria-label="конструктор эскизов и примерочная — кликните, чтобы поставить элемент"></canvas>
+    <p class="stencil__hint" id="stencil-hint" aria-hidden="true">нажми «🎲 собрать флеш» или кликни по листу, чтобы собрать эскиз из пиксельных частей ★</p>
   </div>
 
   <div class="stencil__foot">
-    <span class="stencil__stat" id="stencil-stat">на кальке пусто · Ctrl+Z отменяет последний штамп</span>
+    <span class="stencil__stat" id="stencil-stat">слоёв: 0 · выбери модуль или нажми «🎲 собрать флеш»</span>
     <div class="stencil__actions">
-      <button class="st-act" type="button" id="stencil-undo" data-hint="убрать последний штамп (Ctrl+Z)">отменить</button>
-      <button class="st-act" type="button" id="stencil-clear" data-hint="очистить все штампы">очистить</button>
-      <button class="st-act st-act--book" type="button" id="stencil-to-booking" data-hint="подставить выбранные штампы и зону в сообщение для записи">в запись →</button>
-      <button class="st-act st-act--save" type="button" id="stencil-save" data-hint="скачать готовую примерку в PNG">скачать .png ↓</button>
+      <button class="st-act" type="button" id="stencil-undo" data-hint="отменить последний шаг (Ctrl+Z)">отменить</button>
+      <button class="st-act" type="button" id="stencil-clear" data-hint="очистить весь холст">очистить</button>
+      <button class="st-act st-act--book" type="button" id="stencil-to-booking" data-hint="подставить собранный рецепт эскиза в запись">в запись →</button>
+      <button class="st-act" type="button" id="stencil-save-alpha" data-hint="скачать собранный эскиз без фона (прозрачный PNG)">стикер .png ↓</button>
+      <button class="st-act st-act--save" type="button" id="stencil-save" data-hint="скачать лист с фоном/фото в PNG">скачать .png ↓</button>
     </div>
   </div>
 </section>`;
