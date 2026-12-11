@@ -141,18 +141,25 @@
   }
 
   var sfxBtn = document.getElementById("sfx-toggle");
-  if (sfxBtn) {
-    sfxBtn.addEventListener("click", function () {
-      sfxOn = !sfxOn;
+  function setSfxState(on, announce) {
+    sfxOn = Boolean(on);
+    if (sfxBtn) {
       sfxBtn.classList.toggle("is-active", sfxOn);
       sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
       sfxBtn.textContent = sfxOn ? "♪ ON" : "♪ SFX";
+    }
+    if (announce) {
       if (sfxOn) {
         playSfx("open");
         toast("8-бит клики и звук машинки включены ♪");
       } else {
         toast("звуки интерфейса выключены");
       }
+    }
+  }
+  if (sfxBtn) {
+    sfxBtn.addEventListener("click", function () {
+      setSfxState(!sfxOn, true);
     });
   }
 
@@ -329,6 +336,7 @@
     if (!initAudio()) { toast("браузер не поддерживает WebAudio"); return; }
     if (audioCtx.state === "suspended") audioCtx.resume();
     isPlaying = true;
+    if (!sfxOn) setSfxState(true, false);
     clearTimeout(stepTimer);
     updateSynthUI();
     stepSynth();
@@ -1323,6 +1331,43 @@
   }
 
   /* ---------- пасхалка: секретное окно VAMPIRIC_CLUB.EXE ---------- */
+  function tapSparkBurst(x, y, count) {
+    if (reduceMotion) return;
+    var n = count || 6;
+    var colors = ["#fff54f", "#ff8fc8", "#ffffff"];
+    var svgNS = "http://www.w3.org/2000/svg";
+    for (var i = 0; i < n; i++) {
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+      var dist = 22 + Math.random() * 28;
+      var svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 12 12");
+      svg.setAttribute("class", "tap-spark");
+      svg.style.left = Math.round(x) + "px";
+      svg.style.top = Math.round(y) + "px";
+      svg.style.setProperty("--tx", Math.round(Math.cos(ang) * dist) + "px");
+      svg.style.setProperty("--ty", Math.round(Math.sin(ang) * dist) + "px");
+      var path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z");
+      path.setAttribute("fill", colors[i % colors.length]);
+      path.setAttribute("stroke", "#000");
+      path.setAttribute("stroke-width", "1.1");
+      svg.appendChild(path);
+      document.body.appendChild(svg);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 540);
+      })(svg);
+    }
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    if (reduceMotion) return;
+    var hit = e.target && e.target.closest && e.target.closest(".sticker, .inkcut, #stencil-mix, #roulette-spin, .hero__cta, .btn, .bmap__pin, .bmap__zone-shape, #contra-check, #neko-pet");
+    if (!hit) return;
+    if (e.pointerType !== "mouse" || hit.id === "stencil-mix" || hit.id === "roulette-spin") {
+      tapSparkBurst(e.clientX, e.clientY, 6);
+    }
+  }, { passive: true });
+
   function sparkleBurst() {
     if (reduceMotion) return;
     var colors = ["#fff54f", "#ff8fc8", "#ffffff"];
@@ -2692,6 +2737,13 @@
         }
         stCanvas.classList.add("is-move");
         syncStencilUI();
+        var stBoard = stCanvas.closest(".stencil__board");
+        if (stBoard && !reduceMotion) {
+          stBoard.classList.remove("is-mix-pop");
+          void stBoard.offsetWidth;
+          stBoard.classList.add("is-mix-pop");
+        }
+        sparkleBurst();
         playSfx("win");
         hitSecret("kalka");
         toast("собран флеш: " + (STAMP_LABELS[back] || back) + " + " + (STAMP_LABELS[center] || center) + " ★");
@@ -3942,6 +3994,20 @@
       ctx.fillRect(-90, -ph / 2 - 34, 180, 38);
       ctx.lineWidth = 4;
       ctx.strokeRect(-90, -ph / 2 - 34, 180, 38);
+      // Collectible approval stamp on bottom-right corner of polaroid
+      ctx.save();
+      ctx.translate(pw / 2 - 78, ph / 2 - 34);
+      ctx.rotate(-0.16);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(-108, -26, 216, 52);
+      ctx.strokeStyle = pal.hi;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-108, -26, 216, 52);
+      ctx.fillStyle = pal.hi;
+      ctx.font = '700 17px "PurrPixel", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("★ PURRMEOW OK ★", 0, 6);
+      ctx.restore();
       ctx.restore();
 
       // 5. Big Prophecy Title
@@ -3959,8 +4025,23 @@
       ctx.font = '400 ' + titleSize + 'px "PurrThorn", Impact, sans-serif';
       ctx.fillText(motifUpper, W / 2, infoY + 94);
 
+      // 5b. Atmospheric prophecy vibe line
+      var VIBE_LINES = [
+        "знак свыше — пора бить! ★",
+        "заживёт идеально и без суеты ♡",
+        "100% мрачная нежнятина ☾",
+        "мастер одобряет этот выбор ★",
+        "редкий дроп · судьба не ошибается ✦",
+        "будет смотреться как родная ♡"
+      ];
+      var vibeHash = (data.motif.length * 17 + data.place.label.length * 31) % VIBE_LINES.length;
+      ctx.fillStyle = pal.acc;
+      ctx.font = '700 22px "PurrPixel", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("✦ " + VIBE_LINES[vibeHash] + " ✦", W / 2, infoY + 132);
+
       // 6. Spec pills (Zone + Size)
-      var boxY = infoY + 138;
+      var boxY = infoY + 158;
       var boxW = (tw - 140) / 2;
       var boxes = [
         { k: "ЗОНА", v: data.place.label.toUpperCase(), bg: pal.hi, fg: pal.hiInk },
