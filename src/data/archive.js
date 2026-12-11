@@ -137,7 +137,7 @@ export const WORKS = [
     caption: "для папы", note: "первая татуировка в его жизни",
     img: { base: "images/tattoos/samurai", w: 600, h: 800 },
     alt: "Татуировка фигуры под зонтом в японском стиле",
-    zone: "", tags: ["графика", "крупное", "зажившее"]
+    zone: "нога", tags: ["графика", "крупное", "нога", "зажившее"]
   },
   {
     id: "lotus", post: 8, date: "2025-09-28", kind: "work", status: "healed",
@@ -165,7 +165,7 @@ export const WORKS = [
     caption: "терновое сердце", note: "второе",
     img: { base: "images/tattoos/thorn-dima", w: 600, h: 800 },
     alt: "Татуировка тернового сердца с колючками",
-    zone: "", tags: ["сердца", "шипы", "зажившее"]
+    zone: "нога", tags: ["сердца", "шипы", "нога", "зажившее"]
   },
   {
     id: "heart-vika", post: 35, date: "2026-06-28", kind: "work", status: "healed",

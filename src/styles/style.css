@@ -2279,14 +2279,14 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   border: 1.5px solid #3c3c44;
   font: 400 11px/1.4 var(--pix);
 }
-.bmap__specs div { display: flex; flex-wrap: wrap; gap: 6px; }
-.bmap__specs dt { color: var(--accent); text-transform: uppercase; }
-.bmap__specs dd { margin: 0; color: var(--paper); }
+.bmap__specs div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; align-items: baseline; }
+.bmap__specs dt { color: var(--accent); text-transform: uppercase; white-space: nowrap; }
+.bmap__specs dd { margin: 0; color: var(--paper); min-width: 0; }
 
 .bmap__works-head { margin: 0 0 8px; font: 400 11px/1.3 var(--pix); color: var(--hi); }
 .bmap__thumbs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .bmap__thumb {
@@ -2753,15 +2753,15 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   .head__nav { font-size: 11px; gap: 2px; }
   .head__nav a { min-height: 44px; padding: 0 6px; }
   /* мелкие пиксельные кнопки должны попадать пальцем */
-  .synth__btn { min-height: 44px; min-width: 36px; padding: 12px 10px; }
-  .spark-toggle { min-height: 44px; padding: 12px 10px; }
+  .synth__btn { min-height: 44px; min-width: 44px; padding: 12px 10px; }
+  .spark-toggle { min-height: 44px; min-width: 44px; padding: 12px 10px; }
   .skin-btn { min-height: 44px; padding: 12px 10px; font-size: 12px; }
   .tab-btn, .view-btn { min-height: 44px; padding: 13px 12px; }
   .pill { min-height: 44px; padding: 13px 10px; font-size: 12px; }
   .sheetbar__toggle { min-height: 44px; padding: 12px 12px; }
   .st-btn, .st-mini { min-height: 44px; padding: 13px 11px; font-size: 12px; }
   .st-act { min-height: 44px; padding: 13px 12px; font-size: 12px; }
-  .hero__note a,
+  .hero__note a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
   .ann__text a,
   .ann__meta a { display: inline-block; padding: 11px 2px; }
 
@@ -2769,7 +2769,7 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   .hero__title { font-size: 11.4vw; line-height: 0.88; }
   .hero__quote { max-width: 26ch; font-size: 5.2vw; }
   .hero__cta { font-size: 5.4vw; padding: 2.4vw 4vw; }
-  .hero__cta-alt { padding: 2.5vw 3.5vw; }
+  .hero__cta-alt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 3.5vw; }
   .hero__right { width: 82vw; margin: 5vw 0 0 auto; padding: 8px; }
   .hero__right .shot { width: 100%; margin: 0; }
   .inkcut--eye { margin: 2vw 0 0 auto; width: 26vw; }
@@ -2919,4 +2919,196 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   }
   .star, .status-dot, .synth__led { animation: none; opacity: 1; }
   .ticker__track { animation: none; }
+}
+
+/* ==========================================================================
+   v24 дополнения: визуальная карта тела, прозрачность в #kalka, ссылка кадра,
+   имя на билете 9:16 и таймлайн заживления
+   ========================================================================== */
+.lightbox__copy {
+  padding: 7px 10px;
+  background: #16161c;
+  color: var(--paper);
+  border: 2px solid var(--accent);
+  font: 400 11px/1 var(--pix);
+}
+.lightbox__copy:hover { background: var(--accent); color: var(--accent-ink); }
+
+.ticket-win__name {
+  width: 100%;
+  padding: 8px 10px;
+  background: #f5f2e9;
+  color: #000;
+  border: 2px solid #000;
+  font: 400 11px/1.2 var(--pix);
+}
+.ticket-win__name:focus { outline: none; border-color: var(--accent-deep); background: #fff; }
+
+.st-alpha {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: #141418;
+  color: var(--paper);
+  border: 2px solid #666;
+  font: 400 10px/1 var(--pix);
+}
+.st-alpha__range {
+  width: 68px;
+  accent-color: var(--hi);
+  cursor: pointer;
+}
+.st-alpha__val {
+  min-width: 34px;
+  color: var(--hi);
+  text-align: right;
+}
+
+/* улучшенная визуальная карта тела (#zona) */
+.bmap__fig {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 10px 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.bmap__figtag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  background: #000;
+  color: var(--hi);
+  font: 400 9px/1.2 var(--pix);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.bmap__svg { max-width: 210px; }
+.bmap__zone-shape {
+  fill: transparent;
+  stroke: transparent;
+  cursor: pointer;
+  transition: fill 0.14s ease, stroke 0.14s ease;
+}
+.bmap__zone-shape:hover {
+  fill: rgba(255, 143, 200, 0.42);
+  stroke: var(--accent-deep);
+  stroke-width: 1.5;
+}
+.bmap__zone-shape.is-active {
+  fill: rgba(255, 245, 79, 0.62);
+  stroke: #000;
+  stroke-width: 1.8;
+}
+html[data-skin="night"] .bmap__zone-shape.is-active,
+html[data-skin="vamp"] .bmap__zone-shape.is-active {
+  fill: rgba(255, 143, 200, 0.36);
+  stroke: var(--hi);
+}
+.bmap__outline { pointer-events: none; }
+
+.bmap__pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 5px;
+  transition: transform 0.08s steps(2, end), background-color 0.08s ease;
+}
+.bmap__pin::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--accent-deep);
+  border: 1px solid #000;
+  flex: 0 0 auto;
+}
+.bmap__pin.is-active::before { background: #000; }
+.bmap__pin:hover { transform: translate(-50%, -50%) scale(1.06); }
+
+.bmap__pain-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bmap__meter {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: #000;
+  border: 1.5px solid #444;
+}
+.bmap__meter i {
+  display: block;
+  width: 9px;
+  height: 11px;
+  background: #2a2a32;
+}
+.bmap__meter.is-lv2 i.is-on { background: #39ff14; }
+.bmap__meter.is-lv3 i.is-on { background: #fff54f; }
+.bmap__meter.is-lv4 i.is-on { background: #ff4d8d; }
+.bmap__meter.is-lv5 i.is-on { background: #ff2a2a; }
+
+.bmap__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bmap__book { flex: 1 1 200px; width: auto; }
+.bmap__try {
+  flex: 1 1 170px;
+  padding: 10px 12px;
+  background: #000;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  font: 400 11px/1 var(--pix);
+  text-transform: uppercase;
+}
+.bmap__try[hidden] { display: none; }
+.bmap__try:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* таймлайн заживления в памятке (#panel-care) */
+.care-tl {
+  margin-bottom: 14px;
+  padding: 10px 11px;
+  background: #0d0d11;
+  color: var(--paper);
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+}
+.care-tl__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.care-tl__btn {
+  flex: 1 1 72px;
+  padding: 5px 7px;
+  background: #1a1a22;
+  color: var(--paper);
+  border: 1.5px solid #555;
+  font: 400 10px/1 var(--pix);
+}
+.care-tl__btn:hover { border-color: var(--accent); color: var(--accent); }
+.care-tl__btn.is-active { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
+.care-tl__title {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font: 400 11px/1.3 var(--pix);
+}
+.care-tl__text {
+  margin: 0;
+  color: var(--paper);
+  font: 700 14px/1.38 var(--voice);
+}
+
+@media (max-width: 760px) {
+  .hero__promo { min-height: 44px; padding: 8px 12px; }
+  .lightbox__copy { min-height: 44px; padding: 11px 10px; }
+  .ticket-win__name { min-height: 44px; font-size: 14px; }
+  .st-alpha { min-height: 44px; padding: 6px 8px; }
+  .bmap__thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bmap__try { min-height: 44px; padding: 12px 10px; }
+  .care-tl__btn { min-height: 44px; padding: 11px 8px; font-size: 11px; }
 }

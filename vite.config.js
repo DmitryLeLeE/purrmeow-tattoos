@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [archivePlugin()],
   build: {
     outDir: "dist",
-    emptyOutDir: true
+    emptyOutDir: true,
+    assetsInlineLimit: 12288
   }
 });

@@ -19,13 +19,13 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="purrmeow tattoos: ярко-зелёное поле с искрами и чёрной бегущей строкой, жёлтая надпись «помогите мне заполнить вашу кожу татуировками!», пиксельные бейджи, коллаж татуировок с полароидом «зубки», пиксельный кот-вампир и розовая полоса с адресом purrpurrmew.space">
+<meta property="og:image:alt" content="purrmeow tattoos: ярко-зелёное поле с искрами, белый заголовок PURRMEOW TATTOOS, жёлтая надпись «Помогите мне заполнить вашу кожу татуировками!», квадратный логотип purrmeow tatts на розовом скотче и розовая полоса с адресом purrpurrmew.space, Саратов, @purrpurrmew">
 <meta property="og:url" content="https://purrpurrmew.space/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="purrmeow tattoos — татуировки в Саратове">
 <meta name="twitter:description" content="Татуировки в Саратове. Запись — через Telegram.">
 <meta name="twitter:image" content="https://purrpurrmew.space/og-image.jpg">
-<meta name="twitter:image:alt" content="purrmeow tattoos: зелёное поле с жёлтой надписью, пиксельными бейджами, коллажем татуировок и адресом purrpurrmew.space">
+<meta name="twitter:image:alt" content="purrmeow tattoos: зелёное поле с искрами, жёлтой надписью, логотипом purrmeow tatts и розовой полосой с адресом purrpurrmew.space">
 
 <link rel="icon" id="favicon-svg" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -102,6 +102,7 @@
     </div>
     <div class="lightbox__foot">
       <button class="lightbox__book" type="button" id="lightbox-book">хочу похожее → записаться</button>
+      <button class="lightbox__copy" type="button" id="lightbox-copy-link" title="скопировать прямую ссылку на этот кадр">🔗 ссылка</button>
       <a class="lightbox__link" id="lightbox-link" href="https://t.me/purrpurrmew" target="_blank" rel="noopener noreferrer">открыть пост в Telegram ↗</a>
       <span class="lightbox__keys" aria-hidden="true">· ← / → листать · Z лупа · F мудборд · R телепорт · Esc</span>
     </div>
@@ -143,7 +144,8 @@
     <div class="moodboard__grid" id="moodboard-grid"></div>
     <div class="club-win__actions">
       <button class="club-win__btn club-win__btn--primary" type="button" id="moodboard-book">перенести всё в запись →</button>
-      <button class="club-win__btn" type="button" id="moodboard-clear">очистить мудборд</button>
+      <button class="club-win__btn" type="button" id="moodboard-export">скачать коллаж .png ↓</button>
+      <button class="club-win__btn" type="button" id="moodboard-clear">очистить</button>
     </div>
   </div>
 </dialog>
@@ -193,6 +195,7 @@
         <button class="st-mini is-active" type="button" data-ticket-art="pixel">пиксель-эскиз</button>
         <button class="st-mini" type="button" data-ticket-art="photo">фото работы</button>
       </div>
+      <input class="ticket-win__name" id="ticket-name" type="text" maxlength="18" placeholder="твоё имя или @ник (по желанию)" aria-label="имя или ник для подписи на билете">
       <div class="ticket-win__btns">
         <button class="club-win__btn club-win__btn--primary" type="button" id="ticket-download">скачать .png (9:16) ↓</button>
         <button class="club-win__btn" type="button" id="ticket-share" hidden>поделиться ↗</button>
@@ -224,7 +227,7 @@
       </button>
       <button class="welcome__card" type="button" data-welcome-go="#kalka">
         <b>02 · Конструктор #kalka ✦</b>
-        <span>Собери свой пиксель-эскиз из 49 частей или примерь на своём фото.</span>
+        <span>Собери свой пиксель-эскиз из 48 частей (+ секретная) или примерь на своём фото.</span>
       </button>
       <button class="welcome__card" type="button" data-welcome-go="#pamyatka" data-welcome-tab="contra">
         <b>03 · Зоны и противопоказания</b>

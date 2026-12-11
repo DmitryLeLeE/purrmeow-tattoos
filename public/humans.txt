@@ -6,4 +6,4 @@ Telegram: @purrpurrmew (канал), @sappyvamp (запись)
 
 /* SITE */
 Стандарт: HTML5 + CSS + чуть-чуть JavaScript
-Шрифты: Impact, Comic Sans MS, Courier New; запасные — Oswald, Neucha, PT Mono
+Шрифты: PurrThorn, PurrPixel, Neucha, PT Mono

@@ -437,7 +437,13 @@ ${chapterHTML("04 //", "КАЛЬКА И КОНСТРУКТОР", "собери �
         <button class="st-mini" type="button" id="stencil-flip" aria-pressed="false" aria-label="отразить по горизонтали" data-hint="отзеркалить по горизонтали">⇄</button>
         <button class="st-mini" type="button" id="stencil-layer-down" aria-label="на слой ниже" data-hint="увести выбранный элемент на слой назад">↓ слой</button>
         <button class="st-mini" type="button" id="stencil-layer-up" aria-label="на слой выше" data-hint="поднять выбранный элемент на слой вперёд">↑ слой</button>
+        <button class="st-mini" type="button" id="stencil-layer-dup" aria-label="дублировать выбранный слой" data-hint="дублировать выбранный элемент (Ctrl+D)">⧉ копия</button>
         <button class="st-mini st-mini--del" type="button" id="stencil-layer-del" aria-label="удалить выбранный слой" data-hint="удалить выбранный элемент (Del)">✕</button>
+        <label class="st-alpha" data-hint="прозрачность слоя — удобно для реалистичной примерки на фото">
+          <span>прозр.</span>
+          <input class="st-alpha__range" id="stencil-alpha" type="range" min="25" max="100" value="100" aria-label="прозрачность слоя">
+          <span class="st-alpha__val" id="stencil-alpha-val">100%</span>
+        </label>
       </div>
 
       <div class="stencil__sub stencil__textbar" role="group" aria-label="добавить надпись на эскиз">
@@ -475,7 +481,7 @@ function digits(value, width = 4) {
 
 function bodyMapHTML() {
   return `<section class="bmap-wrap" id="zona" aria-label="интерактивная карта тела: ощущения и работы по зонам">
-${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — посмотри ощущения, советы и реальные работы")}
+${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на силуэт или метку — ощущения, заживление и реальные работы")}
 <div class="bmap">
   <div class="bmap__left">
     <div class="bmap__picks" role="group" aria-label="выбор зоны тела">
@@ -490,37 +496,85 @@ ${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — по
 
     <div class="bmap__figures">
       <figure class="bmap__fig">
-        <svg class="bmap__svg" viewBox="0 0 180 340" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-            <circle cx="90" cy="34" r="18"/>
-            <path d="M81 51 L81 64 L54 74 L32 146 L26 202 L42 204 L52 150 L62 110 L62 178 L58 262 L62 326 L80 326 L86 244 L90 212 L94 244 L100 326 L118 326 L122 262 L118 178 L118 110 L128 150 L138 204 L154 202 L148 146 L126 74 L99 64 L99 51"/>
-            <path d="M70 84 Q90 92 110 84" stroke-dasharray="3 4" opacity="0.5"/>
-            <path d="M66 154 H114" stroke-dasharray="3 4" opacity="0.45"/>
+        <span class="bmap__figtag" aria-hidden="true">01 · FRONT</span>
+        <svg class="bmap__svg" viewBox="0 0 200 360" role="img" aria-label="анатомическая схема тела, вид спереди">
+          <g class="bmap__zones">
+            <g class="bmap__zone-shape" data-bzone-shape="шея">
+              <path d="M89 56 Q100 62 111 56 L113 73 Q100 78 87 73 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="плечо">
+              <path d="M52 80 Q65 72 78 75 L73 107 Q58 108 46 101 Z"/>
+              <path d="M148 80 Q135 72 122 75 L127 107 Q142 108 154 101 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="грудь">
+              <path d="M75 76 Q100 82 125 76 L128 118 Q100 124 72 118 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="живот">
+              <path d="M72 120 Q100 125 128 120 L126 172 Q100 180 74 172 Z"/>
+            </g>
+            <g class="bmap__zone-shape is-active" data-bzone-shape="рука">
+              <path d="M46 103 L66 108 L55 162 L44 202 L32 199 L38 152 Z"/>
+              <path d="M154 103 L134 108 L145 162 L156 202 L168 199 L162 152 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="нога">
+              <path d="M68 186 L97 198 L93 266 L90 328 L74 328 L72 262 L66 218 Z"/>
+              <path d="M132 186 L103 198 L107 266 L110 328 L126 328 L128 262 L134 218 Z"/>
+            </g>
+          </g>
+          <g class="bmap__outline" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="100" cy="34" rx="16" ry="20"/>
+            <path d="M90 52 L88 68 C78 72 60 74 51 82 C44 89 41 116 37 148 L30 198 C29 205 32 214 37 215 C41 215 44 206 46 198 L58 148 L67 110 C67 132 69 148 72 162 C67 176 64 192 66 218 L72 264 L74 328 L66 340 L84 342 L91 328 L93 266 L98 206 L100 196 L102 206 L107 266 L109 328 L116 342 L134 340 L126 328 L128 264 L134 218 C136 192 133 176 128 162 C131 148 133 132 133 110 L142 148 L154 198 C156 206 159 215 163 215 C168 214 171 205 170 198 L163 148 C159 116 156 89 149 82 C140 74 122 72 112 68 L110 52"/>
+            <path d="M74 82 Q100 90 126 82" stroke-width="1.3" opacity="0.55"/>
+            <path d="M84 114 Q100 120 116 114" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.45"/>
+            <circle cx="100" cy="158" r="1.5" fill="currentColor" opacity="0.5"/>
+            <path d="M77 254 Q83 258 89 254 M111 254 Q117 258 123 254" stroke-width="1.2" opacity="0.4"/>
           </g>
         </svg>
         <figcaption class="bmap__figcap">вид спереди</figcaption>
-        <button class="bmap__pin" type="button" style="left:50%;top:18%" data-bzone="шея" aria-label="зона: шея">шея</button>
-        <button class="bmap__pin" type="button" style="left:28%;top:27%" data-bzone="плечо" aria-label="зона: плечо">плечо</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:19%" data-bzone="шея" aria-label="зона: шея">шея</button>
+        <button class="bmap__pin" type="button" style="left:26%;top:25%" data-bzone="плечо" aria-label="зона: плечо">плечо</button>
         <button class="bmap__pin" type="button" style="left:50%;top:31%" data-bzone="грудь" aria-label="зона: грудь">грудь</button>
-        <button class="bmap__pin" type="button" style="left:50%;top:45%" data-bzone="живот" aria-label="зона: живот">живот</button>
-        <button class="bmap__pin is-active" type="button" style="left:19%;top:50%" data-bzone="рука" aria-label="зона: рука">рука</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:44%" data-bzone="живот" aria-label="зона: живот">живот</button>
+        <button class="bmap__pin is-active" type="button" style="left:19%;top:49%" data-bzone="рука" aria-label="зона: рука">рука</button>
         <button class="bmap__pin" type="button" style="left:60%;top:72%" data-bzone="нога" aria-label="зона: нога">нога</button>
       </figure>
 
       <figure class="bmap__fig">
-        <svg class="bmap__svg" viewBox="0 0 180 340" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-            <circle cx="90" cy="34" r="18"/>
-            <path d="M81 51 L81 64 L54 74 L32 146 L26 202 L42 204 L52 150 L62 110 L62 178 L58 262 L62 326 L80 326 L86 244 L90 212 L94 244 L100 326 L118 326 L122 262 L118 178 L118 110 L128 150 L138 204 L154 202 L148 146 L126 74 L99 64 L99 51"/>
-            <path d="M90 66 V168" stroke-dasharray="3 4" opacity="0.5"/>
-            <path d="M72 86 L82 118 M108 86 L98 118" opacity="0.45"/>
+        <span class="bmap__figtag" aria-hidden="true">02 · BACK</span>
+        <svg class="bmap__svg" viewBox="0 0 200 360" role="img" aria-label="анатомическая схема тела, вид сзади">
+          <g class="bmap__zones">
+            <g class="bmap__zone-shape" data-bzone-shape="шея">
+              <path d="M89 54 L111 54 L113 73 L87 73 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="плечо">
+              <path d="M52 80 Q65 72 78 75 L73 107 Q58 108 46 101 Z"/>
+              <path d="M148 80 Q135 72 122 75 L127 107 Q142 108 154 101 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="спина">
+              <path d="M74 75 L126 75 L128 168 Q100 176 72 168 Z"/>
+            </g>
+            <g class="bmap__zone-shape is-active" data-bzone-shape="рука">
+              <path d="M46 103 L66 108 L55 162 L44 202 L32 199 L38 152 Z"/>
+              <path d="M154 103 L134 108 L145 162 L156 202 L168 199 L162 152 Z"/>
+            </g>
+            <g class="bmap__zone-shape" data-bzone-shape="нога">
+              <path d="M68 194 L97 202 L93 266 L90 328 L74 328 L72 262 L66 220 Z"/>
+              <path d="M132 194 L103 202 L107 266 L110 328 L126 328 L128 262 L134 220 Z"/>
+            </g>
+          </g>
+          <g class="bmap__outline" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="100" cy="34" rx="16" ry="20"/>
+            <path d="M90 52 L88 68 C78 72 60 74 51 82 C44 89 41 116 37 148 L30 198 C29 205 32 214 37 215 C41 215 44 206 46 198 L58 148 L67 110 C67 132 69 148 72 162 C67 176 64 192 66 218 L72 264 L74 328 L66 340 L84 342 L91 328 L93 266 L98 206 L100 196 L102 206 L107 266 L109 328 L116 342 L134 340 L126 328 L128 264 L134 218 C136 192 133 176 128 162 C131 148 133 132 133 110 L142 148 L154 198 C156 206 159 215 163 215 C168 214 171 205 170 198 L163 148 C159 116 156 89 149 82 C140 74 122 72 112 68 L110 52"/>
+            <path d="M100 68 V172" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.55"/>
+            <path d="M77 88 Q85 108 91 122 M123 88 Q115 108 109 122" stroke-width="1.3" opacity="0.5"/>
+            <path d="M74 190 Q86 198 100 194 Q114 198 126 190" stroke-width="1.2" opacity="0.4"/>
           </g>
         </svg>
         <figcaption class="bmap__figcap">вид сзади</figcaption>
-        <button class="bmap__pin" type="button" style="left:50%;top:18%" data-bzone="шея" aria-label="зона: шея (сзади)">шея</button>
-        <button class="bmap__pin" type="button" style="left:72%;top:27%" data-bzone="плечо" aria-label="зона: плечо (сзади)">плечо</button>
+        <button class="bmap__pin" type="button" style="left:50%;top:19%" data-bzone="шея" aria-label="зона: шея (сзади)">шея</button>
+        <button class="bmap__pin" type="button" style="left:74%;top:25%" data-bzone="плечо" aria-label="зона: плечо (сзади)">плечо</button>
         <button class="bmap__pin" type="button" style="left:50%;top:36%" data-bzone="спина" aria-label="зона: спина">спина</button>
-        <button class="bmap__pin" type="button" style="left:40%;top:74%" data-bzone="нога" aria-label="зона: голень и бедро">нога</button>
+        <button class="bmap__pin" type="button" style="left:40%;top:72%" data-bzone="нога" aria-label="зона: голень и бедро">нога</button>
       </figure>
     </div>
   </div>
@@ -528,12 +582,18 @@ ${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — по
   <div class="bmap__card" id="bmap-card" aria-live="polite">
     <div class="bmap__card-top">
       <span class="bmap__zone-tag" id="bmap-zone-name">РУКА (ПРЕДПЛЕЧЬЕ / ЗАПЯСТЬЕ)</span>
-      <span class="bmap__pain" id="bmap-pain">★ ★ ☆ ☆ ☆ · 2/5</span>
+      <div class="bmap__pain-wrap">
+        <span class="bmap__meter is-lv2" id="bmap-pain-meter" aria-hidden="true">
+          <i class="is-on"></i><i class="is-on"></i><i></i><i></i><i></i>
+        </span>
+        <span class="bmap__pain" id="bmap-pain">2/5 · спокойно</span>
+      </div>
     </div>
-    <p class="bmap__feel" id="bmap-feel">Как царапка котика — одна из самых спокойных зон для первой татуировки.</p>
+    <p class="bmap__feel" id="bmap-feel">Внешняя сторона предплечья — одна из самых спокойных зон для первой тату; на косточке запястья и внутреннем сгибе локтя ощущается острее (3–4/5).</p>
     <dl class="bmap__specs">
       <div><dt>сеанс:</dt><dd id="bmap-time">1–3 часа</dd></div>
       <div><dt>одежда:</dt><dd id="bmap-wear">футболка или рубашка с закатываемым рукавом</dd></div>
+      <div><dt>заживление:</dt><dd id="bmap-heal">быстрое и спокойное — старайся не тереть тугим манжетом и ремешком часов.</dd></div>
     </dl>
     <div class="bmap__works-block">
       <p class="bmap__works-head" id="bmap-works-head">кадры из архива на этой зоне (клик открывает лупу):</p>
@@ -542,6 +602,7 @@ ${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — по
     <p class="bmap__disclaimer">шкала ориентировочная — ощущения индивидуальны и зависят от сна, стресса, размера и техники.</p>
     <div class="bmap__foot">
       <button class="bmap__book" type="button" id="bmap-book" data-hint="подставить выбранную зону в сообщение для записи">выбрать зону для записи →</button>
+      <button class="bmap__try" type="button" id="bmap-try" hidden data-hint="открыть примерочную #kalka сразу с этой зоной">примерить в #kalka ✦</button>
     </div>
   </div>
 </div>
@@ -669,6 +730,18 @@ function boardHTML() {
       </div>
 
       <div class="memo__panel" id="panel-care" role="tabpanel" aria-labelledby="tab-care" hidden>
+        <div class="care-tl" id="care-timeline">
+          <div class="care-tl__tabs" role="group" aria-label="этапы заживления татуировки">
+            <button class="care-tl__btn is-active" type="button" data-care-stage="d1">дни 1–3</button>
+            <button class="care-tl__btn" type="button" data-care-stage="d4">дни 4–7</button>
+            <button class="care-tl__btn" type="button" data-care-stage="d8">дни 8–14</button>
+            <button class="care-tl__btn" type="button" data-care-stage="d30">30+ дней</button>
+          </div>
+          <div class="care-tl__box" aria-live="polite">
+            <b class="care-tl__title" id="care-stage-title">Свежая тату: лёгкая краснота, тепло и сукровица — это норма</b>
+            <p class="care-tl__text" id="care-stage-text">Спокойно носи плёнку по схеме мастера или аккуратно промывай тёплой водой с мягким мылом, промакивай бумажным полотенцем и наноси тонкий слой крема.</p>
+          </div>
+        </div>
         <ul class="memo__list">
           <li><b>чистота и аккуратность:</b> мой татуировку чистыми руками тёплой водой с мягким мылом без отдушек и промакивай чистым бумажным полотенцем.</li>
           <li><b>увлажнение без перебора:</b> тонкий слой заживляющего крема — кожа должна дышать, а не преть.</li>

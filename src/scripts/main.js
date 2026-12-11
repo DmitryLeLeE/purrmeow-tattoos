@@ -1042,6 +1042,22 @@
         show(idx === -1 ? 0 : idx);
       });
     }
+    var lbCopyLinkBtn = document.getElementById("lightbox-copy-link");
+    if (lbCopyLinkBtn) {
+      lbCopyLinkBtn.addEventListener("click", function () {
+        if (!currentData || !currentData.id) return;
+        var shareUrl = window.location.origin + window.location.pathname + "?work=" + encodeURIComponent(currentData.id);
+        playSfx("click");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(
+            function () { toast("ссылка на «" + currentData.caption + "» скопирована ★"); },
+            function () { toast("ссылка: ?work=" + currentData.id); }
+          );
+        } else {
+          toast("ссылка: ?work=" + currentData.id);
+        }
+      });
+    }
     if (lbBook) {
       lbBook.addEventListener("click", function () {
         var d = currentData;
@@ -1096,6 +1112,17 @@
     if (!btn) return;
     btn.addEventListener("click", function () { openLightbox(fig, sheetFigures); });
   });
+
+  try {
+    var reqWorkId = new URLSearchParams(window.location.search).get("work");
+    if (reqWorkId) {
+      var targetFig = allFigures.find(function (f) { return f.getAttribute("data-id") === reqWorkId; });
+      if (targetFig) {
+        var targetList = targetFig.getAttribute("data-sheet") === "1" ? sheetFigures : workFigures;
+        setTimeout(function () { openLightbox(targetFig, targetList); }, 180);
+      }
+    }
+  } catch (e) {}
 
   /* ---------- фильтр архива + «коллаж / контакт-лист» ---------- */
   var filterBar = document.getElementById("filterbar");
@@ -1613,6 +1640,41 @@
         if (panel) panel.hidden = !active;
       });
     }
+  var CARE_STAGES = {
+    d1: {
+      title: "Свежая тату: лёгкая краснота, тепло и сукровица — это норма",
+      text: "Спокойно носи плёнку по схеме мастера или аккуратно промывай тёплой водой с мягким мылом, промакивай бумажным полотенцем и наноси тонкий слой крема."
+    },
+    d4: {
+      title: "Начало шелушения: татуировка может стать матовой и слегка зудеть",
+      text: "Не чеши и не сдирай чешуйки — просто мягко увлажняй тонким слоем крема, чтобы кожа не пересыхала и контур остался ровным."
+    },
+    d8: {
+      title: "Финишное заживление: шелушение почти прошло, кожа обновляется",
+      text: "Линии могут временно казаться чуть приглушёнными под тонкой новой кожей. Всё ещё держи паузу от бани, сауны, бассейна и загара."
+    },
+    d30: {
+      title: "Полное заживление: кожа спокойная, пигмент окончательно уселся ♡",
+      text: "Можно возвращаться к обычному режиму, летом защищай тату кремом с SPF — и заглядывай на фото «заживчика»!"
+    }
+  };
+  var careStageBtns = Array.prototype.slice.call(document.querySelectorAll("[data-care-stage]"));
+  var careStageTitle = document.getElementById("care-stage-title");
+  var careStageText = document.getElementById("care-stage-text");
+  if (careStageBtns.length) {
+    careStageBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-care-stage");
+        var st = CARE_STAGES[key];
+        if (!st) return;
+        careStageBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        if (careStageTitle) careStageTitle.textContent = st.title;
+        if (careStageText) careStageText.textContent = st.text;
+        playSfx("click");
+      });
+    });
+  }
+
     memoTabs.forEach(function (tab, idx) {
       tab.addEventListener("click", function () { playSfx("click"); activateMemoTab(tab); });
       tab.addEventListener("keydown", function (e) {
@@ -1654,7 +1716,10 @@
   var stFlipBtn = document.getElementById("stencil-flip");
   var stLayerDown = document.getElementById("stencil-layer-down");
   var stLayerUp = document.getElementById("stencil-layer-up");
+  var stLayerDup = document.getElementById("stencil-layer-dup");
   var stLayerDel = document.getElementById("stencil-layer-del");
+  var stAlpha = document.getElementById("stencil-alpha");
+  var stAlphaVal = document.getElementById("stencil-alpha-val");
   var stSelLabel = document.getElementById("stencil-sel-label");
   var stTextInput = document.getElementById("stencil-text-input");
   var stTextFontBtn = document.getElementById("stencil-text-font");
@@ -1759,12 +1824,14 @@
     var activeInk = "color";
     var activeBg = "paper";
     var activeScale = 1;
+    var activeOpacity = 1;
     var randomTilt = false;
     var manualDeg = 0;
     var moveMode = false;
     var symMode = false;
     var activeFlip = false;
     var textFontMode = "thorn";
+    var KALKA_SESSION_KEY = "purrmeow-kalka-stamps";
     var placedStamps = [];
     var selectedStamp = null;
     var hoverPos = null;
@@ -1772,6 +1839,17 @@
     var dragOffset = { x: 0, y: 0 };
     var canvasArmed = false;
     var pairSeq = 1;
+
+    try {
+      var savedKalka = JSON.parse(sessionStorage.getItem(KALKA_SESSION_KEY) || "[]");
+      if (Array.isArray(savedKalka) && savedKalka.length) {
+        placedStamps = savedKalka.filter(function (it) { return it && typeof it === "object"; });
+        placedStamps.forEach(function (it) {
+          if (it.stamp) ensureStampImage(it.stamp);
+          if (it.pairId && it.pairId >= pairSeq) pairSeq = it.pairId + 1;
+        });
+      }
+    } catch (e) {}
 
     ensureStampImage(activeStamp);
 
@@ -1846,7 +1924,12 @@
       }
       if (stLayerDown) stLayerDown.disabled = !hasSel;
       if (stLayerUp) stLayerUp.disabled = !hasSel;
+      if (stLayerDup) stLayerDup.disabled = !hasSel;
       if (stLayerDel) stLayerDel.disabled = !hasSel;
+      var curOp = hasSel && typeof selectedStamp.opacity === "number" ? selectedStamp.opacity : activeOpacity;
+      var pct = Math.round(curOp * 100);
+      if (stAlpha) stAlpha.value = String(pct);
+      if (stAlphaVal) stAlphaVal.textContent = pct + "%";
       if (stFlipBtn) {
         var fl = hasSel ? Boolean(selectedStamp.flip) : activeFlip;
         stFlipBtn.classList.toggle("is-active", fl);
@@ -2049,12 +2132,13 @@
         ctx.globalCompositeOperation = "multiply";
       }
 
+      var itemOp = typeof item.opacity === "number" ? item.opacity : 1;
       if (isGhost) {
-        ctx.globalAlpha = 0.44;
+        ctx.globalAlpha = 0.44 * itemOp;
       } else if (onPhoto && hideUi !== "alpha") {
-        ctx.globalAlpha = item.ink === "purple" ? 0.84 : (item.ink === "black" ? 0.88 : 0.96);
+        ctx.globalAlpha = (item.ink === "purple" ? 0.84 : (item.ink === "black" ? 0.88 : 0.96)) * itemOp;
       } else {
-        ctx.globalAlpha = item.ink === "purple" ? 0.92 : 1;
+        ctx.globalAlpha = (item.ink === "purple" ? 0.92 : 1) * itemOp;
       }
 
       var boxW = 36 * item.scale;
@@ -2147,6 +2231,10 @@
     }
 
     function syncStencilUI() {
+      try {
+        if (placedStamps.length) sessionStorage.setItem(KALKA_SESSION_KEY, JSON.stringify(placedStamps));
+        else sessionStorage.removeItem(KALKA_SESSION_KEY);
+      } catch (e) {}
       syncSelectedInspector();
       renderStencil(stCtx, stCanvas.width, stCanvas.height, false);
       if (stHint) stHint.classList.toggle("is-gone", placedStamps.length > 0 || activeBg !== "paper");
@@ -2236,6 +2324,7 @@
         stamp: activeStamp,
         ink: activeInk,
         scale: activeScale,
+        opacity: activeOpacity,
         x: pt.x,
         y: pt.y,
         angle: angle,
@@ -2248,6 +2337,7 @@
           stamp: activeStamp,
           ink: activeInk,
           scale: activeScale,
+          opacity: activeOpacity,
           x: stCanvas.width - pt.x,
           y: pt.y,
           angle: -angle,
@@ -2453,7 +2543,36 @@
       syncStencilUI();
       playSfx("click");
     }
+    function duplicateSelectedLayer() {
+      if (!selectedStamp) return;
+      var copy = {};
+      Object.keys(selectedStamp).forEach(function (k) { copy[k] = selectedStamp[k]; });
+      copy.x = Math.min(stCanvas.width - 30, copy.x + 22);
+      copy.y = Math.min(stCanvas.height - 30, copy.y + 22);
+      copy.pairId = 0;
+      placedStamps.push(copy);
+      selectedStamp = copy;
+      syncStencilUI();
+      playSfx("stamp");
+      toast("слой продублирован ⧉");
+    }
+    if (stLayerDup) stLayerDup.addEventListener("click", duplicateSelectedLayer);
     if (stLayerDel) stLayerDel.addEventListener("click", deleteSelectedLayer);
+    if (stAlpha) {
+      stAlpha.addEventListener("input", function () {
+        var op = Math.max(0.25, Math.min(1, Number(stAlpha.value) / 100));
+        if (selectedStamp) {
+          selectedStamp.opacity = op;
+          if (symMode) {
+            var p = getPairPartner(selectedStamp);
+            if (p) p.opacity = op;
+          }
+        } else {
+          activeOpacity = op;
+        }
+        syncStencilUI();
+      });
+    }
 
     if (stTiltBtn) {
       stTiltBtn.addEventListener("click", function () {
@@ -2607,6 +2726,12 @@
           undoStamp();
           toast("последний шаг отменён");
         }
+      } else if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === "d" && selectedStamp) {
+        var rDup = stCanvas.getBoundingClientRect();
+        if (rDup.bottom > 0 && rDup.top < window.innerHeight) {
+          e.preventDefault();
+          duplicateSelectedLayer();
+        }
       } else if ((e.key === "Delete" || e.key === "Backspace") && selectedStamp) {
         var r2 = stCanvas.getBoundingClientRect();
         if (r2.bottom > 0 && r2.top < window.innerHeight) {
@@ -2712,6 +2837,7 @@
   var nekoBtn = document.getElementById("neko-pet");
   var nekoImg = document.getElementById("neko-img");
   var nekoBubble = document.getElementById("neko-bubble");
+  var liftBubbleAboveControls = function () {};
 
   if (nekoBtn && nekoImg) {
     var nekoX = 32;
@@ -2772,7 +2898,7 @@
       return false;
     }
 
-    function liftBubbleAboveControls() {
+    liftBubbleAboveControls = function () {
       if (!nekoBubble || nekoBubble.hidden) return;
       if (nekoBubble.classList.contains("neko__bubble--below")) { nekoBubble.style.bottom = ""; return; }
       var lifts = [0, 36, 72, 108, 144, 180];
@@ -3089,6 +3215,111 @@
   if (moodClose && moodWin) moodClose.addEventListener("click", function () { playSfx("click"); moodWin.close(); });
   if (moodBookBtn) moodBookBtn.addEventListener("click", applyMoodboardToBooking);
   if (builderMoodBtn) builderMoodBtn.addEventListener("click", applyMoodboardToBooking);
+  var moodExportBtn = document.getElementById("moodboard-export");
+  if (moodExportBtn) {
+    moodExportBtn.addEventListener("click", function () {
+      var figs = moodboardFigures();
+      if (!figs.length) {
+        toast("мудборд пуст — сначала отметь понравившиеся работы сердечком ♡");
+        return;
+      }
+      var items = figs.slice(0, 9).map(figureData);
+      var loaded = new Array(items.length);
+      var left = items.length;
+      var finish = function () {
+        try {
+          var cols = items.length === 1 ? 1 : (items.length <= 4 ? 2 : 3);
+          var rows = Math.ceil(items.length / cols);
+          var W = 1080;
+          var pad = 44;
+          var gap = 24;
+          var headH = 128;
+          var footH = 88;
+          var cellW = Math.floor((W - pad * 2 - gap * (cols - 1)) / cols);
+          var imgH = Math.round(cellW * 1.18);
+          var cellH = imgH + 46;
+          var H = headH + pad + rows * cellH + (rows - 1) * gap + pad + footH;
+
+          var cv = document.createElement("canvas");
+          cv.width = W;
+          cv.height = H;
+          var ctx = cv.getContext("2d");
+
+          ctx.fillStyle = "#189a18";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, W, headH);
+          ctx.fillStyle = "#ff8fc8";
+          ctx.fillRect(0, headH - 6, W, 6);
+          ctx.fillStyle = "#fff54f";
+          ctx.font = '400 54px "PurrThorn", Impact, sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText("♡ МОЙ МУДБОРД · PURRMEOW TATTOOS", W / 2, 72);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = '700 20px "PurrPixel", monospace';
+          ctx.fillText("САРАТОВ · ПОДБОРКА ДЛЯ @SAPPYVAMP (" + figs.length + " ШТ.)", W / 2, 108);
+
+          items.forEach(function (d, i) {
+            var r = Math.floor(i / cols);
+            var c = i % cols;
+            var x = pad + c * (cellW + gap);
+            var y = headH + pad + r * (cellH + gap);
+
+            ctx.fillStyle = "#0b5d0b";
+            ctx.fillRect(x + 8, y + 8, cellW, cellH);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#000000";
+            ctx.strokeRect(x, y, cellW, cellH);
+
+            var im = loaded[i];
+            if (im && im.naturalWidth) {
+              var tr = (cellW - 16) / (imgH - 8);
+              var sr = im.naturalWidth / im.naturalHeight;
+              var sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight;
+              if (sr > tr) { sw = sh * tr; sx = (im.naturalWidth - sw) / 2; }
+              else { sh = sw / tr; sy = (im.naturalHeight - sh) / 2; }
+              ctx.drawImage(im, sx, sy, sw, sh, x + 8, y + 8, cellW - 16, imgH - 8);
+            }
+            ctx.fillStyle = "#000000";
+            ctx.font = '700 18px "PurrPixel", monospace';
+            ctx.textAlign = "left";
+            var cap = (d.post ? ("#" + d.post + " ") : "★ ") + d.caption;
+            if (cap.length > 22) cap = cap.slice(0, 21) + "…";
+            ctx.fillText(cap, x + 10, y + imgH + 30);
+          });
+
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, H - footH, W, footH);
+          ctx.fillStyle = "#fff54f";
+          ctx.fillRect(0, H - footH, W, 6);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = '400 36px "PurrThorn", Impact, sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText("PURRPURRMEW.SPACE  ·  @PURRPURRMEW", W / 2, H - 28);
+
+          var a = document.createElement("a");
+          a.href = cv.toDataURL("image/png");
+          a.download = "purrmeow-moodboard.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          playSfx("win");
+          toast("коллаж мудборда сохранён в purrmeow-moodboard.png ★");
+        } catch (err) {
+          toast("экспорт доступен при запуске через сервер (npm run dev / сайт)");
+        }
+      };
+
+      items.forEach(function (d, idx) {
+        var im = new Image();
+        im.onload = function () { loaded[idx] = im; if (--left === 0) finish(); };
+        im.onerror = function () { loaded[idx] = null; if (--left === 0) finish(); };
+        im.src = d.src;
+      });
+    });
+  }
   if (moodClearBtn) {
     moodClearBtn.addEventListener("click", function () {
       if (!moodIds.length) return;
@@ -3245,64 +3476,89 @@
   var ZONE_INFO = {
     "рука": {
       title: "РУКА (ПРЕДПЛЕЧЬЕ / ЗАПЯСТЬЕ)",
-      pain: "★ ★ ☆ ☆ ☆ · 2/5",
+      level: 2,
+      pain: "2/5 · спокойно",
       feel: "Внешняя сторона предплечья — одна из самых спокойных зон для первой тату; на косточке запястья и внутреннем сгибе локтя ощущается острее (3–4/5).",
       time: "1–3 часа (зависит от размера и деталей)",
-      wear: "футболка или рубашка с закатываемым рукавом"
+      wear: "футболка или рубашка с закатываемым рукавом",
+      heal: "быстрое и спокойное — старайся не тереть тугим манжетом и ремешком часов.",
+      kalkaBg: ""
     },
     "плечо": {
       title: "ПЛЕЧО",
-      pain: "★ ★ ☆ ☆ ☆ · 2/5",
+      level: 2,
+      pain: "2/5 · комфортно",
       feel: "Комфортная ровная зона: ощущения мягкие, кожа здесь почти не растягивается при движении, поэтому заживать ей спокойно.",
       time: "1–3 часа",
-      wear: "майка или свободная футболка, которую легко сдвинуть с плеча"
+      wear: "майка или свободная футболка, которую легко сдвинуть с плеча",
+      heal: "очень ровное — первые дни лучше без тяжёлого рюкзака на это плечо.",
+      kalkaBg: ""
     },
     "грудь": {
       title: "ГРУДЬ И КЛЮЧИЦЫ",
-      pain: "★ ★ ★ ★ ☆ · 4/5",
+      level: 4,
+      pain: "4/5 · чувствительно",
       feel: "На мягкой области груди умеренно (3/5), а ближе к грудине и ключицам кожа тонкая прямо над костью — там пощипывает заметно сильнее (4–5/5).",
       time: "1–4 часа (зависит от масштаба)",
-      wear: "свободная рубашка на пуговицах или топ без тугих лямок"
+      wear: "свободная рубашка на пуговицах или топ без тугих лямок",
+      heal: "кожа тонкая — выбирай мягкий хлопок без жёстких швов и косточек.",
+      kalkaBg: "chest"
     },
     "живот": {
       title: "ЖИВОТ И РЁБРА",
-      pain: "★ ★ ★ ★ ☆ · 4/5",
+      level: 4,
+      pain: "4/5 · чувствительно",
       feel: "Одна из самых чувствительных зон из-за тонкой кожи, близости рёбер и движения при дыхании — зато тонкий контур и графика сидят здесь очень выразительно.",
       time: "1.5–4 часа",
-      wear: "мягкие штаны с низкой посадкой и свободный верх"
+      wear: "мягкие штаны с низкой посадкой и свободный верх",
+      heal: "следи, чтобы пояс джинсов и ремень не давили на свежий контур.",
+      kalkaBg: "belly"
     },
     "спина": {
       title: "СПИНА",
-      pain: "★ ★ ★ ☆ ☆ · 3/5",
+      level: 3,
+      pain: "3/5 · умеренно",
       feel: "По лопаткам обычно спокойно (2–3/5), ближе к позвоночнику и нижним рёбрам сильнее чувствуется вибрация (4/5).",
       time: "от 1 часа (мини) до 3–5 часов (крупное)",
-      wear: "толстовка на молнии или рубашка (можно надеть задом наперёд)"
+      wear: "толстовка на молнии или рубашка (можно надеть задом наперёд)",
+      heal: "для крема может пригодиться помощь близких; первые пару ночей лучше спать на боку.",
+      kalkaBg: "back"
     },
     "нога": {
       title: "НОГА (БЕДРО / ГОЛЕНЬ / КОЛЕНО)",
-      pain: "★ ★ ★ ☆ ☆ · 3/5",
+      level: 3,
+      pain: "3/5 · умеренно",
       feel: "Внешнее бедро и икра переносятся спокойно (2–3/5), передняя кость голени, колено и щиколотка заметно острее (4/5).",
       time: "1.5–4 часа",
-      wear: "шорты или широкие штаны, которые легко поднять выше колена"
+      wear: "шорты или широкие штаны, которые легко поднять выше колена",
+      heal: "на голени и щиколотке возможен лёгкий отёк пару дней — носи свободные штаны.",
+      kalkaBg: ""
     },
     "шея": {
       title: "ШЕЯ",
-      pain: "★ ★ ★ ★ ☆ · 4/5",
+      level: 4,
+      pain: "4/5 · чувствительно",
       feel: "Сзади обычно умеренно (3/5), сбоку и спереди кожа тонкая с ощутимой вибрацией (4–5/5).",
       time: "1–2.5 часа",
-      wear: "футболка с открытым воротом и резинка для длинных волос"
+      wear: "футболка с открытым воротом и резинка для длинных волос",
+      heal: "береги от жёстких воротников, шарфов и прямого солнца (после заживления — SPF).",
+      kalkaBg: ""
     }
   };
 
   var bmapBtns = Array.prototype.slice.call(document.querySelectorAll("[data-bzone]"));
+  var bmapShapes = Array.prototype.slice.call(document.querySelectorAll("[data-bzone-shape]"));
   var bmapZoneName = document.getElementById("bmap-zone-name");
   var bmapPain = document.getElementById("bmap-pain");
+  var bmapPainMeter = document.getElementById("bmap-pain-meter");
   var bmapFeel = document.getElementById("bmap-feel");
   var bmapTime = document.getElementById("bmap-time");
   var bmapWear = document.getElementById("bmap-wear");
+  var bmapHeal = document.getElementById("bmap-heal");
   var bmapThumbs = document.getElementById("bmap-thumbs");
   var bmapWorksHead = document.getElementById("bmap-works-head");
   var bmapBookBtn = document.getElementById("bmap-book");
+  var bmapTryBtn = document.getElementById("bmap-try");
   var activeBodyZone = "рука";
 
   function selectBodyZone(zone, announce) {
@@ -3312,11 +3568,23 @@
     bmapBtns.forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-bzone") === zone);
     });
+    bmapShapes.forEach(function (s) {
+      s.classList.toggle("is-active", s.getAttribute("data-bzone-shape") === zone);
+    });
     if (bmapZoneName) bmapZoneName.textContent = info.title;
     if (bmapPain) bmapPain.textContent = info.pain;
+    if (bmapPainMeter) {
+      bmapPainMeter.className = "bmap__meter is-lv" + (info.level || 2);
+      var bars = bmapPainMeter.querySelectorAll("i");
+      for (var bi = 0; bi < bars.length; bi++) {
+        bars[bi].classList.toggle("is-on", bi < (info.level || 2));
+      }
+    }
     if (bmapFeel) bmapFeel.textContent = info.feel;
     if (bmapTime) bmapTime.textContent = info.time;
     if (bmapWear) bmapWear.textContent = info.wear;
+    if (bmapHeal) bmapHeal.textContent = info.heal;
+    if (bmapTryBtn) bmapTryBtn.hidden = !info.kalkaBg;
 
     if (bmapThumbs) {
       bmapThumbs.textContent = "";
@@ -3356,12 +3624,28 @@
         selectBodyZone(btn.getAttribute("data-bzone"), true);
       });
     });
+    bmapShapes.forEach(function (sh) {
+      sh.addEventListener("click", function () {
+        selectBodyZone(sh.getAttribute("data-bzone-shape"), true);
+      });
+    });
   }
   if (bmapBookBtn) {
     bmapBookBtn.addEventListener("click", function () {
       bState.place = activeBodyZone;
       selectBuilderPill("place", activeBodyZone);
       jumpToBuilderWith("зона с карты тела: " + activeBodyZone, null, "зона «" + activeBodyZone + "» подставлена в запись ★");
+    });
+  }
+  if (bmapTryBtn) {
+    bmapTryBtn.addEventListener("click", function () {
+      var info = ZONE_INFO[activeBodyZone];
+      if (!info || !info.kalkaBg) return;
+      var bgTarget = document.querySelector('[data-bg="' + info.kalkaBg + '"]');
+      if (bgTarget) bgTarget.click();
+      var kalkaEl = document.getElementById("kalka");
+      if (kalkaEl) kalkaEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      toast("примерочная открыта с макетом: " + activeBodyZone + " ✦");
     });
   }
 
@@ -3474,6 +3758,7 @@
   var ticketBookBtn = document.getElementById("ticket-book");
   var ticketThemeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ticket-theme]"));
   var ticketArtBtns = Array.prototype.slice.call(document.querySelectorAll("[data-ticket-art]"));
+  var ticketNameInput = document.getElementById("ticket-name");
 
   bindDialogBackdropClose(ticketWin);
 
@@ -3664,7 +3949,9 @@
       ctx.fillStyle = pal.ink;
       ctx.font = '700 26px "PurrPixel", monospace';
       ctx.textAlign = "center";
-      ctx.fillText("ТЕБЕ ВЫПАЛО НАБИТЬ:", W / 2, infoY);
+      var customName = ticketNameInput ? ticketNameInput.value.trim() : "";
+      var headingText = customName ? ("ПРОРОЧЕСТВО ДЛЯ " + customName.toUpperCase() + ":") : "ТЕБЕ ВЫПАЛО НАБИТЬ:";
+      ctx.fillText(headingText, W / 2, infoY);
 
       ctx.fillStyle = pal.title;
       var motifUpper = data.motif.toUpperCase();
@@ -3794,6 +4081,11 @@
     });
   });
 
+  if (ticketNameInput) {
+    ticketNameInput.addEventListener("input", function () {
+      drawProphecyTicket();
+    });
+  }
   ticketArtBtns.forEach(function (b) {
     b.addEventListener("click", function () {
       ticketArtMode = b.getAttribute("data-ticket-art") || "pixel";
