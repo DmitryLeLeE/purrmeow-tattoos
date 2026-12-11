@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v16).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v20).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -2637,26 +2637,117 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
 .contra__cat {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: 16px;
+  padding: 14px 16px;
   background: #0d0d11;
   color: var(--paper);
   border: 3px solid #000;
   box-shadow: 4px 4px 0 #000;
+  position: relative;
+  overflow: hidden;
   transition: transform 0.14s steps(2, end);
 }
-.contra__cat.is-ok { border-color: #189a18; }
+.contra__cat.is-ok { border-color: #189a18; box-shadow: 4px 4px 0 #0b5d0b; }
 .contra__cat.is-warn { border-color: #d4a600; background: #1a1608; }
-.contra__cat.is-stop { border-color: #cf0000; background: #1f070c; }
+.contra__cat.is-stop { border-color: #cf0000; background: #1f070c; box-shadow: 4px 4px 0 #7a0014; }
 .contra__cat.is-hop { transform: translateY(-4px); }
 
-.contra__img {
+.contra__cat-wrapper {
+  position: relative;
   flex: 0 0 auto;
-  width: 76px;
-  height: auto;
-  padding: 3px;
-  background: var(--paper);
+  width: 128px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #171720;
   border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  overflow: hidden;
+}
+.contra__img {
+  width: 108px;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: bottom center;
+  position: relative;
+  z-index: 2;
+}
+.contra__cat.is-ok .contra__img { animation: cat-happy-bounce 1.15s steps(4, end) infinite; }
+.contra__cat.is-warn .contra__img { animation: cat-worried-sway 1.5s steps(4, end) infinite; }
+.contra__cat.is-stop .contra__img { animation: cat-alarm-tremble 0.24s steps(2, end) infinite; }
+
+.contra__cat-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.contra__cat.is-ok .contra__cat-particles::before {
+  content: "✦ ♡ ✦";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 400 12px/1 var(--pix);
+  color: var(--hi);
+  white-space: nowrap;
+  animation: particle-float-up 1.7s linear infinite;
+}
+.contra__cat.is-warn .contra__cat-particles::before {
+  content: "☾ ? ☾";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 400 11px/1 var(--pix);
+  color: var(--accent);
+  white-space: nowrap;
+  animation: particle-float-sway 1.5s linear infinite;
+}
+.contra__cat.is-stop .contra__cat-particles::before {
+  content: "⚡ ⚠ ⚡";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 400 12px/1 var(--pix);
+  color: #ff4040;
+  white-space: nowrap;
+  animation: particle-shake-flash 0.4s steps(2, end) infinite;
+}
+
+@keyframes cat-happy-bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(-3px) scale(0.96, 1.05); }
+  50% { transform: translateY(-10px) scale(1.04, 0.95); }
+  75% { transform: translateY(-4px) scale(1.02, 1); }
+}
+@keyframes cat-worried-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-5deg) translateY(-2px); }
+  75% { transform: rotate(5deg) translateY(-2px); }
+}
+@keyframes cat-alarm-tremble {
+  0%, 100% { transform: translate(1px, 1px) scale(1.05); }
+  25% { transform: translate(-1.5px, -1px); }
+  50% { transform: translate(-1px, 1.5px); }
+  75% { transform: translate(1.5px, -1px); }
+}
+@keyframes particle-float-up {
+  0% { transform: translate(-50%, 12px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(-50%, -18px); opacity: 0; }
+}
+@keyframes particle-float-sway {
+  0% { transform: translate(-50%, 8px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 5px), -14px); opacity: 0; }
+}
+@keyframes particle-shake-flash {
+  0%, 100% { opacity: 1; transform: translate(calc(-50% + 1px), -1px); }
+  50% { opacity: 0.25; transform: translate(calc(-50% - 1px), 1px); }
 }
 .contra__speech { min-width: 0; }
 .contra__badge {
