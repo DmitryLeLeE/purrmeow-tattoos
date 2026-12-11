@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v9).
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v10).
    • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
    • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики и машинка
    • Единый лайтбокс с панорамной лупой 1:1 (курсор + палец) и кнопкой «в запись»
@@ -828,6 +828,14 @@
       lastFocused = null;
     });
     if (btnClose) btnClose.addEventListener("click", function () { playSfx("click"); closeLightbox(); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        playSfx("click");
+        closeLightbox();
+      }
+    });
     if (btnPrev) btnPrev.addEventListener("click", function () { playSfx("click"); show(current - 1); });
     if (btnNext) btnNext.addEventListener("click", function () { playSfx("click"); show(current + 1); });
     if (btnZoom) btnZoom.addEventListener("click", function () { playSfx("click"); setZoom(!dialog.classList.contains("is-zoomed")); });
@@ -1000,10 +1008,20 @@
     var offsetY = 0;
     var didDrag = false;
 
-    if (isDraggable && stId && savedStickers[stId]) {
+    function applySavedStickerPos() {
+      if (!isDraggable || !stId || !savedStickers[stId]) return;
+      var pos = window.getComputedStyle(el).position;
+      if (pos === "static") {
+        el.style.transform = "";
+        return;
+      }
       offsetX = Number(savedStickers[stId].x) || 0;
       offsetY = Number(savedStickers[stId].y) || 0;
       el.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
+    }
+    applySavedStickerPos();
+    if (isDraggable && stId) {
+      window.addEventListener("resize", applySavedStickerPos);
     }
 
     if (isDraggable) {
@@ -1188,6 +1206,14 @@
         clubWin.close();
       });
     }
+    clubWin.addEventListener("click", function (e) {
+      if (e.target !== clubWin) return;
+      var r = clubWin.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        playSfx("click");
+        clubWin.close();
+      }
+    });
     if (clubAttachBtn) {
       clubAttachBtn.addEventListener("click", function () {
         var code = getClubCode();
@@ -1409,6 +1435,7 @@
   var stAngEl = document.getElementById("stencil-ang");
   var stScaleDown = document.getElementById("stencil-scale-down");
   var stScaleUp = document.getElementById("stencil-scale-up");
+  var stFlipBtn = document.getElementById("stencil-flip");
 
   if (stCanvas && stCtx) {
     var STAMP_SOURCES = {
@@ -1467,6 +1494,7 @@
     var randomTilt = true;
     var manualDeg = 0;
     var moveMode = false;
+    var activeFlip = false;
     var placedStamps = [];
     var hoverPos = null;
     var draggingStamp = null;
@@ -1621,6 +1649,7 @@
       ctx.save();
       ctx.translate(item.x, item.y);
       ctx.rotate(item.angle);
+      if (item.flip) ctx.scale(-1, 1);
       if (onPhoto && item.ink !== "color" && !isGhost) {
         ctx.globalCompositeOperation = "multiply";
       }
@@ -1645,13 +1674,13 @@
         }
       }
 
-      if (isGhost) {
+      if (isGhost || item === draggingStamp) {
         ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 0.65;
+        ctx.globalAlpha = isGhost ? 0.65 : 0.9;
         ctx.strokeStyle = onPhoto ? "#fff54f" : "#4b1d96";
         ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.5;
-        var boxR = 26 * item.scale;
+        ctx.lineWidth = isGhost ? 1.5 : 2;
+        var boxR = 28 * item.scale;
         ctx.strokeRect(-boxR, -boxR, boxR * 2, boxR * 2);
       }
       ctx.restore();
@@ -1668,7 +1697,8 @@
           scale: activeScale,
           x: hoverPos.x,
           y: hoverPos.y,
-          angle: randomTilt ? 0 : (manualDeg * Math.PI / 180)
+          angle: randomTilt ? 0 : (manualDeg * Math.PI / 180),
+          flip: activeFlip
         }, true);
       }
 
@@ -1763,10 +1793,12 @@
       }
 
       var angle = randomTilt ? ((Math.random() - 0.5) * 0.55) : (manualDeg * Math.PI / 180);
-      var created = { stamp: activeStamp, ink: activeInk, scale: activeScale, x: pt.x, y: pt.y, angle: angle };
+      var created = { stamp: activeStamp, ink: activeInk, scale: activeScale, x: pt.x, y: pt.y, angle: angle, flip: activeFlip };
       placedStamps.push(created);
-      draggingStamp = created;
-      dragOffset = { x: 0, y: 0 };
+      if (e.pointerType === "mouse") {
+        draggingStamp = created;
+        dragOffset = { x: 0, y: 0 };
+      }
       syncStencilUI();
       playSfx("stamp");
     });
@@ -1809,6 +1841,7 @@
           }
           stCanvas.classList.remove("is-move");
         }
+        syncStencilUI();
         playSfx("click");
       });
     });
@@ -1852,6 +1885,7 @@
         Array.prototype.slice.call(document.querySelectorAll("[data-ink]")).forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
+        syncStencilUI();
         playSfx("click");
       });
     });
@@ -1889,6 +1923,15 @@
     }
     if (stRotL) stRotL.addEventListener("click", function () { nudgeAngle(-15); });
     if (stRotR) stRotR.addEventListener("click", function () { nudgeAngle(15); });
+    if (stFlipBtn) {
+      stFlipBtn.addEventListener("click", function () {
+        activeFlip = !activeFlip;
+        stFlipBtn.classList.toggle("is-active", activeFlip);
+        stFlipBtn.setAttribute("aria-pressed", activeFlip ? "true" : "false");
+        syncStencilUI();
+        playSfx("click");
+      });
+    }
 
     if (stTiltBtn) {
       stTiltBtn.addEventListener("click", function () {
@@ -2052,17 +2095,18 @@
     };
     var meowIdx = 0;
 
-    function alignBubble(screenX) {
+    function alignBubble(screenX, screenY) {
       if (!nekoBubble) return;
-      nekoBubble.classList.remove("neko__bubble--left", "neko__bubble--right");
+      nekoBubble.classList.remove("neko__bubble--left", "neko__bubble--right", "neko__bubble--below");
       if (screenX < 140) nekoBubble.classList.add("neko__bubble--left");
       else if (screenX > window.innerWidth - 150) nekoBubble.classList.add("neko__bubble--right");
+      if (typeof screenY === "number" && screenY < 96) nekoBubble.classList.add("neko__bubble--below");
     }
 
     function nekoSay(text, ms) {
       if (!nekoBubble) { toast(text); return; }
       var rect = nekoBtn.getBoundingClientRect();
-      alignBubble(rect.left + rect.width / 2);
+      alignBubble(rect.left + rect.width / 2, rect.top);
       nekoBubble.textContent = text;
       nekoBubble.hidden = false;
       clearTimeout(bubbleTimer);
@@ -2139,6 +2183,13 @@
 
     document.addEventListener("keydown", function (e) {
       if (nekoFree && e.key === "Escape") setNekoFree(false);
+    });
+    window.addEventListener("resize", function () {
+      if (!nekoFree) return;
+      freeX = Math.max(8, Math.min(window.innerWidth - 52, freeX));
+      freeY = Math.max(44, Math.min(window.innerHeight - 54, freeY));
+      nekoBtn.style.left = Math.round(freeX) + "px";
+      nekoBtn.style.top = Math.round(freeY) + "px";
     });
 
     if (!reduceMotion) {

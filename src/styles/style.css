@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v9).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v10).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -668,7 +668,7 @@ html[data-skin="night"] .inkcut--heart img { filter: invert(1); }
   user-select: none;
 }
 .sticker:hover { z-index: 12; }
-.sticker.is-dragging { z-index: 35; }
+.sticker.is-dragging { z-index: 35; touch-action: none; }
 .sticker.is-popped img { filter: drop-shadow(2px 2px 0 var(--accent-deep)); }
 
 .say { position: relative; }
@@ -1672,8 +1672,7 @@ html[data-skin="night"] .foot::before { filter: invert(1); }
 .lightbox__stage { display: flex; align-items: center; gap: 8px; padding: 10px 8px 0; }
 .lightbox__viewport { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; max-height: 64vh; overflow: hidden; }
 .lightbox__img { width: auto; max-height: 62vh; margin: 0 auto; padding: 6px; background: var(--paper); cursor: zoom-in; }
-.lightbox.is-zoomed .lightbox__viewport { display: block; overflow: auto; text-align: center; }
-.lightbox.is-zoomed .lightbox__img { max-height: none; max-width: none; width: min(145%, 940px); height: auto; cursor: zoom-out; }
+
 
 .lightbox__nav { flex: 0 0 auto; width: 44px; height: 44px; border: 3px solid var(--hi); background: #000; color: var(--hi); font: 400 20px/1 var(--pix); }
 .lightbox__nav:hover { background: var(--hi); color: var(--hi-ink); }
@@ -1957,7 +1956,7 @@ html[data-skin="bit1"] .hero__promo-dot { color: #fff; }
   text-align: center;
   font: 400 10px/1 var(--pix);
 }
-.stencil__canvas.is-move { cursor: grab; }
+.stencil__canvas.is-move { cursor: grab; touch-action: none; }
 .stencil__canvas.is-move:active { cursor: grabbing; }
 
 /* панорамная лупа 1:1 в лайтбоксе (плавное следование за курсором и пальцем) */
@@ -1974,7 +1973,6 @@ html[data-skin="bit1"] .hero__promo-dot { color: #fff; }
   max-width: 100%;
   cursor: zoom-out;
   will-change: transform;
-  transition: transform-origin 0.04s linear;
 }
 
 /* строка сброса стикеров в подвале */
@@ -2039,6 +2037,16 @@ html[data-skin="bit1"] .hero__promo-dot { color: #fff; }
 .neko__bubble--left::after { left: 16px; margin-left: 0; }
 .neko__bubble--right { left: auto; right: 0; transform: none; }
 .neko__bubble--right::after { left: auto; right: 16px; margin-left: 0; }
+.neko__bubble--below { bottom: auto; top: calc(100% + 8px); }
+.neko__bubble--below::after {
+  top: auto;
+  bottom: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 2px solid #000;
+  border-top: 2px solid #000;
+  transform: translateY(3px) rotate(45deg);
+}
 
 .neko__zzz {
   display: none;

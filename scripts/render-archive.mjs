@@ -367,6 +367,7 @@ ${chapterHTML("04 //", "КАЛЬКА И ПРИМЕРОЧНАЯ", "прикинь
         <button class="st-mini" type="button" id="stencil-rot-l" aria-label="повернуть влево" data-hint="повернуть штамп влево (или крути колесо мыши)">↺</button>
         <span class="stencil__readout" id="stencil-ang">авто</span>
         <button class="st-mini" type="button" id="stencil-rot-r" aria-label="повернуть вправо" data-hint="повернуть штамп вправо (или крути колесо мыши)">↻</button>
+        <button class="st-mini" type="button" id="stencil-flip" aria-pressed="false" aria-label="отразить штамп по горизонтали" data-hint="отзеркалить штамп по горизонтали">⇄</button>
         <button class="st-mini is-active" type="button" id="stencil-tilt" aria-pressed="true" data-hint="случайный наклон штампа при клике">криво</button>
         <button class="st-mini" type="button" id="stencil-move" aria-pressed="false" data-hint="режим перетаскивания уже поставленных штампов">двигать</button>
       </div>
