@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v13).
+   purrmeow tattoos — финальная чистая таблица стилей в эстетике нулевых (v14).
 
    • Два собственных шрифта (.woff2): PurrThorn + PurrPixel (+ Neucha / PT Mono)
    • 4 полностью выверенных скина (зелёный / ночь / зин / 1-bit) с контрастными
@@ -2449,6 +2449,7 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
 .bmap__thumb img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .bmap__thumb span { font: 400 9px/1.2 var(--pix); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.bmap__disclaimer { margin: 0; font: 400 10px/1.4 var(--pix); color: #b9b9b9; }
 .bmap__book {
   width: 100%;
   padding: 10px 14px;

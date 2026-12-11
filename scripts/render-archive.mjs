@@ -15,7 +15,7 @@ const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const esc = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const dot = (iso) => { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
+const dot = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
 
 const STATE = { fresh: "свежее", healed: "зажившее" };
 const KIND = { work: "работа", sketch: "эскиз", mockup: "примерка", process: "процесс" };
@@ -77,22 +77,27 @@ function shotHTML(item, opt = {}) {
   if (opt.taped) classes.push("shot--taped");
   if (opt.polaroid) classes.push("shot--polaroid");
 
-  const padPost = String(item.post).padStart(3, "0");
+  const hasPost = Boolean(item.post);
+  const padPost = hasPost ? String(item.post).padStart(3, "0") : "";
+  const dateStr = dot(item.date);
   const st = stateOf(item);
+  const metaParts = [st, dateStr].filter(Boolean).join(" · ");
   const metaFoot = opt.polaroid
-    ? `<span class="shot__printline" aria-hidden="true"><span>№${padPost} · ${esc(item.caption)}</span><span>${esc(st)} · ${dot(item.date)}</span></span>`
-    : `<span class="shot__sheetmeta" aria-hidden="true"><b>#${padPost} ${esc(item.caption)}</b><span>${esc(st)} · ${dot(item.date)}</span></span>`;
+    ? `<span class="shot__printline" aria-hidden="true"><span>${hasPost ? "№" + padPost + " · " : ""}${esc(item.caption)}</span><span>${esc(metaParts)}</span></span>`
+    : `<span class="shot__sheetmeta" aria-hidden="true"><b>${hasPost ? "#" + padPost + " " : ""}${esc(item.caption)}</b><span>${esc(metaParts || "личный архив")}</span></span>`;
+  const tagText = hasPost ? `#${item.post} · ${st}` : st;
+  const hintPrefix = hasPost ? `кадр #${item.post}: ` : "работа: ";
+  const ariaParts = [esc(label), item.note ? esc(item.note) : "", esc(st), dateStr, hasPost ? `пост ${item.post}` : "личный архив"].filter(Boolean).join(", ");
 
   return `<figure class="${classes.join(" ")}"${place(opt)}` +
     ` data-id="${esc(item.id)}" data-zone="${esc(item.zone || "")}" data-tags="${esc((item.tags || []).join(","))}"` +
-    ` data-caption="${esc(item.caption)}" data-note="${esc(item.note || "")}" data-link="${CHANNEL}/${item.post}"` +
-    ` data-post="${item.post}" data-date="${dot(item.date)}"` +
+    ` data-caption="${esc(item.caption)}" data-note="${esc(item.note || "")}" data-link="${hasPost ? `${CHANNEL}/${item.post}` : CHANNEL}"` +
+    ` data-post="${hasPost ? item.post : ""}" data-date="${dateStr}"` +
     ` data-kind="${item.kind}" data-status="${item.status || ""}"` +
     ` data-state="${esc(st)}">` +
-    `<button class="shot__btn" type="button" data-hint="кадр #${item.post}: ${esc(label)} (${esc(st)})" aria-label="открыть кадр крупно: ${esc(label)}` +
-    `${item.note ? ", " + esc(item.note) : ""}, ${esc(st)}, ${dot(item.date)}, пост ${item.post}">` +
+    `<button class="shot__btn" type="button" data-hint="${hintPrefix}${esc(label)} (${esc(st)})" aria-label="открыть кадр крупно: ${ariaParts}">` +
     imgTag(item, `(max-width: 760px) ${opt.m || 90}vw, ${size}`, !opt.eager) +
-    `<span class="fav-mark" aria-hidden="true">♥</span><span class="shot__tag" aria-hidden="true">#${item.post} · ${esc(st)}</span>` +
+    `<span class="fav-mark" aria-hidden="true">♥</span><span class="shot__tag" aria-hidden="true">${esc(tagText)}</span>` +
     metaFoot +
     `</button>` +
     `</figure>`;
@@ -322,7 +327,7 @@ ${chapterHTML("04 //", "КАЛЬКА И КОНСТРУКТОР", "собери �
   <div class="stencil__bar">
     <div class="stencil__cats" role="tablist" aria-label="категории элементов конструктора">
       <button class="st-cat is-active" type="button" role="tab" aria-selected="true" data-st-cat="parts" data-hint="крылья, рожки, венки, банты, цепи, ленты">модули <span>17</span></button>
-      <button class="st-cat" type="button" role="tab" aria-selected="false" data-st-cat="sketches" data-hint="20 готовых пиксель-эскизов">эскизы <span>20</span></button>
+      <button class="st-cat" type="button" role="tab" aria-selected="false" data-st-cat="sketches" data-hint="21 готовый пиксель-эскиз">эскизы <span>21</span></button>
       <button class="st-cat" type="button" role="tab" aria-selected="false" data-st-cat="base" data-hint="авторская тушь мастера, стикеры и символы">тушь / база <span>10</span></button>
       <button class="st-mix" type="button" id="stencil-mix" data-hint="собрать готовую многослойную композицию в один клик">🎲 собрать флеш</button>
     </div>
@@ -371,6 +376,7 @@ ${chapterHTML("04 //", "КАЛЬКА И КОНСТРУКТОР", "собери �
         <button class="st-btn st-btn--ico" type="button" data-stamp="sk-moon-cat" data-label="кот на луне" data-hint="пиксельный эскиз: кот на луне"><img class="pix-gif st-ico" src="images/roulette/moon-cat.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>кот на луне</span></button>
         <button class="st-btn st-btn--ico" type="button" data-stamp="sk-spider-lily" data-label="паук и лилия" data-hint="пиксельный эскиз: паук и лилия"><img class="pix-gif st-ico" src="images/roulette/spider-lily.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>паук и лилия</span></button>
         <button class="st-btn st-btn--ico" type="button" data-stamp="sk-cherries" data-label="вишенки" data-hint="пиксельный эскиз: вишенки"><img class="pix-gif st-ico" src="images/roulette/cherries.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>вишенки</span></button>
+        <button class="st-btn st-btn--ico" type="button" data-stamp="sk-seraphim" data-label="серафим" data-hint="пиксельный эскиз: шестикрылый серафим"><img class="pix-gif st-ico" src="images/roulette/seraphim.webp" width="22" height="22" alt="" loading="lazy" decoding="async"><span>серафим</span></button>
       </div>
     </div>
 
@@ -533,6 +539,7 @@ ${chapterHTML("06 //", "КАРТА ТЕЛА", "нажми на зону — по
       <p class="bmap__works-head" id="bmap-works-head">кадры из архива на этой зоне (клик открывает лупу):</p>
       <div class="bmap__thumbs" id="bmap-thumbs"></div>
     </div>
+    <p class="bmap__disclaimer">шкала ориентировочная — ощущения индивидуальны и зависят от сна, стресса, размера и техники.</p>
     <div class="bmap__foot">
       <button class="bmap__book" type="button" id="bmap-book" data-hint="подставить выбранную зону в сообщение для записи">выбрать зону для записи →</button>
     </div>
@@ -574,7 +581,7 @@ function doorHTML() {
           </div>
         </div>
         <div class="roulette__foot">
-          <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет один из 20 пиксельных эскизов</span>
+          <span class="roulette__note" id="roulette-note">нажми «крутить» — выпадет один из 21 пиксель-эскиза</span>
           <div class="roulette__acts">
             <button class="roulette__ticket" type="button" id="roulette-ticket" data-hint="собрать вертикальный билет-пророчество 9:16 для сторис">билет 9:16 ✦</button>
             <button class="roulette__apply" type="button" id="roulette-apply" hidden data-hint="перенести выпавшую идею в сообщение ниже">в сообщение ↓</button>
@@ -655,16 +662,17 @@ function boardHTML() {
           <li><b>выспись и поешь</b> за 1–2 часа до сеанса — на голодный желудок кожа и голова устают быстрее.</li>
           <li><b>без алкоголя за сутки</b> до татуировки — так кожа спокойнее принимает пигмент и меньше кровит.</li>
           <li><b>удобная свободная одежда</b> с лёгким доступом к зоне татуировки, которую не жалко случайно задеть краской.</li>
+          <li><b>без самовольных обезболивающих кремов</b> — если переживаешь за ощущения, обсудим это заранее до сеанса.</li>
           <li><b>если нервничаешь — это нормально</b>, можно взять с собой наушники, воду или сладкое, на сеансе всё спокойно.</li>
         </ul>
       </div>
 
       <div class="memo__panel" id="panel-care" role="tabpanel" aria-labelledby="tab-care" hidden>
         <ul class="memo__list">
-          <li><b>чистота и аккуратность:</b> мягко промывай свежую татуировку тёплой водой, промакивай чистым бумажным полотенцем.</li>
+          <li><b>чистота и аккуратность:</b> мой татуировку чистыми руками тёплой водой с мягким мылом без отдушек и промакивай чистым бумажным полотенцем.</li>
           <li><b>увлажнение без перебора:</b> тонкий слой заживляющего крема — кожа должна дышать, а не преть.</li>
           <li><b>не сдирай и не чеши корочки</b>, даже если очень хочется — иначе можно вытащить кусочек контура.</li>
-          <li><b>на первые 2 недели:</b> пауза от бани, сауны, бассейна, горячих ванн и активного загара. Точную схему ухода расскажу лично после сеанса.</li>
+          <li><b>на первые 2–4 недели:</b> пауза от бани, сауны, бассейна, горячих ванн и активного загара; на солнце после заживления используй SPF. Точную схему ухода расскажу лично после сеанса.</li>
         </ul>
       </div>
 

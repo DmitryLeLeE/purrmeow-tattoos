@@ -1,5 +1,5 @@
 /* ==========================================================================
-   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v13).
+   purrmeow tattoos — финальный интерактив в духе авторских сайтов нулевых (v14).
    • 4 скина (зелёный / ночь / зин / 1-bit) + динамическая пиксельная фавиконка
    • WebAudio 3-трековый чиптюн-синт + Canvas-эквалайзер + 8-бит клики и машинка
    • Единый лайтбокс с панорамной лупой 1:1 (курсор + палец) и кнопкой «в запись»
@@ -575,7 +575,7 @@
     }
     if (metkaLabel) metkaLabel.textContent = "кадр";
     if (shown) {
-      if (metkaPost) metkaPost.textContent = "пост " + shown.getAttribute("data-post");
+      if (metkaPost) { var sp = shown.getAttribute("data-post"); metkaPost.textContent = sp ? ("пост " + sp) : (shown.getAttribute("data-caption") || "архив"); }
       if (metkaDate) metkaDate.textContent = shown.getAttribute("data-date") || "";
       if (metkaState) metkaState.textContent = shown.getAttribute("data-state") || "";
     } else {
@@ -882,8 +882,11 @@
         : (currentData.isSheet ? "★ просмотр эскиза" : "★ просмотр кадра");
     }
     if (lbBook) lbBook.textContent = currentData.isSheet ? "хочу этот лист → записаться" : "хочу похожее → записаться";
+    if (lbLink) {
+      lbLink.textContent = currentData.post ? "открыть пост в Telegram ↗" : "канал в Telegram ↗";
+    }
     if (lbMeta) {
-      lbMeta.textContent = [currentData.state, currentData.date, "пост #" + currentData.post].filter(Boolean).join(" · ");
+      lbMeta.textContent = [currentData.state, currentData.date, currentData.post ? ("пост #" + currentData.post) : "личный архив мастера"].filter(Boolean).join(" · ");
     }
     if (lbTagsEl) {
       lbTagsEl.textContent = "";
@@ -1040,9 +1043,11 @@
         var d = currentData;
         closeLightbox();
         if (!d) return;
-        var extra = (d.isSheet ? "лист из поста #" : "референс из поста #") + d.post + " «" + d.caption + "»";
+        var extra = d.post
+          ? ((d.isSheet ? "лист из поста #" : "референс из поста #") + d.post + " «" + d.caption + "»")
+          : ("референс «" + d.caption + "»");
         var ideaMode = d.isSheet ? "лист из канала" : "придумаем вместе";
-        jumpToBuilderWith(extra, ideaMode, "пост #" + d.post + " добавлен в сообщение для @sappyvamp ★");
+        jumpToBuilderWith(extra, ideaMode, (d.post ? ("пост #" + d.post) : ("работа «" + d.caption + "»")) + " добавлена в сообщение для @sappyvamp ★");
       });
     }
 
@@ -1479,7 +1484,7 @@
     "ножницы с бантом", "звёзды и котик", "зайка", "страшилка",
     "бабочка", "колючая ветка", "солнце и луна", "кинжал в шипах",
     "череп с крыльями", "паутинка и звёзды", "лотос с сердечком",
-    "летучая мышь", "готический глаз", "котик на луне", "паук и лилия", "вишенки в шипах"
+    "летучая мышь", "готический глаз", "котик на луне", "паук и лилия", "вишенки в шипах", "серафим"
   ];
   var MOTIF_PIXELS = {
     "зубки": "images/roulette/teeth.webp",
@@ -1501,7 +1506,8 @@
     "готический глаз": "images/roulette/goth-eye.webp",
     "котик на луне": "images/roulette/moon-cat.webp",
     "паук и лилия": "images/roulette/spider-lily.webp",
-    "вишенки в шипах": "images/roulette/cherries.webp"
+    "вишенки в шипах": "images/roulette/cherries.webp",
+    "серафим": "images/roulette/seraphim.webp"
   };
 
   function syncReelArt(motif, pop) {
@@ -1695,7 +1701,8 @@
       "sk-goth-eye": "images/roulette/goth-eye.webp",
       "sk-moon-cat": "images/roulette/moon-cat.webp",
       "sk-spider-lily": "images/roulette/spider-lily.webp",
-      "sk-cherries": "images/roulette/cherries.webp"
+      "sk-cherries": "images/roulette/cherries.webp",
+      "sk-seraphim": "images/roulette/seraphim.webp"
     };
     var BG_SOURCES = {
       chest: "images/mockups/mock-chest.webp",
@@ -2529,7 +2536,7 @@
     var MIX_CENTERS = [
       "sk-cyber-cat", "sk-thorn-heart", "sk-teeth", "sk-bunny", "sk-moth-roses",
       "sk-goth-eye", "sk-skull-wings", "sk-butterfly", "sk-bat", "sk-lotus",
-      "sk-cherries", "sk-stars-cat", "sk-dagger", "sk-moon-cat"
+      "sk-cherries", "sk-stars-cat", "sk-dagger", "sk-moon-cat", "sk-seraphim"
     ];
     var MIX_TOPS = ["mod-horns", "mod-halo", "mod-crown", "mod-bow", "mod-spider"];
     var MIX_BOTTOMS = ["mod-barbed-wire", "mod-chain-lock", "mod-ribbon", "mod-bandaid", "mod-teardrops", "mod-rose"];
@@ -2947,7 +2954,8 @@
     var posts = [];
     var seen = {};
     figs.forEach(function (f) {
-      var p = "#" + f.getAttribute("data-post");
+      var rawP = f.getAttribute("data-post");
+      var p = rawP ? ("#" + rawP) : ("«" + (f.getAttribute("data-caption") || "работа") + "»");
       if (!seen[p]) { seen[p] = true; posts.push(p); }
     });
     if (moodWin && moodWin.open) moodWin.close();
@@ -2983,7 +2991,7 @@
       im.loading = "lazy";
       var cap = document.createElement("span");
       cap.className = "mood-item__cap";
-      cap.textContent = "#" + d.post + " " + d.caption;
+      cap.textContent = (d.post ? ("#" + d.post + " ") : "★ ") + d.caption;
       openBtn.appendChild(im);
       openBtn.appendChild(cap);
       openBtn.addEventListener("click", function () {
@@ -3180,49 +3188,49 @@
     "рука": {
       title: "РУКА (ПРЕДПЛЕЧЬЕ / ЗАПЯСТЬЕ)",
       pain: "★ ★ ☆ ☆ ☆ · 2/5",
-      feel: "Как царапка котика — одна из самых комфортных зон, идеально для первой татуировки и тонких линий.",
-      time: "1–3 часа (зависит от детализации)",
+      feel: "Внешняя сторона предплечья — одна из самых спокойных зон для первой тату; на косточке запястья и внутреннем сгибе локтя ощущается острее (3–4/5).",
+      time: "1–3 часа (зависит от размера и деталей)",
       wear: "футболка или рубашка с закатываемым рукавом"
     },
     "плечо": {
       title: "ПЛЕЧО",
       pain: "★ ★ ☆ ☆ ☆ · 2/5",
-      feel: "Спокойная зона с хорошей кожей — ощущения ровные, контур заживает быстро и чётко.",
-      time: "1.5–3 часа",
+      feel: "Комфортная ровная зона: ощущения мягкие, кожа здесь почти не растягивается при движении, поэтому заживать ей спокойно.",
+      time: "1–3 часа",
       wear: "майка или свободная футболка, которую легко сдвинуть с плеча"
     },
     "грудь": {
       title: "ГРУДЬ И КЛЮЧИЦЫ",
       pain: "★ ★ ★ ★ ☆ · 4/5",
-      feel: "Ближе к ключицам и центру ощутимо пощипывает, но симметричные орнаменты и крылья тут выглядят вау.",
-      time: "2–4 часа",
+      feel: "На мягкой области груди умеренно (3/5), а ближе к грудине и ключицам кожа тонкая прямо над костью — там пощипывает заметно сильнее (4–5/5).",
+      time: "1–4 часа (зависит от масштаба)",
       wear: "свободная рубашка на пуговицах или топ без тугих лямок"
     },
     "живот": {
       title: "ЖИВОТ И РЁБРА",
       pain: "★ ★ ★ ★ ☆ · 4/5",
-      feel: "Чувствительная зона: придётся спокойно подышать, зато посадка эскизов с крыльями и звёздами — пушка.",
-      time: "2–4 часа",
+      feel: "Одна из самых чувствительных зон из-за тонкой кожи, близости рёбер и движения при дыхании — зато тонкий контур и графика сидят здесь очень выразительно.",
+      time: "1.5–4 часа",
       wear: "мягкие штаны с низкой посадкой и свободный верх"
     },
     "спина": {
       title: "СПИНА",
       pain: "★ ★ ★ ☆ ☆ · 3/5",
-      feel: "По лопаткам спокойно, ближе к позвоночнику чувствуется вибрация — идеальный холст для крупных композиций.",
-      time: "2.5–5 часов",
+      feel: "По лопаткам обычно спокойно (2–3/5), ближе к позвоночнику и нижним рёбрам сильнее чувствуется вибрация (4/5).",
+      time: "от 1 часа (мини) до 3–5 часов (крупное)",
       wear: "толстовка на молнии или рубашка (можно надеть задом наперёд)"
     },
     "нога": {
       title: "НОГА (БЕДРО / ГОЛЕНЬ / КОЛЕНО)",
       pain: "★ ★ ★ ☆ ☆ · 3/5",
-      feel: "Бедро и икра переносятся очень легко, у коленки и косточки голени поострее — здесь больше всего наших работ!",
+      feel: "Внешнее бедро и икра переносятся спокойно (2–3/5), передняя кость голени, колено и щиколотка заметно острее (4/5).",
       time: "1.5–4 часа",
       wear: "шорты или широкие штаны, которые легко поднять выше колена"
     },
     "шея": {
       title: "ШЕЯ",
       pain: "★ ★ ★ ★ ☆ · 4/5",
-      feel: "Тонкая кожа и ощутимая вибрация, зато звёзды и тонкая готика на шее притягивают взгляды с первого метра.",
+      feel: "Сзади обычно умеренно (3/5), сбоку и спереди кожа тонкая с ощутимой вибрацией (4–5/5).",
       time: "1–2.5 часа",
       wear: "футболка с открытым воротом и резинка для длинных волос"
     }
@@ -3273,7 +3281,7 @@
         im.alt = d.alt;
         im.loading = "lazy";
         var sp = document.createElement("span");
-        sp.textContent = "#" + d.post + " " + d.caption;
+        sp.textContent = (d.post ? ("#" + d.post + " ") : "★ ") + d.caption;
         btn.appendChild(im);
         btn.appendChild(sp);
         btn.addEventListener("click", function () { openLightbox(fig, listToRender); });
@@ -3429,7 +3437,8 @@
     "готический глаз": "images/sketches/sketch-stars.webp",
     "котик на луне": "images/tattoos/stars-cat.webp",
     "паук и лилия": "images/sketches/sketch-more.webp",
-    "вишенки в шипах": "images/tattoos/thorn-heart.webp"
+    "вишенки в шипах": "images/tattoos/thorn-heart.webp",
+    "серафим": "images/tattoos/seraphim.webp"
   };
 
   var TICKET_PALETTES = {

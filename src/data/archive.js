@@ -98,11 +98,11 @@ export const WORKS = [
     zone: "рука", tags: ["мотыльки", "тонкие линии", "рука"]
   },
   {
-    id: "thorn-branch", post: 24, date: "2026-05-18", kind: "work", status: "healed",
-    caption: "колючка",
-    img: { base: "images/tattoos/thorn-branch", w: 646, h: 800 },
-    alt: "Татуировка колючей ветки на ноге",
-    zone: "нога", tags: ["шипы", "тонкие линии", "нога"]
+    id: "seraphim", post: 56, date: "", kind: "work", status: "fresh",
+    caption: "серафим", note: "на голени",
+    img: { base: "images/tattoos/seraphim", w: 600, h: 800 },
+    alt: "Татуировка шестикрылого серафима с глазами на крыльях на голени",
+    zone: "нога", tags: ["готика", "графика", "крупное", "нога", "свежее"]
   },
   {
     id: "cyber-cat", post: 22, date: "2026-05-13", kind: "work", status: "healed",
@@ -173,6 +173,20 @@ export const WORKS = [
     img: { base: "images/tattoos/heart-vika", w: 600, h: 800 },
     alt: "Татуировка сердечка из тонких линий на ноге",
     zone: "нога", tags: ["сердца", "тонкие линии", "нога"]
+  },
+  {
+    id: "chest-strangers", post: null, date: "", kind: "work", status: "fresh",
+    caption: "how strange", note: "надпись на груди",
+    img: { base: "images/tattoos/chest-strangers", w: 600, h: 800 },
+    alt: "Свежая татуировка-надпись «HOW STRANGE THAT WE ARE NOW STRANGERS» на груди",
+    zone: "грудь", tags: ["графика", "тонкие линии", "грудь", "свежее"]
+  },
+  {
+    id: "belly-fool", post: null, date: "", kind: "work", status: "fresh",
+    caption: "the fool", note: "карта Таро на животе и рёбрах",
+    img: { base: "images/tattoos/belly-fool", w: 600, h: 800 },
+    alt: "Татуировка карты Таро «THE FOOL» в тонком контуре на животе и рёбрах",
+    zone: "живот", tags: ["графика", "тонкие линии", "крупное", "живот", "свежее"]
   },
   /* процесс и примерки — не готовые работы */
   {
@@ -303,7 +317,7 @@ export const FLOW = [
   { type: "group", cols: 24, pad: 4, items: [
     { id: "stars-cat", c: 1, s: 6, r: 1, y: 0 },
     { id: "butterfly", c: 8, s: 9, r: 1, y: 4 },
-    { id: "thorn-branch", c: 18, s: 4, r: 1, y: 0 },
+    { id: "seraphim", c: 18, s: 5, r: 1, y: 0 },
     { id: "cyber-cat", c: 4, s: 5, r: 2, y: -7 }
   ] },
 
@@ -343,6 +357,11 @@ export const FLOW = [
     { id: "mock-belly", c: 18, s: 6, r: 1, y: 0 }
   ], micro: "это не татуировки, а примерка: рисунок наложен на фото" },
 
+  { type: "group", cols: 24, pad: 4, items: [
+    { id: "chest-strangers", c: 2, s: 9, r: 1, y: 0 },
+    { id: "belly-fool", c: 13, s: 9, r: 1, y: 6 }
+  ] },
+
   { type: "group", cols: 24, pad: 6, items: [
     { id: "heart-vika", c: 1, s: 8, r: 1, y: 0 },
     { id: "work-hands", c: 11, s: 5, r: 1, y: 9 }
@@ -374,7 +393,7 @@ export const counts = () => ({
   sketches: SHEETS.filter((s) => s.kind === "sketch").length,
   mockups: SHEETS.filter((s) => s.kind === "mockup").length
     + WORKS.filter((w) => w.kind === "mockup").length,
-  posts: new Set([...WORKS, ...SHEETS].map((x) => x.post)).size
+  posts: new Set([...WORKS, ...SHEETS].map((x) => x.post).filter(Boolean)).size
 });
 
 /* защита от опечаток: каждая запись FLOW должна существовать */
