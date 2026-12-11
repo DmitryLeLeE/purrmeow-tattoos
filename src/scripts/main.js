@@ -2759,6 +2759,7 @@
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (el === nekoBtn || nekoBubble === el || nekoBtn.contains(el) || nekoBubble.contains(el)) continue;
+        if (el.offsetParent === null) continue;
         var st = window.getComputedStyle(el);
         if (st.visibility === "hidden" || st.display === "none" || Number(st.opacity) === 0) continue;
         var r = el.getBoundingClientRect();
@@ -3937,7 +3938,7 @@
     try { alreadyWelcomed = localStorage.getItem(WELCOME_KEY) === "1"; } catch (e) {}
     if (!alreadyWelcomed && !window.location.hash) {
       setTimeout(function () {
-        if (!welcomeWin.open && !(dialog && dialog.open)) {
+        if (!welcomeWin.open && !document.querySelector("dialog[open]")) {
           openDialogClean(welcomeWin, welcomeStart || welcomeClose);
         }
       }, 450);
