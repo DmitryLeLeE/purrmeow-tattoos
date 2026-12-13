@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  CHANNEL, BOOKING, WORKS, SHEETS, QUOTES, FLOW, byId, quoteById, counts
+  CHANNEL, BOOKING, WORKS, SHEETS, FLOW, byId, quoteById, counts
 } from "../src/data/archive.js";
 
 const PUBLIC = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -826,7 +826,8 @@ function boardHTML() {
 /* ------------------------------- каркас -------------------------------- */
 export function renderHead() {
   const tickerText = "★ PURRMEOW TATTOOS ★ САРАТОВ ★ МРАЧНАЯ НЕЖНЯТИНА ♡ ★ ЗАПИСЬ @SAPPYVAMP ★ КАНАЛ @PURRPURRMEW ★ НОВЫЕ ЭСКИЗЫ И ЗАЖИВЧИКИ ★ ";
-  return `<div class="ticker" id="ticker" title="нажмите, чтобы остановить или запустить строку">
+  return `<a class="skip-link" href="#main">к содержимому</a>
+<div class="ticker" id="ticker" title="нажмите, чтобы остановить или запустить строку">
   <div class="ticker__track">
     <span id="ticker-a">${tickerText}${tickerText}</span>
     <span id="ticker-b" aria-hidden="true">${tickerText}${tickerText}</span>
@@ -836,7 +837,7 @@ export function renderHead() {
   <img class="cobweb cobweb--tr pix-gif" src="images/stickers/cobweb-right.gif" width="128" height="128" alt="" aria-hidden="true" decoding="async">
   <div class="head__top">
     <div class="head__brand">
-      <p class="head__logo"><a href="${CHANNEL}" id="logo-link" target="_blank" rel="noopener noreferrer" aria-label="телеграм-канал purrmeow tattoos" data-hint="телеграм-канал @purrpurrmew"><img src="images/decorative/logo-square.png" width="317" height="317" alt=""></a></p>
+      <p class="head__logo"><a href="${CHANNEL}" id="logo-link" target="_blank" rel="noopener noreferrer" aria-label="телеграм-канал purrmeow tattoos" data-hint="телеграм-канал @purrpurrmew"><img src="images/decorative/logo-square.webp" width="256" height="256" alt=""></a></p>
       <div class="head__titles">
         <h1 class="head__name">purrmeow tattoos</h1>
         <p class="head__sub">татуировки в Саратове</p>

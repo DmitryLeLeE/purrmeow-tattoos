@@ -1,9 +1,9 @@
-﻿/* TEAM */
+/* TEAM */
 Мастер: purrmeow
 Город: Саратов
 Telegram: @purrpurrmew (канал), @sappyvamp (запись)
 Темы: звёзды, крылья, сердечки в шипах, паутинки, летучие мыши
 
 /* SITE */
-Стандарт: HTML5 + CSS + чуть-чуть JavaScript
+Стандарт: HTML5 + CSS + JavaScript без фреймворков (сборка на Vite)
 Шрифты: PurrThorn, PurrPixel, Neucha, PT Mono

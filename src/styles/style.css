@@ -2579,7 +2579,7 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   border: 2px solid #666;
   font: 400 11px/1.2 var(--pix);
 }
-.st-input:focus { border-color: var(--hi); outline: none; }
+.st-input:focus { border-color: var(--hi); }
 .st-mini--add { background: var(--hi); color: var(--hi-ink); border-color: var(--hi); }
 .st-mini--add:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
@@ -2942,7 +2942,7 @@ html[data-skin="vamp"] .bmap__card { border-color: var(--hi); }
   border: 2px solid #000;
   font: 400 11px/1.2 var(--pix);
 }
-.ticket-win__name:focus { outline: none; border-color: var(--accent-deep); background: #fff; }
+.ticket-win__name:focus { border-color: var(--accent-deep); background: #fff; }
 
 .st-alpha {
   display: inline-flex;
@@ -3156,3 +3156,19 @@ html[data-skin="vamp"] .bmap__zone-shape.is-active {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.35); }
 }
+
+/* ссылка «к содержимому» для клавиатуры и экранных читалок */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 10000;
+  padding: 13px 14px; /* высота с рамкой — 44 px, как у остальных тап-таргетов */
+  background: #000;
+  color: var(--hi);
+  border: 2px solid var(--hi);
+  font: 400 14px/1 var(--pix);
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+#main:focus { outline: none; }
