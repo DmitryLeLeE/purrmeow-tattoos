@@ -11,462 +11,33 @@
    • Перетаскиваемые стикеры с памятью (мышь + тач) и секретное окно-пропуск
    Без внешних библиотек.
    ========================================================================== */
+import { initToast, toast } from "./features/toast.js";
+import { initAudioUI, playSfx } from "./features/audio.js";
+import { initSkins, applySkin } from "./features/skins.js";
+import { initSynth, unlockSecretTrack, playSecretTrack } from "./features/synth.js";
+import { initTicker } from "./features/ticker.js";
+import { initSparks } from "./features/sparks.js";
+import { initCrt, toggleCrt } from "./features/crt.js";
+import { initLiveTab } from "./features/live-tab.js";
+
 (function () {
   "use strict";
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
 
-  /* ---------- тост ---------- */
-  var toastEl = document.getElementById("toast");
-  var toastTimer = null;
-
-  function toast(message) {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.classList.add("is-on");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2800);
-  }
+  initToast();
+  initAudioUI();
+  initSkins();
 
   /* ---------- шина книги секретов (подключается ниже) ---------- */
   var onSecretHit = function () {};
   function hitSecret(id) { onSecretHit(id); }
 
-  /* ---------- WebAudio ядро: синт + 8-бит клики + жужжание машинки ---------- */
-  var audioCtx = null;
-  var analyser = null;
-  var masterGain = null;
-  var freqData = null;
-  var isPlaying = false;
-  var sfxOn = false;
-  var lastBuzzAt = 0;
-
-  function initAudio() {
-    if (audioCtx) return true;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    audioCtx = new AC();
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 64;
-    freqData = new Uint8Array(analyser.frequencyBinCount);
-    masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.085;
-    masterGain.connect(analyser);
-    analyser.connect(audioCtx.destination);
-    return true;
-  }
-
-  function playTone(freq, durSec, type, gainVal) {
-    if (!audioCtx || !masterGain || !freq) return;
-    var now = audioCtx.currentTime;
-    var osc = audioCtx.createOscillator();
-    var g = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start(now);
-    osc.stop(now + durSec + 0.02);
-  }
-
-  function playMachineBuzz() {
-    if (!sfxOn) return;
-    var nowMs = Date.now();
-    if (nowMs - lastBuzzAt < 650) return;
-    lastBuzzAt = nowMs;
-    if (!initAudio()) return;
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    var now = audioCtx.currentTime;
-    var dur = 0.165;
-    var osc1 = audioCtx.createOscillator();
-    var osc2 = audioCtx.createOscillator();
-    var filter = audioCtx.createBiquadFilter();
-    var gain = audioCtx.createGain();
-
-    osc1.type = "sawtooth";
-    osc1.frequency.setValueAtTime(112, now);
-    osc1.frequency.linearRampToValueAtTime(118, now + dur * 0.5);
-    osc1.frequency.linearRampToValueAtTime(106, now + dur);
-
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(224, now);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(540, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.022);
-    gain.gain.setValueAtTime(0.16, now + dur - 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(masterGain);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + dur + 0.02);
-    osc2.stop(now + dur + 0.02);
-  }
-
-  function playSfx(kind, arg) {
-    if (kind === "buzz") { playMachineBuzz(); return; }
-    if (!sfxOn && !isPlaying) return;
-    if (!initAudio()) return;
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    if (kind === "click") {
-      playTone(540, 0.032, "square", 0.16);
-    } else if (kind === "tick") {
-      playTone(260 + (Number(arg) || 0) * 26, 0.042, "square", 0.16);
-    } else if (kind === "open") {
-      playTone(440, 0.04, "triangle", 0.18);
-      setTimeout(function () { playTone(660, 0.05, "triangle", 0.16); }, 38);
-    } else if (kind === "stamp") {
-      playTone(210 + Math.random() * 65, 0.045, "triangle", 0.24);
-    } else if (kind === "win") {
-      playTone(523.25, 0.06, "square", 0.18);
-      setTimeout(function () { playTone(659.25, 0.06, "square", 0.18); }, 65);
-      setTimeout(function () { playTone(783.99, 0.11, "square", 0.2); }, 130);
-    } else if (kind === "meow") {
-      playTone(640, 0.06, "triangle", 0.22);
-      setTimeout(function () { playTone(880, 0.08, "triangle", 0.18); }, 60);
-    }
-  }
-
-  var sfxBtn = document.getElementById("sfx-toggle");
-  function setSfxState(on, announce) {
-    sfxOn = Boolean(on);
-    if (sfxBtn) {
-      sfxBtn.classList.toggle("is-active", sfxOn);
-      sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
-      sfxBtn.textContent = sfxOn ? "♪ ON" : "♪ SFX";
-    }
-    if (announce) {
-      if (sfxOn) {
-        playSfx("open");
-        toast("8-бит клики и звук машинки включены ♪");
-      } else {
-        toast("звуки интерфейса выключены");
-      }
-    }
-  }
-  if (sfxBtn) {
-    sfxBtn.addEventListener("click", function () {
-      setSfxState(!sfxOn, true);
-    });
-  }
-
-  Array.prototype.slice.call(document.querySelectorAll('[data-buzz="1"]')).forEach(function (el) {
-    if (finePointer) {
-      el.addEventListener("mouseenter", function () { playSfx("buzz"); });
-    }
-    el.addEventListener("pointerdown", function () { playSfx("buzz"); });
-  });
-
-  /* ---------- 4 скина + динамическая пиксельная фавиконка во вкладке ---------- */
-  var THEME_COLORS = { green: "#189a18", night: "#0c0c10", zine: "#f1eee5", bit1: "#ff007f", vamp: "#0b0508" };
-  var SKIN_LABELS = {
-    green: "родной зелёный ★",
-    night: "ночная готика ☾",
-    zine: "ксерокс-зин",
-    bit1: "1-bit панк-растр ★",
-    vamp: "секретный вампирик ☾"
-  };
-  var skinBtns = Array.prototype.slice.call(document.querySelectorAll("[data-skin-set]"));
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-  var favLink = document.getElementById("favicon-svg");
-
-  function updateFavicon(skin) {
-    if (!favLink) return;
-    var bg = THEME_COLORS[skin] || "#189a18";
-    var eye = skin === "vamp" ? "#ff1e4d" : (skin === "bit1" ? "#ff007f" : "#fff54f");
-    var pink = skin === "vamp" ? "#ff9eb5" : (skin === "bit1" ? "#ff007f" : "#ff8fc8");
-    var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
-      '<rect width="16" height="16" fill="' + bg + '"/>' +
-      '<rect x="1" y="1" width="14" height="14" fill="#000"/>' +
-      '<rect x="2" y="2" width="12" height="12" fill="#fff"/>' +
-      '<rect x="3" y="3" width="2" height="2" fill="#000"/>' +
-      '<rect x="11" y="3" width="2" height="2" fill="#000"/>' +
-      '<rect x="3" y="5" width="10" height="6" fill="#000"/>' +
-      '<rect x="5" y="11" width="6" height="2" fill="#000"/>' +
-      '<rect x="7" y="6" width="2" height="1" fill="' + pink + '"/>' +
-      '<rect x="5" y="7" width="1" height="1" fill="' + eye + '"/>' +
-      '<rect x="10" y="7" width="1" height="1" fill="' + eye + '"/>' +
-      '<rect x="7" y="9" width="2" height="1" fill="' + pink + '"/>' +
-      '<rect x="6" y="10" width="1" height="1" fill="#fff"/>' +
-      '<rect x="9" y="10" width="1" height="1" fill="#fff"/>' +
-      '</svg>';
-    favLink.href = "data:image/svg+xml," + encodeURIComponent(svg);
-  }
-
-  function applySkin(skin, announce) {
-    var clean = (skin === "night" || skin === "zine" || skin === "bit1" || skin === "vamp") ? skin : "green";
-    if (clean === "green") document.documentElement.removeAttribute("data-skin");
-    else document.documentElement.setAttribute("data-skin", clean);
-
-    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[clean]);
-    updateFavicon(clean);
-    skinBtns.forEach(function (b) {
-      b.classList.toggle("is-active", b.getAttribute("data-skin-set") === clean);
-    });
-    try { localStorage.setItem("purrmeow-skin", clean); } catch (e) {}
-    if (announce) {
-      playSfx("click");
-      toast("скин: " + SKIN_LABELS[clean]);
-    }
-  }
-
-  if (skinBtns.length) {
-    var savedSkin = "green";
-    try { savedSkin = localStorage.getItem("purrmeow-skin") || "green"; } catch (e) {}
-    applySkin(savedSkin, false);
-    skinBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        applySkin(btn.getAttribute("data-skin-set"), true);
-      });
-    });
-  }
-
-  /* ---------- мини-синт 2000-х + Canvas EQ ---------- */
-  var synthEl = document.getElementById("synth");
-  var synthPlayBtn = document.getElementById("synth-play");
-  var synthPrevBtn = document.getElementById("synth-prev");
-  var synthNextBtn = document.getElementById("synth-next");
-  var synthTrackEl = document.getElementById("synth-track");
-  var synthCanvas = document.getElementById("synth-eq");
-  var synthCtx2d = synthCanvas ? synthCanvas.getContext("2d") : null;
-
-  var TRACKS = [
-    {
-      name: "01. night_needle.xm",
-      tempo: 210,
-      wave: "square",
-      lead: [440, 523.25, 659.25, 523.25, 493.88, 659.25, 783.99, 659.25,
-             392, 493.88, 587.33, 493.88, 349.23, 440, 523.25, 659.25],
-      bass: [110, 0, 110, 0, 98, 0, 98, 0, 87.31, 0, 87.31, 0, 82.41, 0, 98, 0]
-    },
-    {
-      name: "02. saratov_rain.mod",
-      tempo: 280,
-      wave: "triangle",
-      lead: [329.63, 0, 392, 493.88, 440, 0, 392, 329.63,
-             293.66, 0, 349.23, 440, 392, 0, 329.63, 0],
-      bass: [82.41, 0, 0, 82.41, 110, 0, 0, 110, 73.42, 0, 0, 73.42, 98, 0, 0, 98]
-    },
-    {
-      name: "03. purr_lullaby.mid",
-      tempo: 245,
-      wave: "sine",
-      lead: [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880, 739.99,
-             659.25, 783.99, 987.77, 783.99, 523.25, 659.25, 783.99, 0],
-      bass: [130.81, 0, 130.81, 0, 146.83, 0, 146.83, 0, 164.81, 0, 164.81, 0, 130.81, 0, 98, 0]
-    }
-  ];
-  var SECRET_TRACK = {
-    name: "04. vampiric_club.xm",
-    tempo: 185,
-    wave: "sawtooth",
-    lead: [440, 523.25, 659.25, 698.46, 659.25, 523.25, 415.30, 493.88,
-           587.33, 659.25, 587.33, 493.88, 440, 392, 415.30, 440],
-    bass: [110, 0, 110, 110, 103.83, 0, 103.83, 0, 98, 0, 98, 0, 82.41, 0, 103.83, 0]
-  };
-  var secretTrackAdded = false;
-  function unlockSecretTrack() {
-    if (secretTrackAdded) return;
-    secretTrackAdded = true;
-    TRACKS.push(SECRET_TRACK);
-  }
-
-  var trackIndex = 0;
-  var stepIndex = 0;
-  var stepTimer = null;
-  var eqFrame = null;
-
-  function stepSynth() {
-    if (!isPlaying) return;
-    var tr = TRACKS[trackIndex];
-    var i = stepIndex % tr.lead.length;
-    var dur = (tr.tempo / 1000) * 0.92;
-    playTone(tr.lead[i], dur, tr.wave, 0.55);
-    playTone(tr.bass[i], dur * 1.4, "sawtooth", 0.32);
-    stepIndex++;
-    stepTimer = setTimeout(stepSynth, tr.tempo);
-  }
-
-  function drawEq() {
-    if (!synthCtx2d || !synthCanvas) return;
-    var w = synthCanvas.width;
-    var h = synthCanvas.height;
-    synthCtx2d.fillStyle = "#0e0e12";
-    synthCtx2d.fillRect(0, 0, w, h);
-
-    var bars = 12;
-    var bw = 4;
-    var gap = 2;
-    if (isPlaying && analyser && freqData) analyser.getByteFrequencyData(freqData);
-    for (var i = 0; i < bars; i++) {
-      var val = isPlaying && freqData
-        ? Math.max(0.12, (freqData[i + 1] || 0) / 220)
-        : (0.14 + ((i * 7 + trackIndex * 3) % 4) * 0.08);
-      var bh = Math.max(2, Math.round(val * (h - 2)));
-      synthCtx2d.fillStyle = i % 3 === 0 ? "#ff8fc8" : (i % 2 === 0 ? "#fff54f" : "#39ff14");
-      synthCtx2d.fillRect(2 + i * (bw + gap), h - bh - 1, bw, bh);
-    }
-    if (isPlaying) eqFrame = window.requestAnimationFrame(drawEq);
-  }
-
-  function updateSynthUI() {
-    if (synthEl) synthEl.classList.toggle("is-playing", isPlaying);
-    if (synthTrackEl) synthTrackEl.textContent = TRACKS[trackIndex].name;
-    if (synthPlayBtn) {
-      synthPlayBtn.textContent = isPlaying ? "■ STOP" : "▶ PLAY";
-      synthPlayBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
-    }
-  }
-
-  function startSynth() {
-    if (!initAudio()) { toast("браузер не поддерживает WebAudio"); return; }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    isPlaying = true;
-    if (!sfxOn) setSfxState(true, false);
-    clearTimeout(stepTimer);
-    updateSynthUI();
-    stepSynth();
-    window.cancelAnimationFrame(eqFrame);
-    drawEq();
-    toast("играет: " + TRACKS[trackIndex].name);
-  }
-
-  function stopSynth() {
-    isPlaying = false;
-    clearTimeout(stepTimer);
-    window.cancelAnimationFrame(eqFrame);
-    updateSynthUI();
-    drawEq();
-  }
-
-  if (synthPlayBtn) {
-    drawEq();
-    synthPlayBtn.addEventListener("click", function () {
-      if (isPlaying) stopSynth();
-      else startSynth();
-    });
-  }
-  if (synthPrevBtn) {
-    synthPrevBtn.addEventListener("click", function () {
-      trackIndex = (trackIndex - 1 + TRACKS.length) % TRACKS.length;
-      stepIndex = 0;
-      updateSynthUI();
-      if (isPlaying) { clearTimeout(stepTimer); stepSynth(); toast("трек: " + TRACKS[trackIndex].name); }
-      else { drawEq(); playSfx("click"); toast("выбран трек: " + TRACKS[trackIndex].name); }
-    });
-  }
-  if (synthNextBtn) {
-    synthNextBtn.addEventListener("click", function () {
-      trackIndex = (trackIndex + 1) % TRACKS.length;
-      stepIndex = 0;
-      updateSynthUI();
-      if (isPlaying) { clearTimeout(stepTimer); stepSynth(); toast("трек: " + TRACKS[trackIndex].name); }
-      else { drawEq(); playSfx("click"); toast("выбран трек: " + TRACKS[trackIndex].name); }
-    });
-  }
-
-  /* ---------- пауза бегущей строки ---------- */
-  var ticker = document.getElementById("ticker");
-  if (ticker) {
-    ticker.addEventListener("click", function () {
-      var paused = ticker.classList.toggle("is-paused");
-      playSfx("click");
-      toast(paused ? "бегущая строка на паузе" : "бегущая строка снова бежит ★");
-    });
-  }
-
-  /* ---------- 2000s пиксельный шлейф искр за курсором ---------- */
-  var sparkToggle = document.getElementById("spark-toggle");
-  var sparksOn = !reduceMotion && finePointer;
-  try { if (localStorage.getItem("purrmeow-sparks") === "0") sparksOn = false; } catch (e) {}
-
-  function syncSparkBtn() {
-    if (!sparkToggle) return;
-    sparkToggle.classList.toggle("is-active", sparksOn);
-    sparkToggle.setAttribute("aria-pressed", sparksOn ? "true" : "false");
-    sparkToggle.textContent = sparksOn ? "✦ искры" : "✧ без искр";
-  }
-  syncSparkBtn();
-
-  if (sparkToggle) {
-    sparkToggle.addEventListener("click", function () {
-      sparksOn = !sparksOn;
-      try { localStorage.setItem("purrmeow-sparks", sparksOn ? "1" : "0"); } catch (e) {}
-      syncSparkBtn();
-      playSfx("click");
-      toast(sparksOn ? "шлейф искр включён ✦" : "шлейф искр выключен");
-    });
-  }
-
-  if (finePointer && !reduceMotion) {
-    var lastSparkAt = 0;
-    var sparkColors = ["#fff54f", "#ff8fc8", "#ffffff"];
-    var sparkIdx = 0;
-    document.addEventListener("mousemove", function (e) {
-      if (!sparksOn) return;
-      var now = Date.now();
-      if (now - lastSparkAt < 58) return;
-      lastSparkAt = now;
-
-      var svgNS = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("viewBox", "0 0 12 12");
-      svg.setAttribute("class", "trail-dot");
-      svg.style.left = (e.clientX + (Math.random() * 14 - 7)) + "px";
-      svg.style.top = (e.clientY + (Math.random() * 14 - 7)) + "px";
-
-      var path = document.createElementNS(svgNS, "path");
-      path.setAttribute("d", "M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z");
-      path.setAttribute("fill", sparkColors[sparkIdx++ % sparkColors.length]);
-      path.setAttribute("stroke", "#000");
-      path.setAttribute("stroke-width", "1.1");
-      svg.appendChild(path);
-      document.body.appendChild(svg);
-      setTimeout(function () { if (svg.parentNode) svg.parentNode.removeChild(svg); }, 560);
-    }, { passive: true });
-  }
-
-  /* ---------- переключатель старого ЭЛТ-монитора (CRT) ---------- */
-  var crtToggle = document.getElementById("crt-toggle");
-  var crtOn = document.documentElement.getAttribute("data-crt") === "1";
-
-  function syncCrtUI() {
-    if (!crtToggle) return;
-    crtToggle.classList.toggle("is-active", crtOn);
-    crtToggle.setAttribute("aria-pressed", crtOn ? "true" : "false");
-    crtToggle.textContent = crtOn ? "ЭЛТ ★" : "ЭЛТ";
-  }
-
-  function toggleCrt(silent) {
-    crtOn = !crtOn;
-    if (crtOn) document.documentElement.setAttribute("data-crt", "1");
-    else document.documentElement.removeAttribute("data-crt");
-    try { localStorage.setItem("purrmeow-crt", crtOn ? "1" : "0"); } catch (e) {}
-    syncCrtUI();
-    if (!silent) {
-      playSfx("click");
-      toast(crtOn ? "режим ЭЛТ-монитора включён ★" : "режим ЭЛТ-монитора выключен");
-    }
-  }
-  syncCrtUI();
-
-  if (crtToggle) {
-    crtToggle.addEventListener("click", function () { toggleCrt(false); });
-  }
+  initSynth();
+  initTicker();
+  initSparks();
+  initCrt();
 
   /* ---------- интерактивная шторка «свежее ↔ зажившее» + авто-подмигивание + пресеты ---------- */
   var compareBox = document.getElementById("compare-box");
@@ -1081,6 +652,8 @@
 
     document.addEventListener("keydown", function (event) {
       if (!dialog.open) return;
+      /* не перехватываем системные сочетания: Ctrl/Cmd+R, Ctrl/Cmd+F, Ctrl+Z и т.п. */
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "ArrowLeft") { event.preventDefault(); show(current - 1); }
       else if (event.key === "ArrowRight") { event.preventDefault(); show(current + 1); }
       else if (event.key && event.key.toLowerCase() === "z") {
@@ -1542,11 +1115,7 @@
     }
   });
 
-  /* ---------- «живая» вкладка браузера ---------- */
-  var baseTitle = document.title;
-  document.addEventListener("visibilitychange", function () {
-    document.title = document.hidden ? "мяу... вернись за тату ♡" : baseTitle;
-  });
+  initLiveTab();
 
   /* ---------- тату-рулетка («на что решиться?») ---------- */
   var rouletteEl = document.getElementById("roulette");
@@ -3516,10 +3085,7 @@
   }
   if (secretsPlayTrackBtn) {
     secretsPlayTrackBtn.addEventListener("click", function () {
-      unlockSecretTrack();
-      trackIndex = TRACKS.length - 1;
-      stepIndex = 0;
-      startSynth();
+      playSecretTrack();
       if (secretsWin && secretsWin.open) secretsWin.close();
     });
   }
@@ -3945,7 +3511,6 @@
 
       // 4. Framed real photo in center
       var pw = 510, ph = 640;
-      var px = Math.round((W - pw) / 2);
       var py = ty + 174;
       ctx.save();
       ctx.translate(W / 2, py + ph / 2);
