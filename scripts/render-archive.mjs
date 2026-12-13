@@ -460,7 +460,7 @@ ${chapterHTML("04 //", "КАЛЬКА И КОНСТРУКТОР", "собери �
   </div>
 
   <div class="stencil__foot">
-    <span class="stencil__stat" id="stencil-stat">слоёв: 0 · выбери модуль или нажми «🎲 собрать флеш»</span>
+    <span class="stencil__stat" id="stencil-stat">фон: калька · кликни или нажми «🎲 собрать флеш»</span>
     <div class="stencil__actions">
       <button class="st-act" type="button" id="stencil-undo" data-hint="отменить последний шаг (Ctrl+Z)">отменить</button>
       <button class="st-act" type="button" id="stencil-clear" data-hint="очистить весь холст">очистить</button>
